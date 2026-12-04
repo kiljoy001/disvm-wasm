@@ -1,215 +1,325 @@
-# The Dis runner on wasm32
+# The Dis runner on wasm32: boot firmware and #D
 
-This is the C Dis runner built for the browser: purgatorio's interpreter and
-Inferno's own namespace, compiled to wasm32 and hosted by a page whose DOM is a
-9P server.  There is no .NET, no Blazor, no Fog, and no second interpreter.
-The running code is the same source list as `util/arm64/build_emu.py`.
+This is the C Dis runner in the browser, with the JavaScript reduced to boot
+firmware.  The VM, the namespace, the layout, the widgets, the hit-testing and
+the `/ui` binds are all on the kernel side, in `#D`.  There is no JavaScript
+application layer, no DOM tree, no XPath, no 9P server in JavaScript, no
+Blazor, no Fog, no .NET, no wasm-bindgen, no Emscripten glue, no npm, no
+bundler and no minification.
 
-    util/wasm/build_wasm.py     build build/wasm-emu/disvm.wasm
-    util/wasm/run_node.js       headless module runner
-    util/wasm/demo/             the page, the worker glue, the scripted check
+## Firmware doctrine
 
-## What is portable, and what is not
+JavaScript cannot reach zero in a browser: `WebAssembly.instantiate` and the
+canvas are JS-gated.  So the JS is treated as boot firmware, on the same terms
+as a mask ROM:
 
-wasm32 is an ILP32 host, so the Dis word size, pointer size and the shipped
-32-bit `libinterp/sysmod.h` already agree.  The canonical-reference conversion
-that `util/arm64/emu/CANONICAL` describes is therefore not used here: there is
-no `Ref32`, no thunk table and no generated `runt.h`.
+* **Fixed at runtime release.**  There is one file, `demo/firmware.js`, and it
+  is the same code for every applet.  Application authors do not write it and
+  do not edit it.  The applet is a Dis module; the page does not know what the
+  applet means.
+* **No decisions.**  It creates a canvas, copies RGBA pixels from the wasm
+  framebuffer to it, and forwards raw pointer/key events into a shared ring.
+  It has no widget names, no paths, no event semantics and no layout.
+* **The audit boundary is the import list.**  The wasm may import exactly six
+  functions.  The build fails if the link grows a seventh.
 
-Unchanged, compiled on wasm32:
+Final firmware size: **112 lines, 3,474 bytes** (target: at most ~150 lines,
+printable on one pair of screens).  `demo/test_demo.js` is a test driver and
+`demo/serve.py` is a local header server; neither is loaded by the page.
 
-* 17 `libinterp/*.c` files (alt conv dec gc geom heap link load loader math
-  raise readmod runt stack string validstk xec).
-* 27 `emu/port/*.c` files (alloc cache chan dev devmnt devsrv devpipe devdup
-  dial discall dis env error errstr exception exptab exportfs inferno latin1
-  lock print proc pgrp qio random sysfile uqid).
-* purgatorio's portable `lib9` formatter and 9P marshalling (dofmt, fmt,
-  convD2M/M2D/M2S/S2M, ...), plus 14 fdlibm files for the math builtins.
+### Imports (the whole foreign surface)
 
-Not portable as-is, and replaced by `util/wasm/emu`:
+| import | signature | why |
+|---|---|---|
+| `host_flush` | `void (void *fb, int w, int h, int stride)` | copy the C framebuffer to the canvas |
+| `host_console` | `void (void *p, long n)` | applet/C diagnostics to the page log |
+| `host_event_read` | `int (void *ev4)` | block until one raw event; writes `{type,a,b,c}` |
+| `host_millisec` | `long (void)` | emu's millisecond clock |
+| `host_sleep` | `void (int ms)` | emu's sleep hook (firmware may no-op it) |
+| `host_yield` | `void (void)` | emu's yield hook |
 
-| ARM64 host | wasm host |
+Raw event encoding: type 0 is mouse `{0, x, y, buttons}`; type 1 is key
+`{1, rune, down, 0}`.  The C side decides what a click means.
+
+### Exports (the whole inward surface)
+
+`memory`, `disvm_start(module_index, contained)`, `disvm_nmodules()`,
+`disvm_modname(i)`, `disvm_exitmsg()`.  No input exports: input goes through
+the ring, because the VM is allowed to block.
+
+## What is portable
+
+wasm32 is ILP32, so the Dis word size, the pointer size and the shipped 32-bit
+`libinterp/sysmod.h` already agree.  The `CANONICAL`/`Ref32` conversion from
+the ARM64 tree is not used: there is no thunk table and no generated `runt.h`.
+
+The build also does not link the whole VM.  `build_wasm.py` has two profiles:
+
+* `demo` (default): only `util/wasm/modules/domcount_ui.dis` is embedded.
+  `$Sys` contains only `open`, `read`, `write`, `sprint` and `print`.
+* `test`: embeds `util/wasm/testmods/hello.dis` and `contain.dis`, and adds
+  `bind` so the containment test can attempt a bind.  This is a separate
+  artifact, not the demo.
+
+`--gc-sections` drops everything the selected modules cannot reach.  The
+import audit is the guard against silently linking a missing C function: if a
+source file is dropped and a call becomes an import outside the six above, the
+build fails.
+
+## #D: the canvas device
+
+`#D` owns the framebuffer (`draw.c`) and the device tree (`devbridge.c`).  The
+outer namespace sees:
+
+```
+/draw/screen        RGBA pixels, read-only
+/draw/kbd           queued key runes, read-only
+/draw/count/text    the count widget's text, read/write
+/draw/inc/event     blocking clicks on the drawn button, read-only
+/ui                 empty mount points for the applet
+/dev/cons           applet console
+/boot/<module>.dis  embedded modules
+```
+
+The layout is a 320x180 framebuffer, a 5x7 font, a count area and one
+rectangular button.  `draw.c` renders the widgets and flushes with
+`host_flush`.  `devbridge.c` routes a raw mouse event to hit-testing: a press
+inside the button arms it, a release inside completes a click and wakes a
+blocked read of `/draw/inc/event`.  The applet never sees a coordinate.
+
+The bind manifest is the only place the two names meet:
+
+```c
+{ "/draw/count", "/ui/count" }
+{ "/draw/inc",   "/ui/inc"   }
+```
+
+## Containment
+
+The applet runs in a second `Pgrp` with a fresh `#D` attach.  The outer layer
+opens `/draw/count` and `/draw/inc` while it owns the outer namespace, then
+mounts those channels onto the applet's empty `/ui/count` and `/ui/inc`.  The
+applet's root has no `/draw` entry at all: `childof(Qroot, "draw")` is a
+different answer for the applet's pgrp.  The mount is the capability.
+
+The test applet proves the boundary:
+
+```
+contain: raw /draw refused: file does not exist
+contain: raw #D/draw refused: file does not exist
+contain: old XPath refused: file does not exist
+contain: traversal refused: file does not exist
+contain: raw bind refused: file does not exist
+contain: bound /ui/count/text ok
+```
+
+There are no XPaths anywhere in this tree, the served tree or the firmware.
+The stock original (`domcount32.dis`, `domcount.b`) remains untouched in
+`/home/scott/Repo/Online_Resume`; it is neither copied nor linked here.
+
+## Build and run
+
+```
+python3 util/wasm/build_modules.py                 # 386 Limbo -> modules/, testmods/
+python3 util/wasm/build_wasm.py                    # demo wasm
+WASM_PROFILE=test python3 util/wasm/build_wasm.py  # hello + containment wasm
+WASM=build/wasm-test/disvm.wasm node util/wasm/run_node.js hello.dis 0
+WASM=build/wasm-test/disvm.wasm node util/wasm/run_node.js contain.dis 1
+node util/wasm/demo/test_demo.js                   # real headless Chromium clicks
+```
+
+The browser page is a canvas and a log; `demo/serve.py` exists only to provide
+the COOP/COEP headers that `SharedArrayBuffer` needs.  The firmware uses
+`Atomics.wait` in the worker, so the VM can park on an event read while the
+page stays live.
+
+## Toolchain invocation
+
+The compiler is `clang-23` (the default `/usr/local/bin/clang` is a build
+without the wasm target), the linker is `wasm-ld`, and the import audit uses
+`wasm-objdump` from wabt.  The 32-bit Limbo used by `build_modules.py` is
+purgatorio's `Linux/386/bin/limbo`.
+
+Every compile flag is there for a reason:
+
+| flag | why |
 |---|---|
-| `asm-arm64.S` (`tramp`, `FPsave`/`FPrestore`, `getcallerpc`, `FPinit`) | no FPU/PC registers: FP save is a no-op, `getcallerpc` is 0; `setjmp`/`longjmp` come from the wasm SjLj runtime (`rt.c`, `tag.S`) |
-| Harvey libc (`build/arm64-libc/libc.a`) | `libc.c`: memory/string/rune, `sbrk` over `memory.grow`, clock imports, Plan 9 error string |
-| `devharvey.c` (#U, the Harvey process file system) | `devbridge.c` (#D): embedded modules, console, and the 9P transport |
-| `stubs.c` (rfork/semaphore VM threads) | `stubs.c` for one cooperative interpreter thread |
-| `emu/port/dis.c` `release`/`acquire` | the same file with those two handoffs made no-ops in the build copy |
-| `emu/port/print.c` vs `lib9/print.c` | both are compiled; object names carry a source-tree prefix |
+| `--target=wasm32` | the ILP32 Dis ABI |
+| `-ffreestanding -fno-builtin` | no host libc, no compiler-invented calls |
+| `-fno-stack-protector` | no host `__stack_chk_fail` |
+| `-fno-vectorize -fno-slp-vectorize` | no SIMD dependency |
+| `-fsigned-char` | Plan 9 `char` semantics |
+| `-ffunction-sections -fdata-sections` | let `--gc-sections` drop unreachable code |
+| `-Oz` | size, not JS minification |
+| `-DEMU -DROOT="/dis" -DUSE_FPdbleword` | the Inferno emu build |
+| `-fwasm-exceptions -mllvm -wasm-enable-sjlj` | real `setjmp`/`longjmp` through the wasm SjLj ABI |
 
-The one source edit is in `build_wasm.py`: it writes `build/wasm-emu/dis.c`
-with `acquire`, `release` and `iyield` emptied.  A second VM thread cannot be
-created on this host, so handing the interpreter to one would be a lie.
+The link is `--no-entry --allow-undefined --allow-multiple-definition
+--gc-sections --strip-all --export-memory` plus the four explicit exports.
+`--allow-undefined` is only safe because the build then reads the wasm import
+section and fails if the set is not the six functions above.
 
-## Seam 1: setjmp/longjmp without registers
+## Budgets and final numbers
 
-Inferno's error path is `waserror()` -> `ossetjmp()` and `nexterror()` ->
-`oslongjmp()`.  wasm has no register file or return-address instruction to
-save, so a C `setjmp` cannot be written the usual way.
+| item | final |
+|---|---|
+| firmware.js | 112 lines / 3,474 bytes |
+| demo wasm | 127,750 bytes |
+| test wasm | 129,287 bytes |
+| #D (`devbridge.c`) | 563 lines |
+| draw (`draw.c` + `draw.h`) | 193 + 27 lines |
+| entry/binds (`wasmhost.c`) | 258 lines |
+| device table (`devtab.c`) | 24 lines |
+| freestanding libc (`libc.c`) | 708 lines |
+| emu host stubs (`stubs.c`) | 397 lines |
+| SjLj runtime (`rt.c` + `tag.S`) | 66 + 7 lines |
+| demo applet (`domcount_ui.dis`) | 657 bytes |
+| containment test (`contain.dis`) | 1,233 bytes |
+| stock original (`domcount32.dis`) | 539 bytes, in Online_Resume, not linked |
 
-The build uses LLVM's WebAssembly SjLj support:
+The firmware is under its 150-line budget.  The C numbers are reported in
+full rather than hidden: the libc and emu stubs are the bulk, not the UI.
 
-    -fwasm-exceptions -mllvm -wasm-enable-sjlj
+## Linked-source audit
 
-LLVM rewrites a function that calls `setjmp` and can longjmp into a
-`try_table`/catch with the `__c_longjmp` tag.  `rt.c` is the ABI runtime
-(`__wasm_setjmp`, `__wasm_setjmp_test`, `__wasm_longjmp`) and `tag.S` defines
-the tag.  This is the WebAssembly tool-conventions ABI, the same one wasi-libc
-implements, not a JavaScript longjmp.  It is demonstrated by the VM's own
-error paths: a failed open is caught and reported by the applet's Limbo
-`exception` machinery rather than aborting the module.
+Every file passed to the linker, with its reason.  `--gc-sections` then drops
+unreachable functions.
 
-Tested in Node 25 and the Chromium headless shell in this environment.  A
-browser without wasm exception-handling cannot run the module; that is a hard
-requirement, not a graceful degradation.
+### libinterp (13)
 
-## Seam 2: parking the VM, not the browser
+| file | why |
+|---|---|
+| `alt.c` | alt opcode / channel wait lists used by the interpreter dispatch |
+| `conv.c` | conversions and `Dconv` for `fmtinstall('D')` |
+| `dec.c` | the D00-style `optab` handlers for opcodes outside the fast switch |
+| `gc.c` | garbage collector |
+| `heap.c` | heap and type allocation |
+| `link.c` | module linking and builtin lookup |
+| `load.c` | module load/start path |
+| `raise.c` | the VM's exception message constants |
+| `readmod.c` | Dis module reader |
+| `runt.c` | `$Sys` runtime, `xprint`/`Sys_sprint` |
+| `stack.c` | frames and stacks |
+| `string.c` | String and array conversions |
+| `xec.c` | bytecode interpreter |
 
-The interpreter is cooperative.  A `Sys->read` of the event file becomes a 9P
-`Tread` through `devmnt` and a write to `#D/transport`.  That write only posts
-the request into a `SharedArrayBuffer` and returns.  The following read blocks
-in `Atomics.wait`:
+### emu/port (16)
 
-    worker: host_9p_write -> SAB, postMessage('serve'), return
-            host_9p_read  -> Atomics.wait until the page writes an R-message
+| file | why |
+|---|---|
+| `alloc.c` | pool allocator |
+| `chan.c` | channels and namespace path resolution |
+| `dev.c` | device dispatch, walk, dirread, stat helpers |
+| `dis.c` | VM scheduler and program lifecycle (single-thread handoff removed) |
+| `env.c` | `Osenv` |
+| `error.c` | `error`/`nexterror` |
+| `errstr.c` | kernel error strings |
+| `exception.c` | Limbo exception unwinding |
+| `exptab.c` | exception tables |
+| `inferno.c` | `$Sys` builtin wrappers |
+| `lock.c` | locks and qlocks |
+| `print.c` | `_fmtlock`/`_efgfmt` hooks for lib9 fmt |
+| `proc.c` | `Proc`, `newproc`, `Sleep`/`Wakeup` |
+| `pgrp.c` | `Pgrp`, mount heads and bind tables |
+| `qio.c` | block queues used by `chan`/`dev` |
+| `sysfile.c` | open/read/write/bind/mount syscalls |
 
-    page:   on 'serve'    -> read the T-message, run the /dom 9P server,
-                             write the R-message into the SAB, Atomics.notify
+### lib9 (25)
 
-So a read of `button[1]/event` parks the wasm worker indefinitely while the
-page stays live: the button still receives clicks, and a click completes the
-waiting `Tread`.  The click does not interrupt the interpreter; it satisfies
-the host read it was already in.
+| file | why |
+|---|---|
+| `cleanname.c` | path cleaning in `namec` |
+| `convD2M.c` | `Dir` to stat bytes; module `fstat` and `#D` stat |
+| `convM2D.c` | stat bytes to `Dir`; device wstat path |
+| `dofmt.c` | format engine |
+| `errfmt.c` | `%r` error string |
+| `fltfmt.c` | `%f` format handler |
+| `fmt.c` | `fmtinstall` and dispatch |
+| `fmtfd.c` | fd flush used by `fprint` |
+| `fmtprint.c` | `fmtprint`/`fmtvprint` |
+| `fmtquote.c` | `%q` quoting (`quotefmtinstall`) |
+| `fmtrune.c` | `%C` rune output |
+| `fmtstr.c` | string-buffer flush |
+| `fmtvprint.c` | `fmtvprint` |
+| `fprint.c` | C diagnostics |
+| `print.c` | C `print` |
+| `rune.c` | `runetochar`/UTF-8 |
+| `runetype.c` | Unicode rune tables for quoting/`%C` |
+| `snprint.c` | `snprint` |
+| `sprint.c` | `sprint` |
+| `utflen.c` | UTF length used by `errfmt` |
+| `utfnlen.c` | UTF length used by the quote formatter |
+| `utfrune.c` | rune search used by the quote/type paths |
+| `vfprint.c` | `fprint` worker |
+| `vseprint.c` | format-to-buffer |
+| `vsnprint.c` | format-to-buffer |
 
-`SharedArrayBuffer` needs cross-origin isolation.  `demo/serve.py` serves the
-page with:
+### host (7 + tag)
 
-    Cross-Origin-Opener-Policy: same-origin
-    Cross-Origin-Embedder-Policy: require-corp
+| file | why |
+|---|---|
+| `draw.c` | framebuffer, 5x7 font, count widget, button, hit-test rectangle |
+| `devbridge.c` | `#D` tree, file I/O, event routing, blocking click read |
+| `devtab.c` | the one device table entry |
+| `wasmhost.c` | entry, outer/applet namespaces, `/ui` binds, exports |
+| `stubs.c` | emu host API for one cooperative thread; no POSIX |
+| `libc.c` | freestanding memory/string/clock/`sbrk`/setjmp support |
+| `rt.c` | WebAssembly SjLj runtime (`__wasm_setjmp` et al.) |
+| `tag.S` | the `__c_longjmp` exception tag |
+| `modules/*.dis` | the applet(s) for the selected profile |
 
-JSPI-style suspension is not used.  It is not broadly shipped, and this design
-works today in a worker without it.  The price is the COOP/COEP requirement
-for the local demo server; a plain `file://` open will not have SAB.
+The stock original remains in `Online_Resume` and is not passed to this
+linker.  The only applets embedded here are `modules/domcount_ui.dis` (demo)
+and `testmods/{hello,contain}.dis` (the separate test profile).
 
-## #D: the browser bridge device
+## Verification
 
-`devbridge.c` is the only new device.  Its tree is:
+Headless test build:
 
-    /boot/<module>.dis     embedded in the wasm image
-    /dev/cons              writable console
-    /transport             the 9P byte stream (outer namespace only)
-    /dom                   mount point for the JS server
-    /ui, /ui/count, /ui/inc  empty mount points for the applet
+```
+hello from Dis on Harvey
+contain: raw /draw refused: file does not exist
+contain: raw #D/draw refused: file does not exist
+contain: old XPath refused: file does not exist
+contain: traversal refused: file does not exist
+contain: raw bind refused: file does not exist
+contain: bound /ui/count/text ok
+```
 
-`/transport` is a raw 9P2000 byte stream.  A write hands a T-message to the
-page; a read returns the R-message.  `devmnt` mounts it at `/dom`, so the DOM
-tree is an ordinary 9P mount owned by Inferno's namespace code.  The wire is
-9P2000 only; there is no 9P2000.u and no 9P2000.L.
+Headless Chromium, real CDP mouse events on the drawn button:
 
-The JavaScript server (`dom9p.js`) implements Tversion, Tattach, Twalk, Topen,
-Tread, Twrite, Tstat, Tclunk and Tflush over this tree:
+```
+initial count: 0
+after click:   1
+after click:   2
+status:        count 2
+applet names /dom: false
+firmware names /dom: false
+applet names html/body: false
+firmware names html/body: false
+```
 
-    html/body/div[1]/span[1]/text
-    html/body/div[1]/button[1]/text
-    html/body/div[1]/button[1]/event
+The screenshot taken by `SHOT=... test_demo.js` shows the count drawn as `2`,
+the `+` button, and the applet's `count 0/1/2` log lines.
 
-A read of `event` is held (the `Tread` reply is deferred) until `click()` is
-called; then it answers `click\n`.  That is what makes the event file a real
-blocking file instead of a poll.  Qid, qid.path, stat records and the
-directory walk are all encoded by the server; the client side is the stock
-`convM2S`/`convS2M`.
+Build-time import audit:
 
-## /ui: the bind contract and containment
-
-The page-structure knowledge lives in one table in `wasmhost.c`:
-
-    { "/dom/html/body/div[1]/span[1]",  "/ui/count" }
-    { "/dom/html/body/div[1]/button[1]", "/ui/inc" }
-
-The outer namespace mounts the JS 9P server at `/dom` and opens those two
-channels.  The applet gets a *second* `Pgrp` whose root is a fresh `#D`
-attach.  The outer layer switches into that `Pgrp`, mounts the two channels
-with `cmount(src, dst, MREPL, nil)` onto `/ui/count` and `/ui/inc`, and leaves
-it there.  The applet's root has:
-
-    /ui/count   -> mounted span[1] directory
-    /ui/inc     -> mounted button[1] directory
-    /boot/...   -> its module
-    /dev/cons   -> console
-    /dom        -> an empty directory, no mount
-
-Containment is the mount table, not a check the applet can bypass:
-
-* `/dom/html/...` does not resolve in the applet's `Pgrp`.
-* `#D/dom/html/...` attaches a *new* `#D` root, which also has no `/dom`
-  mount.
-* `/ui/count/../../dom/...` resolves `..` in the applet's namespace.
-* `#D/transport` is not in the applet's walkable tree: `dwalk` refuses the
-  name unless `up->env->pgrp == wasm_outerpgrp` (and `dopen` checks again), so
-  an applet cannot dial the DOM server itself and mount it.
-* `Sys->bind` has no source path to bind.
-
-The `contain.b` test prints exactly those failures; see the verification
-below.  The adapted `appl/domcount_ui.b` names only `/ui/count/text` and
-`/ui/inc/event`.  The original `modules/domcount32.dis` still runs in the
-outer namespace and is the control.
-
-## Building and verification
-
-Toolchain used here: `/usr/bin/clang-23` (has the wasm32 target), `wasm-ld`,
-Node 25, and the headless Chromium in `~/.cache/ms-playwright`.  The default
-`/usr/local/bin/clang` is a build without wasm; the script names `clang-23`.
-
-    python3 util/wasm/build_modules.py     # 386 Limbo -> util/wasm/modules/*.dis
-    python3 util/wasm/build_wasm.py        # -> build/wasm-emu/disvm.wasm
-    node util/wasm/run_node.js hello.dis 0
-    BUDGET=3 node util/wasm/run_node.js domcount32.dis 0
-    BUDGET=4 node util/wasm/run_node.js domcount_ui.dis 1
-    node util/wasm/run_node.js contain.dis 1
-    node util/wasm/demo/test_demo.js
-
-Observed:
-
-    hello from Dis on Harvey
-
-    stock domcount (outer namespace, 3 synthetic clicks): dom text: 3
-    adapted domcount (/ui, 4 synthetic clicks):           dom text: 4
-
-    contain: raw /dom refused: '/dom/html' does not exist
-    contain: raw #D refused: '#D/dom/html' does not exist
-    contain: traversal refused: '/ui/count/../../dom/html' does not exist
-    contain: transport refused: file does not exist
-    contain: raw bind refused: '#D/dom/html' does not exist
-    contain: bound /ui/count/text ok
-
-    initial count: 0
-    after click:   1
-    after click:   2
-    status:        applet running
-    applet names /dom: false
-    binary has /dom/: false
-
-Sizes (this tree):
-
-    disvm.wasm            315,013 bytes   (-Oz, --gc-sections, --strip-debug)
-    domcount32.dis            539 bytes   stock, unchanged
-    domcount_ui.dis           491 bytes   /ui only
-    hello.dis                 172 bytes
-    dom9p.js                  292 lines  (~200 non-comment/blank)
-    demo.js + worker.js       166 lines
+```
+imports: host_console, host_event_read, host_flush, host_millisec, host_sleep, host_yield
+```
 
 ## Known gaps
 
 * One VM thread.  `kproc` panics rather than pretending.  A Dis program that
-  blocks with the VM lock released (a pipe read whose writer is another Prog)
-  needs a second thread and is not supported by this host.
-* No Draw, no network device, no crypto: the ARM64 stubs for those are carried
-  over, and the math builtins use the fdlibm subset above.
-* The demo is a local artifact.  `demo/serve.py` exists only to provide the
-  COOP/COEP headers that SharedArrayBuffer requires.
+  blocks with the VM lock released (a pipe whose writer is another Prog) needs
+  a second thread and is outside this demo.
 * The WebAssembly SjLj lowering does not preserve a C local modified between
   `setjmp` and `longjmp` unless the local lives in memory.  Purgatorio's
-  `namec` relies on that for an error raised *inside* a device `open`; #D
-  therefore denies the transport at walk time, not open time.  The demo raises
-  no error from a successful walk, but another applet could meet this compiler
-  limitation on a device-open error.
+  `namec` relies on that for an error raised inside a device `open`; the demo
+  avoids such an error path, but another applet could meet this compiler
+  limitation.
+* `SharedArrayBuffer` needs cross-origin isolation.  `demo/serve.py` supplies
+  the COOP/COEP headers; a bare `file://` page does not.
+* Keyboard events are forwarded and queued on `/draw/kbd`, but the counter
+  applet does not consume them.  The file exists to keep the device model
+  honest, not to add an unused feature to the applet.
