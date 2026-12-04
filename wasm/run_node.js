@@ -1,78 +1,62 @@
 #!/usr/bin/env node
 /*
- * Headless harness: run one embedded Dis module in the wasm runner.
+ * Headless harness for modules that do not read input.
  *
- *   node util/wasm/run_node.js [module-index] [contained]
+ *   node util/wasm/run_node.js hello.dis 0
+ *   node util/wasm/run_node.js contain.dis 1
  *
- * The bridge is synchronous here because Node can serve the 9P server
- * immediately; the browser needs the worker/SharedArrayBuffer version
- * for event reads, which is demo/worker.js.
+ * Event-reading applets need the browser/worker path (demo/test_demo.js).
+ * If FRAME=/path is set, the first framebuffer is written as a PPM.
  */
 'use strict';
 
 const fs = require('fs');
 const path = require('path');
-const createDom9P = require('./dom9p.js');
 
 const wasmPath = process.env.WASM || path.join(__dirname, '../../build/wasm-emu/disvm.wasm');
 const bytes = fs.readFileSync(wasmPath);
+let memory, frameWritten = false;
 
-let server = createDom9P();
-if (process.env.BUDGET !== undefined)
-	server.setEventBudget(Number(process.env.BUDGET));
-let responses = [];
-let reqBytes = 0, respBytes = 0;
-
-function copyIn(mem, ptr, n) {
-	return new Uint8Array(mem.buffer, ptr, n);
+function u8(ptr, n) {
+	return new Uint8Array(memory.buffer, ptr, n);
 }
 
-function send(reply) {
-	responses.push(reply);
-	respBytes += reply.length;
+function frame(ptr, w, h, stride) {
+	if (!process.env.FRAME || frameWritten)
+		return;
+	frameWritten = true;
+	const px = u8(ptr, stride * h);
+	const out = Buffer.alloc(w * h * 3);
+	for (let y = 0; y < h; y++)
+		for (let x = 0; x < w; x++) {
+			const i = y * stride + x * 4, o = (y * w + x) * 3;
+			out[o] = px[i];
+			out[o+1] = px[i+1];
+			out[o+2] = px[i+2];
+		}
+	fs.writeFileSync(process.env.FRAME, Buffer.concat([Buffer.from(`P6\n${w} ${h}\n255\n`), out]));
 }
 
 const imports = {
 	env: {
+		host_flush: frame,
+		host_console: (p, n) => process.stdout.write(Buffer.from(u8(p, n))),
+		host_event_read: () => { throw new Error('this module reads input; use the browser harness'); },
 		host_millisec: () => Date.now() & 0x7fffffff,
 		host_sleep: () => {},
 		host_yield: () => {},
-		host_log: (p, n) => process.stderr.write(Buffer.from(copyIn(memory, p, n))),
-		host_console: (p, n) => process.stdout.write(Buffer.from(copyIn(memory, p, n))),
-		host_9p_write: (p, n) => {
-			const req = Uint8Array.from(copyIn(memory, p, n));
-			reqBytes += n;
-			server.handle(req, send);
-			return n;
-		},
-		host_9p_read: (p, n) => {
-			while (responses.length === 0)
-				return -1;	/* no async event source in this harness */
-			const r = responses[0];
-			const take = Math.min(n, r.length);
-			copyIn(memory, p, take).set(r.subarray(0, take));
-			if (take === r.length)
-				responses.shift();
-			else
-				responses[0] = r.subarray(take);
-			return take;
-		},
-		host_9p_reset: () => { responses = []; },
 	},
 };
 
-let memory;
 WebAssembly.instantiate(bytes, imports).then(({ instance }) => {
 	memory = instance.exports.memory;
 	const ex = instance.exports;
-	const n = ex.disvm_nmodules();
 	const names = [];
-	for (let i = 0; i < n; i++) {
+	for (let i = 0; i < ex.disvm_nmodules(); i++) {
 		const p = ex.disvm_modname(i);
-		const u = new Uint8Array(memory.buffer);
 		let s = '';
-		for (let q = p; u[q]; q++)
-			s += String.fromCharCode(u[q]);
+		for (let q = p; u8(q, 1)[0]; q++)
+			s += String.fromCharCode(u8(q, 1)[0]);
 		names.push(s);
 	}
 	let which = 0;
@@ -91,16 +75,11 @@ WebAssembly.instantiate(bytes, imports).then(({ instance }) => {
 	console.log('modules: ' + names.join(', '));
 	console.log('running: ' + names[which] + ' (contained=' + contained + ')');
 	const rc = ex.disvm_start(which, contained);
-	const out = ex.disvm_exitmsg();
 	let msg = '';
-	const u = new Uint8Array(memory.buffer);
-	for (let q = out; u[q]; q++)
-		msg += String.fromCharCode(u[q]);
+	for (let q = ex.disvm_exitmsg(); u8(q, 1)[0]; q++)
+		msg += String.fromCharCode(u8(q, 1)[0]);
 	console.log('exit: rc=' + rc + (msg ? ' ' + msg : ''));
-	console.log('9P: ' + reqBytes + ' request bytes, ' + respBytes + ' response bytes');
-	if (server.text !== undefined)
-		console.log('dom text: ' + server.text);
 }).catch(e => {
-	console.error(e);
+	console.error(e.message || e);
 	process.exit(1);
 });

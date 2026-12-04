@@ -4,7 +4,8 @@ include "sys.m";
 include "draw.m";
 
 # The applet knows only the semantic namespace the outer layer binds:
-# a counter text file and an increment event.  It has no page paths.
+# a counter text file and an increment event.  There is no page tree,
+# no XPath and no DOM name here.
 COUNTPATH: con "/ui/count/text";
 INCPATH: con "/ui/inc/event";
 
@@ -23,6 +24,12 @@ init(nil: ref Draw->Context, nil: list of string)
 	if(event == nil)
 		raise "fail:open inc";
 
+	# initialise the drawn widget, then report through the console
+	z := array of byte "0";
+	if(sys->write(text, z, len z) != len z)
+		raise "fail:init count";
+	sys->print("count 0\n");
+
 	buf := array[64] of byte;
 	count := 0;
 	for(;;) {
@@ -34,5 +41,6 @@ init(nil: ref Draw->Context, nil: list of string)
 		b := array of byte s;
 		if(sys->write(text, b, len b) != len b)
 			break;
+		sys->print("count %d\n", count);
 	}
 }

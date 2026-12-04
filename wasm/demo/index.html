@@ -3,33 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dis on a page</title>
+<title>Dis on a canvas</title>
 <style>
 	body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: #f6f4ef; color: #222; }
-	main { max-width: 34rem; margin: 12vh auto; padding: 2rem; background: #fff; border: 1px solid #ddd; border-radius: 12px; }
-	h1 { font-size: 1.1rem; font-weight: 600; letter-spacing: .02em; margin: 0 0 1.5rem; }
-	.row { display: flex; align-items: baseline; gap: 1rem; }
-	#count { font: 600 4rem/1 ui-monospace, monospace; min-width: 3ch; }
-	button { font: inherit; padding: .6rem 1.2rem; border: 1px solid #222; border-radius: 8px; background: #222; color: #fff; cursor: pointer; }
-	button:active { transform: translateY(1px); }
-	p { color: #666; }
-	#status { font: 12px/1.4 ui-monospace, monospace; color: #777; margin-top: 1.5rem; }
-	#log { font: 12px/1.4 ui-monospace, monospace; color: #444; white-space: pre-wrap; }
+	main { max-width: 640px; margin: 10vh auto; padding: 0 1rem; }
+	canvas { display: block; width: 640px; height: 360px; image-rendering: pixelated;
+		border: 1px solid #ddd; border-radius: 8px; background: #f6f4ef; outline: none; }
+	pre { font: 12px/1.4 ui-monospace, monospace; color: #666; white-space: pre-wrap; }
 </style>
 </head>
 <body>
 <main>
-	<h1>DisVM + Limbo, through a 9P DOM</h1>
-	<div class="row">
-		<span id="count">0</span>
-		<button id="inc" type="button">increment</button>
-	</div>
-	<p>The applet opens <code>/ui/count/text</code> and <code>/ui/inc/event</code>.
-	It never names a page node.</p>
-	<div id="status">starting</div>
-	<div id="log"></div>
+	<canvas id="screen" width="320" height="180"></canvas>
+	<pre id="log"></pre>
 </main>
-<script src="dom9p.js"></script>
-<script src="demo.js"></script>
+<script src="firmware.js"></script>
 </body>
 </html>

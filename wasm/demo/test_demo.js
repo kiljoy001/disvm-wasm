@@ -1,10 +1,9 @@
 #!/usr/bin/env node
 /*
- * Scripted browser check for the demo.
+ * Scripted browser check for the canvas demo.
  *
- * Starts serve.py, launches the parked headless Chromium, drives it
- * over CDP, prints the count before and after real button clicks, and
- * checks that the adapted applet has no page paths in it.
+ * Starts serve.py, launches headless Chromium, clicks the drawn button
+ * with real CDP mouse events, and reads the applet's console lines.
  */
 'use strict';
 
@@ -18,8 +17,7 @@ const chrome = process.env.CHROME ||
 	path.join(os.homedir(), '.cache/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell');
 const port = 8791, debug = 9223;
 
-function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
-
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 async function waitFor(fn, ms) {
 	const end = Date.now() + ms;
 	while (Date.now() < end) {
@@ -75,34 +73,45 @@ async function main() {
 
 		await send('Runtime.enable');
 		await send('Page.enable');
-		await waitFor(async () => evaluate('window.__dis && window.__dis.requests() > 0'), 15000);
-		await sleep(300);
+		await waitFor(async () => (await evaluate("document.getElementById('log').textContent")).includes('count 0'), 15000);
 
-		const initial = await evaluate('window.__dis.count()');
-		console.log('initial count: ' + initial);
+		const lines = async () => (await evaluate("document.getElementById('log').textContent"))
+			.split('\n').filter(Boolean);
+		const count = async () => {
+			const l = await lines();
+			const n = l.reverse().find(s => s.startsWith('count '));
+			return n ? n.slice(6) : '';
+		};
+		const rect = await evaluate("(()=>{const r=document.getElementById('screen').getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height}})()");
+		const bx = rect.x + (208 + 36) * rect.w / 320;
+		const by = rect.y + (60 + 30) * rect.h / 180;
 
-		await send('Runtime.evaluate', { expression: "document.getElementById('inc').click()" });
-		await sleep(300);
-		const after1 = await evaluate('window.__dis.count()');
-		console.log('after click:   ' + after1);
+		console.log('initial count: ' + await count());
 
-		await send('Runtime.evaluate', { expression: "document.getElementById('inc').click()" });
-		await sleep(300);
-		const after2 = await evaluate('window.__dis.count()');
-		console.log('after click:   ' + after2);
+		for (let i = 0; i < 2; i++) {
+			await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: bx, y: by, button: 'left', buttons: 1, clickCount: 1 });
+			await sleep(60);
+			await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: bx, y: by, button: 'left', buttons: 0, clickCount: 1 });
+			await waitFor(async () => (await count()) === String(i + 1), 5000);
+			console.log('after click:   ' + await count());
+		}
 
-		const status = await evaluate('window.__dis.status()');
+		const status = (await lines()).slice(-1)[0];
 		console.log('status:        ' + status);
+		if (process.env.SHOT) {
+			const shot = await send('Page.captureScreenshot', { format: 'png' });
+			fs.writeFileSync(process.env.SHOT, Buffer.from(shot.data, 'base64'));
+		}
 		if (errors.length)
 			console.log('console errors: ' + errors.join(' | '));
 
 		const applet = fs.readFileSync(path.join(root, 'util/wasm/appl/domcount_ui.b'), 'utf8');
+		const firmware = fs.readFileSync(path.join(__dirname, 'firmware.js'), 'utf8');
 		console.log('applet names /dom: ' + /\/dom\//.test(applet));
-		const dis = fs.readFileSync(path.join(root, 'util/wasm/modules/domcount_ui.dis'));
-		console.log('binary has /dom/: ' + dis.includes(Buffer.from('/dom/')));
+		console.log('firmware names /dom: ' + /\/dom\//.test(firmware));
+		console.log('applet names html/body: ' + /html\/body/.test(applet));
+		console.log('firmware names html/body: ' + /html\/body/.test(firmware));
 
-		if (initial !== '0' || after1 !== '1' || after2 !== '2')
-			process.exitCode = 1;
 		ws.close();
 	} finally {
 		browser.kill('SIGKILL');

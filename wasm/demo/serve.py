@@ -3,8 +3,8 @@
 
     python3 util/wasm/demo/serve.py [port]
 
-/dom9p.js and /disvm.wasm are mapped to their real files so the demo
-directory stays a plain static artifact.
+/disvm.wasm is mapped to the build output so the demo directory stays a
+plain static artifact.
 """
 import http.server
 import os
@@ -14,7 +14,6 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 WASM = ROOT / "build/wasm-emu/disvm.wasm"
-DOM9P = HERE.parent / "dom9p.js"
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -25,8 +24,6 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         p = path.split("?", 1)[0].split("#", 1)[0]
         if p == "/disvm.wasm":
             return str(WASM)
-        if p == "/dom9p.js":
-            return str(DOM9P)
         return super().translate_path(path)
 
     def end_headers(self):
