@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Compile the Limbo applets in util/wasm/appl to 32-bit Dis.
+"""Compile the Limbo applets in wasm/appl to 32-bit Dis.
 
 The 32-bit Limbo is purgatorio's Linux/386 binary: a 386 compiler emits
 canonical 32-bit Dis, which is what a wasm32 host runs unchanged.
 
-    LIMBO=/path/to/limbo python3 util/wasm/build_modules.py
+    LIMBO=/path/to/limbo python3 wasm/build_modules.py
 """
 import os
 import shutil
@@ -12,12 +12,12 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 PURG = Path(os.environ.get("PURGATORIO", ROOT.parent / "purgatorio"))
 LIMBO = os.environ.get("LIMBO", str(PURG / "Linux/386/bin/limbo"))
-APPL = ROOT / "util/wasm/appl"
-DEMO = ROOT / "util/wasm/modules"
-TEST = ROOT / "util/wasm/testmods"
+APPL = ROOT / "wasm/appl"
+DEMO = ROOT / "wasm/modules"
+TEST = ROOT / "wasm/testmods"
 
 
 def main():

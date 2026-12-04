@@ -170,6 +170,35 @@ osready(Proc *p)
 	semrelease(&t->sem, 1);
 }
 
+/*
+ * The scheduler's acquire/release handoff.  It is the same per-thread
+ * semaphore the blocking host calls use: osblocksched sleeps this VM
+ * thread, osreadysched wakes the one that was handed the interpreter.
+ */
+void
+osblocksched(void)
+{
+	osblock();
+}
+
+void
+osreadysched(Proc *p)
+{
+	osready(p);
+}
+
+void
+osblockr(void)
+{
+	osblock();
+}
+
+void
+osreadyr(Proc *p)
+{
+	osready(p);
+}
+
 static void
 threadexit(void)
 {

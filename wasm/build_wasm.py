@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Build the Dis runner for WebAssembly (wasm32).
 
-The source list is the same one util/arm64/build_emu.py uses: purgatorio's
+The source list is the same one arm64/build_emu.py uses: purgatorio's
 libinterp, the non-OS parts of purgatorio/emu/port, and a host layer.
 wasm32 is a 32-bit host, so the interpreter needs no canonical-reference
 conversion: the 32-bit ABI and the shipped libinterp/sysmod.h are used as
 they are.
 
-The host layer lives in util/wasm/emu.  There is no POSIX libc: libc.c
+The host layer lives in wasm/emu.  There is no POSIX libc: libc.c
 implements the small surface emu needs, the pool allocator gets its arena
 from sbrk over wasm memory, and devbridge.c replaces devharvey.c (#U)
 with #D, the 9P bridge to the JavaScript side.
@@ -20,12 +20,12 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 PURG = Path(os.environ.get("PURGATORIO", ROOT.parent / "purgatorio"))
 PROFILE = os.environ.get("WASM_PROFILE", "demo")
 MODDIR = Path(os.environ.get(
 	"WASM_MODULES",
-	str(ROOT / ("util/wasm/testmods" if PROFILE == "test" else "util/wasm/modules"))))
+	str(ROOT / ("wasm/testmods" if PROFILE == "test" else "wasm/modules"))))
 OUT = Path(os.environ.get(
 	"WASM_OUT",
 	str(ROOT / ("build/wasm-test" if PROFILE == "test" else "build/wasm-emu"))))
@@ -74,7 +74,7 @@ def cflags() -> list[str]:
         # WebAssembly exception-handling instructions and calls the
         # runtime in rt.c (tag.S defines the __c_longjmp tag).
         "-fwasm-exceptions", "-mllvm", "-wasm-enable-sjlj",
-        "-I", str(ROOT / "util/wasm/emu"),
+        "-I", str(ROOT / "wasm/emu"),
         "-I", str(PURG / "libinterp"),
         "-I", str(PURG / "include"),
         "-I", str(PURG / "emu/port"),
@@ -126,7 +126,7 @@ def local_source(src: Path) -> Path:
 
 
 def gen_modules() -> Path:
-    """Write OUT/modules.c from util/wasm/modules/*.dis."""
+    """Write OUT/modules.c from wasm/modules/*.dis."""
     mods = sorted(MODDIR.glob("*.dis"))
     out = OUT / "modules.c"
     with out.open("w") as f:
@@ -158,8 +158,8 @@ def sources() -> list[Path]:
     for name in LIB9:
         files.append(PURG / "lib9" / f"{name}.c")
     for name in HOST:
-        files.append(ROOT / "util/wasm/emu" / f"{name}.c")
-    files.append(ROOT / "util/wasm/emu/tag.S")
+        files.append(ROOT / "wasm/emu" / f"{name}.c")
+    files.append(ROOT / "wasm/emu/tag.S")
     files.append(gen_modules())
     missing = [f for f in files if not f.exists()]
     if missing:

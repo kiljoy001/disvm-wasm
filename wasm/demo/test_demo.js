@@ -12,7 +12,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 
-const root = path.resolve(__dirname, '../../..');
+const root = path.resolve(__dirname, '../..');
 const chrome = process.env.CHROME ||
 	path.join(os.homedir(), '.cache/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell');
 const port = 8791, debug = 9223;
@@ -105,7 +105,7 @@ async function main() {
 		if (errors.length)
 			console.log('console errors: ' + errors.join(' | '));
 
-		const applet = fs.readFileSync(path.join(root, 'util/wasm/appl/domcount_ui.b'), 'utf8');
+		const applet = fs.readFileSync(path.join(root, 'wasm/appl/domcount_ui.b'), 'utf8');
 		const firmware = fs.readFileSync(path.join(__dirname, 'firmware.js'), 'utf8');
 		console.log('applet names /dom: ' + /\/dom\//.test(applet));
 		console.log('firmware names /dom: ' + /\/dom\//.test(firmware));

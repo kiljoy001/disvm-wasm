@@ -2,8 +2,8 @@
 /*
  * Headless harness for modules that do not read input.
  *
- *   node util/wasm/run_node.js hello.dis 0
- *   node util/wasm/run_node.js contain.dis 1
+ *   node wasm/run_node.js hello.dis 0
+ *   node wasm/run_node.js contain.dis 1
  *
  * Event-reading applets need the browser/worker path (demo/test_demo.js).
  * If FRAME=/path is set, the first framebuffer is written as a PPM.
@@ -13,7 +13,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const wasmPath = process.env.WASM || path.join(__dirname, '../../build/wasm-emu/disvm.wasm');
+const wasmPath = process.env.WASM || path.join(__dirname, '../build/wasm-emu/disvm.wasm');
 const bytes = fs.readFileSync(wasmPath);
 let memory, frameWritten = false;
 

@@ -6,7 +6,7 @@ writes that table (`limbo -t Sys module/runt.m`) using the sizes of the
 host limbo runs on: `F_Sys_read` holds `WORD` arguments *and* host
 pointers (`WORD *ret`, `Array *buf`), so it is 48 bytes with 4-byte
 pointers and 72 with 8-byte ones, and the pointer slots move with them.
-The committed copy under `util/arm64/emu/gen` came from a 32-bit limbo
+The committed copy under `emu/gen` came from a 32-bit limbo
 and is the canonic description of what a 32-bit module passes.
 
 purgatorio's interpreter copies `t->size` bytes of the caller's frame in
@@ -32,11 +32,11 @@ import re
 import subprocess
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 PURG = Path(os.environ.get("PURGATORIO", ROOT.parent / "purgatorio"))
 OBJ = ROOT / "build/arm64-emu/sysmod_probe.o"
 SRC = Path(os.environ.get("SYSMOD_SRC",
-                          ROOT / "util/arm64/emu/gen/sysmod.h"))
+                          ROOT / "emu/gen/sysmod.h"))
 OUT = Path(os.environ.get("SYSMOD_OUT",
                           ROOT / "build/arm64-emu/gen/sysmod.h"))
 
@@ -117,7 +117,7 @@ def emit(structs: dict[str, dict], entries) -> str:
 def build_probe(entries) -> None:
     """Force debug info for every F_* struct, including unused ones."""
     import sys as _sys
-    _sys.path.insert(0, str(ROOT / "util/arm64"))
+    _sys.path.insert(0, str(ROOT / "arm64"))
     import build_emu
 
     probe = ROOT / "build/arm64-emu/sysmod_probe.c"

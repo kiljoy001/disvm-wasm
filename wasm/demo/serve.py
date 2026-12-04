@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Serve the wasm demo with the headers SharedArrayBuffer needs.
 
-    python3 util/wasm/demo/serve.py [port]
+    python3 wasm/demo/serve.py [port]
 
 /disvm.wasm is mapped to the build output so the demo directory stays a
 plain static artifact.
@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[2]
+ROOT = HERE.parents[1]
 WASM = ROOT / "build/wasm-emu/disvm.wasm"
 
 
@@ -42,7 +42,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 def main():
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
     if not WASM.exists():
-        raise SystemExit(f"missing {WASM}; run util/wasm/build_wasm.py first")
+        raise SystemExit(f"missing {WASM}; run wasm/build_wasm.py first")
     http.server.ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
 
 

@@ -120,11 +120,14 @@ main(int argc, char **argv)
 
 	Xup = &upstore;
 
+#ifdef HAVE_REF32
 	/*
 	 * Refs are offsets from the image base (see interp.h), so the
-	 * runner may be linked anywhere in the user address space.
+	 * runner may be linked anywhere in the user address space.  Only
+	 * the canonic (patched purgatorio) build has Ref32/refbase.
 	 */
 	refbase = (uchar*)disvmbase;
+#endif
 
 	p = newproc();
 	if(p == nil)

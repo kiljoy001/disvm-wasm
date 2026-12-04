@@ -5,7 +5,7 @@ Sources come from two trees:
 
   * purgatorio/libinterp - the Dis interpreter (unchanged)
   * purgatorio/emu/port  - the kernel services the interpreter needs
-  * util/arm64/emu       - the Harvey host: sysfile9.c (the Sys module),
+  * emu                 - the Harvey host: sysfile9.c (the Sys module),
                            disvm.c (entry point), asm-arm64.S
 
 Inferno's own Chan/Dev layer is deliberately not built: sysfile9.c
@@ -20,12 +20,13 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 PURG = Path(os.environ.get("PURGATORIO", ROOT.parent / "purgatorio"))
 OUT = Path(os.environ.get("ARM64_EMU_OUT", ROOT / "build/arm64-emu"))
 CC = os.environ.get("ARM64_CC") or shutil.which("clang-23") or "clang"
 LD = os.environ.get("ARM64_LD", "ld.lld")
-LIBC = ROOT / "build/arm64-libc/libc.a"
+HARVEY = Path(os.environ.get("HARVEY", ROOT.parent / "harvey"))
+LIBC = HARVEY / "build/arm64-libc/libc.a"
 # ARM64_EMU_CANONICAL=1 builds against the canonic 32-bit builtin table and
 # a canonic runt.h, without deriving a host table: the experiment that runs
 # unmodified 32-bit modules.
@@ -67,7 +68,8 @@ def cflags() -> list[str]:
         "-fno-stack-protector", "-fno-vectorize", "-fno-slp-vectorize",
         "-mstrict-align", "-fsigned-char", "-fcommon", "-O1", "-g",
         "-DEMU", "-DROOT=\"/dis\"", "-DUSE_FPdbleword",
-        "-I", str(ROOT / "util/arm64/emu"),
+        *(["-DHAVE_REF32"] if CANONICAL else []),
+        "-I", str(ROOT / "emu"),
         # Build-time headers first: the target's sysmod.h (host mode) or
         # runt.h (canonic mode).  Then purgatorio's own generated headers,
         # which are what a quoted include from emu/port resolves to when
@@ -76,9 +78,9 @@ def cflags() -> list[str]:
         # files.
         "-I", str(OUT / "gen"),
         "-I", str(PURG / "libinterp"),
-        "-I", str(ROOT / "util/arm64/emu/gen"),
-        "-I", str(ROOT / "aarch64/include"),
-        "-I", str(ROOT / "sys/include"),
+        "-I", str(ROOT / "emu/gen"),
+        "-I", str(HARVEY / "aarch64/include"),
+        "-I", str(HARVEY / "sys/include"),
         "-I", str(PURG / "emu/port"),
         "-I", str(PURG / "include"),
         "-I", str(PURG / "libinterp"),
@@ -92,10 +94,10 @@ def sources() -> list[Path]:
     for name in EMUPORT:
         files.append(PURG / "emu/port" / f"{name}.c")
     for name in HOST:
-        files.append(ROOT / "util/arm64/emu" / f"{name}.c")
+        files.append(ROOT / "emu" / f"{name}.c")
     if CANONICAL:
         files.append(OUT / "gen/thunks.c")
-    files.append(ROOT / "util/arm64/emu/asm-arm64.S")
+    files.append(ROOT / "emu/asm-arm64.S")
     missing = [f for f in files if not f.exists()]
     if missing:
         raise SystemExit("missing sources: " + ", ".join(map(str, missing)))
@@ -114,7 +116,7 @@ def canonical_runt() -> None:
 
 def gen_sysmod_table() -> None:
     """Write OUT/gen/sysmod.h for this target before anything includes it."""
-    sys.path.insert(0, str(ROOT / "util/arm64"))
+    sys.path.insert(0, str(ROOT / "arm64"))
     import gen_sysmod
     gen_sysmod.main()
 
