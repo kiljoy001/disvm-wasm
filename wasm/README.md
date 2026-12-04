@@ -55,9 +55,9 @@ the ARM64 tree is not used: there is no thunk table and no generated `runt.h`.
 
 The build also does not link the whole VM.  `build_wasm.py` has two profiles:
 
-* `demo` (default): only `util/wasm/modules/domcount_ui.dis` is embedded.
+* `demo` (default): only `wasm/modules/domcount_ui.dis` is embedded.
   `$Sys` contains only `open`, `read`, `write`, `sprint` and `print`.
-* `test`: embeds `util/wasm/testmods/hello.dis` and `contain.dis`, and adds
+* `test`: embeds `wasm/testmods/hello.dis` and `contain.dis`, and adds
   `bind` so the containment test can attempt a bind.  This is a separate
   artifact, not the demo.
 
@@ -115,17 +115,17 @@ contain: bound /ui/count/text ok
 
 There are no XPaths anywhere in this tree, the served tree or the firmware.
 The stock original (`domcount32.dis`, `domcount.b`) remains untouched in
-`/home/scott/Repo/Online_Resume`; it is neither copied nor linked here.
+the Online_Resume tree; it is neither copied nor linked here.
 
 ## Build and run
 
 ```
-python3 util/wasm/build_modules.py                 # 386 Limbo -> modules/, testmods/
-python3 util/wasm/build_wasm.py                    # demo wasm
-WASM_PROFILE=test python3 util/wasm/build_wasm.py  # hello + containment wasm
-WASM=build/wasm-test/disvm.wasm node util/wasm/run_node.js hello.dis 0
-WASM=build/wasm-test/disvm.wasm node util/wasm/run_node.js contain.dis 1
-node util/wasm/demo/test_demo.js                   # real headless Chromium clicks
+python3 wasm/build_modules.py                 # 386 Limbo -> modules/, testmods/
+python3 wasm/build_wasm.py                    # demo wasm
+WASM_PROFILE=test python3 wasm/build_wasm.py  # hello + containment wasm
+WASM=build/wasm-test/disvm.wasm node wasm/run_node.js hello.dis 0
+WASM=build/wasm-test/disvm.wasm node wasm/run_node.js contain.dis 1
+node wasm/demo/test_demo.js                   # real headless Chromium clicks
 ```
 
 The browser page is a canvas and a log; `demo/serve.py` exists only to provide
@@ -164,8 +164,8 @@ section and fails if the set is not the six functions above.
 | item | final |
 |---|---|
 | firmware.js | 112 lines / 3,474 bytes |
-| demo wasm | 127,750 bytes |
-| test wasm | 129,287 bytes |
+| demo wasm | 127,738 bytes |
+| test wasm | 129,271 bytes |
 | #D (`devbridge.c`) | 563 lines |
 | draw (`draw.c` + `draw.h`) | 193 + 27 lines |
 | entry/binds (`wasmhost.c`) | 258 lines |
@@ -173,8 +173,8 @@ section and fails if the set is not the six functions above.
 | freestanding libc (`libc.c`) | 708 lines |
 | emu host stubs (`stubs.c`) | 397 lines |
 | SjLj runtime (`rt.c` + `tag.S`) | 66 + 7 lines |
-| demo applet (`domcount_ui.dis`) | 657 bytes |
-| containment test (`contain.dis`) | 1,233 bytes |
+| demo applet (`domcount_ui.dis`) | 646 bytes |
+| containment test (`contain.dis`) | 1,222 bytes |
 | stock original (`domcount32.dis`) | 539 bytes, in Online_Resume, not linked |
 
 The firmware is under its 150-line budget.  The C numbers are reported in
@@ -268,7 +268,7 @@ unreachable functions.
 | `tag.S` | the `__c_longjmp` exception tag |
 | `modules/*.dis` | the applet(s) for the selected profile |
 
-The stock original remains in `Online_Resume` and is not passed to this
+The stock original remains in the Online_Resume tree and is not passed to this
 linker.  The only applets embedded here are `modules/domcount_ui.dis` (demo)
 and `testmods/{hello,contain}.dis` (the separate test profile).
 
