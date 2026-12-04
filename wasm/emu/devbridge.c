@@ -1,70 +1,69 @@
 /*
- * #D - the browser bridge device.
+ * #D - the canvas device and the kernel-side UI.
  *
- * This is the wasm runner's replacement for #U (devharvey.c).  It has
- * two jobs:
+ * The JavaScript side is boot firmware: it owns a canvas and a raw
+ * event pipe, nothing else.  This device owns the framebuffer, the
+ * layout, the widgets and the hit-testing.  It serves the outer
+ * namespace:
  *
- *   - a small static tree the runner owns: /boot/<module>.dis (the
- *     embedded Dis modules), /dev/cons (the console), and the empty
- *     directories /dom, /ui, /ui/count and /ui/inc that the outer
- *     namespace uses as mount points;
+ *	/draw/screen		RGBA pixels, read-only
+ *	/draw/kbd		queued key runes, read-only
+ *	/draw/count/text	the count widget's text, read/write
+ *	/draw/inc/event		blocking clicks on the button, read-only
  *
- *   - /transport, a byte-stream file.  Writing a 9P T-message to it
- *     hands the bytes to the JavaScript /dom server; reading returns
- *     the R-message.  devmnt mounts that channel, so the DOM tree the
- *     browser serves is an ordinary 9P mount in the runner's
- *     namespace, and the applet reaches it only through the mounts the
- *     outer layer placed in the applet's namespace.
- *
- * No host file system is visible: there is no walk from #D to the
- * browser's DOM except the mounted transport, and the applet's #D
- * instance has no /dom mount at all.
+ * The outer layer mounts /draw/count and /draw/inc onto the applet's
+ * empty /ui/count and /ui/inc.  The applet's own #D root does not show
+ * /draw at all, so the widget tree is reachable only through the binds.
  */
 #include "dat.h"
 #include "fns.h"
 #include "error.h"
+#include "draw.h"
 
 enum
 {
 	Qroot,
-	Qdom,
-	Qboot,
-	Qui,
+	Qdraw,
+	Qscreen,
+	Qkbd,
 	Qcount,
+	Qcounttext,
 	Qinc,
+	Qincevent,
+	Qui,
+	Quicount,
+	Quiinc,
 	Qdev,
 	Qcons,
-	Qtransport,
-	Qmod = 64,		/* modules are Qmod + index */
-	Qmax = 128,
+	Qboot,
+	Qmod = 64,
 };
 
 typedef struct Embedded Embedded;
 struct Embedded
 {
-	char	*name;		/* file name under /boot */
+	char	*name;
 	uchar	*data;
 	int	len;
 };
 
-extern Embedded	embedded[];	/* generated from util/wasm/modules */
+extern Embedded	embedded[];
 extern int	nembedded;
+extern Pgrp	*wasm_outerpgrp;
+extern void	host_console(void*, long);
+extern int	host_event_read(void*);
 
-extern	long	host_9p_read(void*, long);
-extern	long	host_9p_write(void*, long);
-extern	void	host_console(void*, long);
-extern	void	host_9p_reset(void);
-extern	Pgrp	*wasm_outerpgrp;
-
-static char	Errmsg[ERRMAX];
 static Qid	rootqid = { Qroot, 0, QTDIR };
+static int	mouseprev;
+static int	keyq[32];
+static int	kbdh, kbdt;
 
 static int
-modindex(ulong qid)
+modindex(ulong q)
 {
 	int i;
 
-	i = qid - Qmod;
+	i = q - Qmod;
 	if(i < 0 || i >= nembedded)
 		return -1;
 	return i;
@@ -73,8 +72,22 @@ modindex(ulong qid)
 static int
 isdirqid(ulong q)
 {
-	return q == Qroot || q == Qdom || q == Qboot || q == Qui ||
-		q == Qcount || q == Qinc || q == Qdev;
+	return q == Qroot || q == Qdraw || q == Qcount || q == Qinc ||
+		q == Qui || q == Quicount || q == Quiinc || q == Qdev ||
+		q == Qboot;
+}
+
+static int
+outeronly(ulong q)
+{
+	return q == Qdraw || q == Qscreen || q == Qkbd || q == Qcount ||
+		q == Qcounttext || q == Qinc || q == Qincevent;
+}
+
+static int
+isouter(void)
+{
+	return up->env->pgrp == wasm_outerpgrp;
 }
 
 static char*
@@ -84,14 +97,19 @@ qname(ulong q, ulong *len, ulong *perm)
 	*perm = 0444;
 	switch(q){
 	case Qroot:	*perm = DMDIR|0555; return "/";
-	case Qdom:	*perm = DMDIR|0555; return "dom";
-	case Qboot:	*perm = DMDIR|0555; return "boot";
-	case Qui:	*perm = DMDIR|0555; return "ui";
+	case Qdraw:	*perm = DMDIR|0555; return "draw";
+	case Qscreen:	*len = draw_screensize(); return "screen";
+	case Qkbd:	return "kbd";
 	case Qcount:	*perm = DMDIR|0555; return "count";
+	case Qcounttext: *perm = 0666; *len = strlen(draw_text()); return "text";
 	case Qinc:	*perm = DMDIR|0555; return "inc";
+	case Qincevent:	return "event";
+	case Qui:	*perm = DMDIR|0555; return "ui";
+	case Quicount:	*perm = DMDIR|0555; return "count";
+	case Quiinc:	*perm = DMDIR|0555; return "inc";
 	case Qdev:	*perm = DMDIR|0555; return "dev";
 	case Qcons:	*perm = 0222; return "cons";
-	case Qtransport: *perm = 0666; return "transport";
+	case Qboot:	*perm = DMDIR|0555; return "boot";
 	default:
 		if(modindex(q) >= 0){
 			*len = embedded[modindex(q)].len;
@@ -99,6 +117,78 @@ qname(ulong q, ulong *len, ulong *perm)
 		}
 		return nil;
 	}
+}
+
+static ulong
+parentof(ulong q)
+{
+	switch(q){
+	case Qscreen:
+	case Qkbd:
+	case Qcount:
+	case Qinc:
+		return Qdraw;
+	case Qcounttext:
+		return Qcount;
+	case Qincevent:
+		return Qinc;
+	case Qdraw:
+	case Qui:
+	case Qdev:
+	case Qboot:
+		return Qroot;
+	case Quicount:
+	case Quiinc:
+		return Qui;
+	case Qcons:
+		return Qdev;
+	}
+	return Qroot;
+}
+
+static ulong
+childof(ulong q, char *name)
+{
+	int i;
+
+	if(q == Qroot){
+		if(strcmp(name, "ui") == 0)
+			return Qui;
+		if(strcmp(name, "dev") == 0)
+			return Qdev;
+		if(strcmp(name, "boot") == 0)
+			return Qboot;
+		if(strcmp(name, "draw") == 0 && isouter())
+			return Qdraw;
+	} else if(q == Qdraw && isouter()){
+		if(strcmp(name, "screen") == 0)
+			return Qscreen;
+		if(strcmp(name, "kbd") == 0)
+			return Qkbd;
+		if(strcmp(name, "count") == 0)
+			return Qcount;
+		if(strcmp(name, "inc") == 0)
+			return Qinc;
+	} else if(q == Qcount){
+		if(strcmp(name, "text") == 0)
+			return Qcounttext;
+	} else if(q == Qinc){
+		if(strcmp(name, "event") == 0)
+			return Qincevent;
+	} else if(q == Qui){
+		if(strcmp(name, "count") == 0)
+			return Quicount;
+		if(strcmp(name, "inc") == 0)
+			return Quiinc;
+	} else if(q == Qdev){
+		if(strcmp(name, "cons") == 0)
+			return Qcons;
+	} else if(q == Qboot){
+		for(i = 0; i < nembedded; i++)
+			if(strcmp(name, embedded[i].name) == 0)
+				return Qmod + i;
+	}
+	return (ulong)-1;
 }
 
 static void
@@ -125,8 +215,8 @@ static Walkqid*
 dwalk(Chan *c, Chan *nc, char **name, int nname)
 {
 	Walkqid *wq;
-	ulong q;
-	int i, j, found, alloc;
+	ulong q, nq;
+	int j, found, alloc;
 
 	if(nname > 0)
 		isdir(c);
@@ -151,39 +241,19 @@ dwalk(Chan *c, Chan *nc, char **name, int nname)
 			continue;
 		}
 		if(strcmp(name[j], "..") == 0){
-			switch(q){
-			case Qdom: case Qboot: case Qui: case Qdev:
-			case Qcount: case Qinc: case Qcons:
-				q = Qroot;
-				break;
-			}
+			nq = parentof(q);
+			if(outeronly(nq) && !isouter())
+				nq = q;
+			q = nq;
 			setqid(nc, q);
 			wq->qid[wq->nqid++] = nc->qid;
 			continue;
 		}
 		found = 0;
-		if(q == Qroot){
-			if(strcmp(name[j], "dom") == 0){ q = Qdom; found = 1; }
-			else if(strcmp(name[j], "boot") == 0){ q = Qboot; found = 1; }
-			else if(strcmp(name[j], "ui") == 0){ q = Qui; found = 1; }
-			else if(strcmp(name[j], "dev") == 0){ q = Qdev; found = 1; }
-			else if(strcmp(name[j], "transport") == 0 &&
-				up->env->pgrp == wasm_outerpgrp){
-				q = Qtransport;
-				found = 1;
-			}
-		} else if(q == Qboot){
-			for(i = 0; i < nembedded; i++)
-				if(strcmp(name[j], embedded[i].name) == 0){
-					q = Qmod + i;
-					found = 1;
-					break;
-				}
-		} else if(q == Qui){
-			if(strcmp(name[j], "count") == 0){ q = Qcount; found = 1; }
-			else if(strcmp(name[j], "inc") == 0){ q = Qinc; found = 1; }
-		} else if(q == Qdev){
-			if(strcmp(name[j], "cons") == 0){ q = Qcons; found = 1; }
+		nq = childof(q, name[j]);
+		if(nq != (ulong)-1){
+			q = nq;
+			found = 1;
 		}
 		if(!found){
 			if(j == 0)
@@ -229,8 +299,6 @@ dopen(Chan *c, int mode)
 		c->offset = 0;
 		return c;
 	}
-	if(c->qid.path == Qtransport && up->env->pgrp != wasm_outerpgrp)
-		error(Eperm);	/* the applet's namespace has no route to /dom */
 	if(mode & (ORCLOSE|OTRUNC))
 		error(Eperm);
 	c->mode = openmode(mode);
@@ -243,79 +311,187 @@ dopen(Chan *c, int mode)
 static void
 dclose(Chan *c)
 {
-	if(c->qid.path == Qtransport)
-		host_9p_reset();
+	USED(c);
 }
 
 static int
 dgen(Chan *c, char *name, Dirtab *tab, int ntab, int s, Dir *dp)
 {
-	static char *rootkids[] = { "dom", "boot", "ui", "dev", "transport" };
-	static ulong rootq[] = { Qdom, Qboot, Qui, Qdev, Qtransport };
-	static char *uikids[] = { "count", "inc" };
-	static ulong uiq[] = { Qcount, Qinc };
+	static char *drawkids[] = { "screen", "kbd", "count", "inc" };
+	static ulong drawq[] = { Qscreen, Qkbd, Qcount, Qinc };
 	char **kids;
 	ulong *qs, q, len, perm;
 	int n;
 
 	USED(tab); USED(ntab);
+	if(name != nil)
+		return -1;
 	q = c->qid.path;
 	if(s == DEVDOTDOT){
-		q = Qroot;
-		devdir(c, (Qid){q, 0, QTDIR}, "/", 0, eve, DMDIR|0555, dp);
+		q = parentof(q);
+		qname(q, &len, &perm);
+		devdir(c, (Qid){q, 0, isdirqid(q) ? QTDIR : QTFILE},
+			qname(q, &len, &perm), len, eve, perm, dp);
 		return 1;
 	}
-	if(name != nil){
-		/* a lookup for stat/walk fallback */
+	switch(q){
+	case Qroot:
+		if(isouter()){
+			if(s == 0){ devdir(c, (Qid){Qdraw,0,QTDIR}, "draw", 0, eve, DMDIR|0555, dp); return 1; }
+			s--;
+		}
+		if(s == 0){ devdir(c, (Qid){Qui,0,QTDIR}, "ui", 0, eve, DMDIR|0555, dp); return 1; }
+		if(s == 1){ devdir(c, (Qid){Qdev,0,QTDIR}, "dev", 0, eve, DMDIR|0555, dp); return 1; }
+		if(s == 2){ devdir(c, (Qid){Qboot,0,QTDIR}, "boot", 0, eve, DMDIR|0555, dp); return 1; }
 		return -1;
-	}
-	if(q == Qroot){
-		kids = rootkids;
-		qs = rootq;
-		n = nelem(rootkids);
-	} else if(q == Qboot){
-		if(s >= nembedded)
+	case Qdraw:
+		if(!isouter() || s >= nelem(drawkids))
 			return -1;
-		devdir(c, (Qid){Qmod+s, 0, QTFILE}, embedded[s].name,
-			embedded[s].len, eve, 0444, dp);
+		q = drawq[s];
+		qname(q, &len, &perm);
+		devdir(c, (Qid){q,0,isdirqid(q) ? QTDIR : QTFILE},
+			drawkids[s], len, eve, perm, dp);
 		return 1;
-	} else if(q == Qui){
-		kids = uikids;
-		qs = uiq;
-		n = nelem(uikids);
-	} else if(q == Qdev){
+	case Qcount:
 		if(s >= 1)
 			return -1;
-		devdir(c, (Qid){Qcons, 0, QTFILE}, "cons", 0, eve, 0222, dp);
+		devdir(c, (Qid){Qcounttext,0,QTFILE}, "text",
+			strlen(draw_text()), eve, 0666, dp);
 		return 1;
-	} else
+	case Qinc:
+		if(s >= 1)
+			return -1;
+		devdir(c, (Qid){Qincevent,0,QTFILE}, "event", 0, eve, 0444, dp);
+		return 1;
+	case Qui:
+		if(s >= 2)
+			return -1;
+		kids = (char*[]){ "count", "inc" };
+		qs = (ulong[]){ Quicount, Quiinc };
+		devdir(c, (Qid){qs[s],0,QTDIR}, kids[s], 0, eve, DMDIR|0555, dp);
+		return 1;
+	case Qdev:
+		if(s >= 1)
+			return -1;
+		devdir(c, (Qid){Qcons,0,QTFILE}, "cons", 0, eve, 0222, dp);
+		return 1;
+	case Qboot:
+		if(s >= nembedded)
+			return -1;
+		devdir(c, (Qid){Qmod+s,0,QTFILE}, embedded[s].name,
+			embedded[s].len, eve, 0444, dp);
+		return 1;
+	}
+	return -1;
+}
+
+static void
+kbdpush(int r)
+{
+	int n;
+
+	n = (kbdt + 1) % nelem(keyq);
+	if(n == kbdh)
+		return;
+	keyq[kbdt] = r;
+	kbdt = n;
+}
+
+static int
+kbdget(void)
+{
+	int r;
+
+	if(kbdh == kbdt)
 		return -1;
-	if(s >= n)
-		return -1;
-	q = qs[s];
-	qname(q, &len, &perm);
-	devdir(c, (Qid){q, 0, isdirqid(q) ? QTDIR : QTFILE}, kids[s],
-		len, eve, perm, dp);
-	return 1;
+	r = keyq[kbdh];
+	kbdh = (kbdh + 1) % nelem(keyq);
+	return r;
+}
+
+/*
+ * Block on the firmware's raw event pipe until a completed click is
+ * inside the drawn button.  Mouse moves and keys are consumed here,
+ * not by JavaScript, so all UI semantics stay in the kernel.
+ */
+static void
+uiwait(void)
+{
+	int ev[4], armed, x, y, b;
+
+	armed = 0;
+	for(;;){
+		if(host_event_read(ev) <= 0)
+			continue;
+		if(ev[0] == 0){
+			x = ev[1];
+			y = ev[2];
+			b = ev[3];
+			if((b&1) && !(mouseprev&1) && draw_hit(x, y)){
+				armed = 1;
+				draw_press(1);
+			}
+			if(!(b&1) && (mouseprev&1)){
+				draw_press(0);
+				if(armed && draw_hit(x, y)){
+					armed = 0;
+					mouseprev = b;
+					return;
+				}
+				armed = 0;
+			}
+			mouseprev = b;
+		} else if(ev[0] == 1 && ev[2] != 0)
+			kbdpush(ev[1]);
+	}
 }
 
 static long
 dread(Chan *c, void *va, long n, vlong off)
 {
 	Embedded *e;
-	int i;
+	int i, r;
 	long m;
+	char buf[UTFmax];
 
 	if(c->qid.type & QTDIR)
 		return devdirread(c, va, n, nil, 0, dgen);
 	switch(c->qid.path){
 	case Qcons:
 		return 0;
-	case Qtransport:
-		m = host_9p_read(va, n);
-		if(m < 0)
-			error(Eio);
+	case Qincevent:
+		uiwait();
+		if(n > 6)
+			n = 6;
+		memmove(va, "click\n", n);
+		return n;
+	case Qcounttext:
+		m = strlen(draw_text());
+		if(off < 0 || off >= m)
+			return 0;
+		m -= off;
+		if(m > n)
+			m = n;
+		memmove(va, draw_text()+off, m);
 		return m;
+	case Qscreen:
+		m = draw_screensize();
+		if(off < 0 || off >= m)
+			return 0;
+		m -= off;
+		if(m > n)
+			m = n;
+		memmove(va, draw_screen()+off, m);
+		return m;
+	case Qkbd:
+		r = kbdget();
+		if(r < 0)
+			return 0;
+		i = runetochar(buf, (Rune*)&r);
+		if(i > n)
+			i = n;
+		memmove(va, buf, i);
+		return i;
 	}
 	i = modindex(c->qid.path);
 	if(i < 0)
@@ -333,14 +509,19 @@ dread(Chan *c, void *va, long n, vlong off)
 static long
 dwrite(Chan *c, void *va, long n, vlong off)
 {
+	char buf[32];
+
 	USED(off);
 	switch(c->qid.path){
 	case Qcons:
 		host_console(va, n);
 		return n;
-	case Qtransport:
-		if(host_9p_write(va, n) != n)
-			error(Eio);
+	case Qcounttext:
+		if(n >= sizeof buf)
+			n = sizeof buf - 1;
+		memmove(buf, va, n);
+		buf[n] = 0;
+		draw_set_count(buf);
 		return n;
 	}
 	error(Eperm);
@@ -364,7 +545,7 @@ dwstat(Chan *c, uchar *dp, int n)
 
 Dev bridgedevtab = {
 	'D',
-	"browser",
+	"canvas",
 
 	devinit,
 	dattach,

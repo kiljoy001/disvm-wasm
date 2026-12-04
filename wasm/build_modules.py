@@ -16,16 +16,19 @@ ROOT = Path(__file__).resolve().parents[2]
 PURG = Path(os.environ.get("PURGATORIO", ROOT.parent / "purgatorio"))
 LIMBO = os.environ.get("LIMBO", str(PURG / "Linux/386/bin/limbo"))
 APPL = ROOT / "util/wasm/appl"
-OUT = ROOT / "util/wasm/modules"
+DEMO = ROOT / "util/wasm/modules"
+TEST = ROOT / "util/wasm/testmods"
 
 
 def main():
     if not Path(LIMBO).exists():
         raise SystemExit(f"missing 32-bit limbo: {LIMBO}")
-    OUT.mkdir(parents=True, exist_ok=True)
+    DEMO.mkdir(parents=True, exist_ok=True)
+    TEST.mkdir(parents=True, exist_ok=True)
     rc = 0
     for src in sorted(APPL.glob("*.b")):
-        dst = OUT / (src.stem + ".dis")
+        out = DEMO if src.stem == "domcount_ui" else TEST
+        dst = out / (src.stem + ".dis")
         r = subprocess.run([LIMBO, "-I", str(PURG / "module"),
                             "-o", str(dst), str(src)])
         if r.returncode != 0:

@@ -2,26 +2,17 @@
  * disvm for wasm: the runner's entry point, its outer namespace and
  * the contained namespace the applet is given.
  *
- * The shape is disvm.c on ARM64, with two differences that matter:
- *
- *   - #D is the root instead of #U.  It serves the embedded modules
- *     and the console, and its /transport file is a 9P byte stream to
- *     the JavaScript DOM server.  The outer layer mounts that server
- *     at /dom.
- *
- *   - The applet runs in a second Pgrp.  The outer layer opens the
- *     channels it wants to expose (the span and button directories)
- *     while it still owns the /dom mount, then switches to the
- *     applet's namespace and mounts those channels at /ui/count and
- *     /ui/inc.  The applet's root is a fresh #D attach with no /dom
- *     mount, so a path like /dom/html/... cannot resolve no matter
- *     what the applet calls: containment is the mount table, not a
- *     check the applet could bypass.
+ * The JavaScript side is boot firmware (canvas pixels out, raw events
+ * in).  #D owns the drawn UI.  The outer layer mounts #D's widget files
+ * onto the applet's /ui namespace; the applet's own root is a fresh #D
+ * attach with no /draw tree, so the binds are the only route to the
+ * widgets.
  */
 #include "dat.h"
 #include "fns.h"
 #include "error.h"
 #include "interp.h"
+#include "draw.h"
 
 #undef	mallocz
 
@@ -44,16 +35,12 @@ int	xtblbit;
 
 Proc	**Xup;
 
-/* the outer namespace, which alone may open #D/transport */
+/* the outer namespace, which alone may see #D's /draw tree */
 Pgrp	*wasm_outerpgrp;
 
-/* host imports (the worker's glue provides these) */
 extern	long	host_millisec(void);
 extern	void	host_sleep(int);
 extern	void	host_yield(void);
-extern	void	host_console(void*, long);
-extern	void	host_9p_read(void*, long);	/* unused here; #D owns it */
-extern	void	host_log(void*, long);
 
 typedef struct Embedded Embedded;
 struct Embedded
@@ -66,7 +53,6 @@ extern Embedded	embedded[];
 extern int	nembedded;
 
 static jmp_buf	exitjmp;
-static int	exited;
 static char	exitmsg[64];
 
 char*
@@ -87,7 +73,6 @@ _exits(char *msg)
 {
 	if(msg != nil && *msg != 0)
 		snprint(exitmsg, sizeof exitmsg, "%s", msg);
-	exited = 1;
 	longjmp(exitjmp, 1);
 }
 
@@ -123,7 +108,6 @@ opencons(void)
 	return 0;
 }
 
-/* The namespace root: #D, named "/". */
 static int
 setroot(Pgrp *pg)
 {
@@ -132,7 +116,6 @@ setroot(Pgrp *pg)
 	save = up->env->pgrp;
 	up->env->pgrp = pg;
 	if(waserror()){
-		fprint(2, "setroot: namec #D failed: %s\n", up->env->errstr);
 		up->env->pgrp = save;
 		return -1;
 	}
@@ -153,61 +136,40 @@ struct Bind
 };
 
 /*
- * The bind manifest.  This is the whole page-structure knowledge in
- * the system: the applet never sees these paths.
+ * The whole layout knowledge in the system.  The applet never sees
+ * these paths, and there are no page/XPath names anywhere.
  */
 static Bind manifest[] = {
-	{ "/dom/html/body/div[1]/span[1]",	"/ui/count" },
-	{ "/dom/html/body/div[1]/button[1]",	"/ui/inc" },
+	{ "/draw/count",	"/ui/count" },
+	{ "/draw/inc",		"/ui/inc" },
 };
 
-static Chan*
-opensrc(char *path)
-{
-	return namec(path, Atodir, 0, 0);
-}
-
-/*
- * Mount the JavaScript DOM server in the outer namespace, open the
- * semantic channels, then build the applet's namespace from a fresh #D
- * attach and mount only those channels.
- */
 static Pgrp*
 outer_and_applet(int contained)
 {
 	Pgrp *outer, *app;
 	Chan *src[nelem(manifest)];
 	Chan *dst;
-	int fd, i;
+	int i;
 
 	outer = up->env->pgrp;
 	wasm_outerpgrp = outer;
-
 	if(setroot(outer) < 0)
 		panic("setting root");
-	/* console is opened in the outer namespace; the fd group is shared */
 	if(opencons() < 0)
 		fprint(2, "disvm: no console\n");
 
-	/* the JS /dom server over #D/transport, mounted at /dom */
-	fd = kopen("#D/transport", ORDWR);
-	if(fd < 0)
-		panic("open #D/transport: %r");
-	if(kmount(fd, -1, "/dom", MREPL, "") < 0)
-		panic("mount /dom: %r");
-	kclose(fd);
-
-	/* resolve the channels the applet will be allowed to see */
-	for(i = 0; i < nelem(manifest); i++){
-		src[i] = opensrc(manifest[i].src);
-		if(src[i] == nil)
-			panic("open %s: %r", manifest[i].src);
-	}
+	draw_init();
 
 	if(!contained)
 		return outer;
 
-	/* the applet's own root, with no /dom mount */
+	for(i = 0; i < nelem(manifest); i++){
+		src[i] = namec(manifest[i].src, Atodir, 0, 0);
+		if(src[i] == nil)
+			panic("open %s: %r", manifest[i].src);
+	}
+
 	app = newpgrp();
 	if(setroot(app) < 0)
 		panic("setting applet root");
@@ -227,10 +189,9 @@ outer_and_applet(int contained)
 /*
  * disvm_start(module index, contained)
  *
- * Exported for the JS glue.  contained == 0 leaves the applet in the
- * outer namespace (the stock domcount test, which names /dom itself);
- * contained == 1 gives it the /ui namespace above.  Either way the
- * module comes from #D's /boot.
+ * Exported for the boot firmware.  contained == 0 leaves the applet in
+ * the outer namespace (the control case); contained == 1 gives it the
+ * fresh #D root with only the /ui binds.
  */
 int
 disvm_start(int which, int contained)
@@ -243,15 +204,12 @@ disvm_start(int which, int contained)
 
 	Xup = &upstore;
 	emu_coherence = nofence;
-	exited = 0;
 	exitmsg[0] = 0;
 	if(which < 0 || which >= nembedded)
 		return -1;
 
-	if(setjmp(exitjmp)){
-		/* the VM exited (cleanexit or a panic through exits) */
+	if(setjmp(exitjmp))
 		return 0;
-	}
 
 	p = newproc();
 	if(p == nil)
@@ -274,12 +232,11 @@ disvm_start(int which, int contained)
 	up->env->pgrp = app;
 
 	snprint(path, sizeof path, "/boot/%s", embedded[which].name);
-	fprint(2, "disvm: loading %s (contained=%d)\n", path, contained);
 	disinit(path);
 	return 0;
 }
 
-/* exported so the JS harness can name the modules in the wasm image */
+/* exported so the firmware and tests can name the modules */
 int
 disvm_nmodules(void)
 {

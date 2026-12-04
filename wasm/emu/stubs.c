@@ -216,6 +216,13 @@ rerrstr(char *buf, uint n)
 		buf[0] = 0;
 }
 
+/* devmnt is not linked; no chan has a mux, so chanfree's hook is a no-op. */
+void
+muxclose(Mnt *m)
+{
+	USED(m);
+}
+
 /* ---- dynamic loading (dlm-Plan9 without the kernel dynld) ---- */
 
 void

@@ -1,38 +1,24 @@
 /*
- * Devices in the wasm runner's namespace.
+ * The wasm runner's only device.
  *
- * #D is the browser bridge (devbridge.c): modules, console and the 9P
- * transport to the JavaScript DOM server.  #M and #s are devmnt and
- * devsrv, #| pipes, and devdup makes the console fds.  There is no
- * host file system device: the applet's whole world is #D plus what the
- * outer layer mounts into it.
+ * #D owns the canvas, the drawn widgets and the event files.  There is
+ * no #U, no host file system, no 9P client and no network: the demo
+ * applet sees #D's /boot modules, /dev/cons and the /ui binds the outer
+ * layer placed there.
  */
 #include "dat.h"
 #include "fns.h"
 #include "error.h"
 
-extern Dev bridgedevtab, mntdevtab, srvdevtab, pipedevtab, dupdevtab;
+extern Dev bridgedevtab;
 
 Dev *devtab[] =
 {
 	&bridgedevtab,
-	&mntdevtab,
-	&srvdevtab,
-	&pipedevtab,
-	&dupdevtab,
 	nil,
 };
 
 void
 links(void)
 {
-}
-
-/* devdup's /fd/N/ctl listing wants devprog's formatter; there is no
- * /fd tree to list. */
-int
-progfdprint(Chan *c, int fd, int w, char *s, int ns)
-{
-	USED(c); USED(fd); USED(w); USED(s); USED(ns);
-	return 0;
 }
