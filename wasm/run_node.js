@@ -12,15 +12,24 @@
 
 const fs = require('fs');
 const path = require('path');
+const createDom9P = require('./dom9p.js');
 
 const wasmPath = process.env.WASM || path.join(__dirname, '../../build/wasm-emu/disvm.wasm');
 const bytes = fs.readFileSync(wasmPath);
 
-function USEDP() {}
+let server = createDom9P();
+if (process.env.BUDGET !== undefined)
+	server.setEventBudget(Number(process.env.BUDGET));
+let responses = [];
 let reqBytes = 0, respBytes = 0;
 
 function copyIn(mem, ptr, n) {
 	return new Uint8Array(mem.buffer, ptr, n);
+}
+
+function send(reply) {
+	responses.push(reply);
+	respBytes += reply.length;
 }
 
 const imports = {
@@ -30,9 +39,25 @@ const imports = {
 		host_yield: () => {},
 		host_log: (p, n) => process.stderr.write(Buffer.from(copyIn(memory, p, n))),
 		host_console: (p, n) => process.stdout.write(Buffer.from(copyIn(memory, p, n))),
-		host_9p_write: (p, n) => { USEDP(); return n; },
-		host_9p_read: (p, n) => { USEDP(); return -1; },
-		host_9p_reset: () => {},
+		host_9p_write: (p, n) => {
+			const req = Uint8Array.from(copyIn(memory, p, n));
+			reqBytes += n;
+			server.handle(req, send);
+			return n;
+		},
+		host_9p_read: (p, n) => {
+			while (responses.length === 0)
+				return -1;	/* no async event source in this harness */
+			const r = responses[0];
+			const take = Math.min(n, r.length);
+			copyIn(memory, p, take).set(r.subarray(0, take));
+			if (take === r.length)
+				responses.shift();
+			else
+				responses[0] = r.subarray(take);
+			return take;
+		},
+		host_9p_reset: () => { responses = []; },
 	},
 };
 
@@ -73,6 +98,8 @@ WebAssembly.instantiate(bytes, imports).then(({ instance }) => {
 		msg += String.fromCharCode(u[q]);
 	console.log('exit: rc=' + rc + (msg ? ' ' + msg : ''));
 	console.log('9P: ' + reqBytes + ' request bytes, ' + respBytes + ' response bytes');
+	if (server.text !== undefined)
+		console.log('dom text: ' + server.text);
 }).catch(e => {
 	console.error(e);
 	process.exit(1);

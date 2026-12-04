@@ -147,12 +147,13 @@ setroot(Pgrp *pg)
 
 /*
  * The outer namespace: #D is the root, /dev/cons is the console, and
- * the module comes from #D's embedded /boot.
+ * the JavaScript DOM server is mounted at /dom over #D/transport.
  */
 static Pgrp*
 outer_ns(void)
 {
 	Pgrp *outer;
+	int fd;
 
 	outer = up->env->pgrp;
 	wasm_outerpgrp = outer;
@@ -160,6 +161,13 @@ outer_ns(void)
 		panic("setting root");
 	if(opencons() < 0)
 		fprint(2, "disvm: no console\n");
+
+	fd = kopen("#D/transport", ORDWR);
+	if(fd < 0)
+		panic("open #D/transport: %r");
+	if(kmount(fd, -1, "/dom", MREPL, "") < 0)
+		panic("mount /dom: %r");
+	kclose(fd);
 	return outer;
 }
 
