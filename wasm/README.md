@@ -113,9 +113,10 @@ contain: raw bind refused: file does not exist
 contain: bound /ui/count/text ok
 ```
 
-There are no XPaths anywhere in this tree, the served tree or the firmware.
-The stock original (`domcount32.dis`, `domcount.b`) remains untouched in
-the Online_Resume tree; it is neither copied nor linked here.
+There are no XPaths in the demo applet, the served tree or the firmware.  The
+containment test deliberately names one old path to prove it is refused.  The
+stock original (`domcount32.dis`, `domcount.b`) remains untouched in the
+Online_Resume tree; it is neither copied nor linked here.
 
 ## Build and run
 

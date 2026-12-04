@@ -164,4 +164,6 @@ Harvey; this repository is the extraction.  Harvey records it in `AGENTS.md`
 at commit `3ae4f74a8`.
 
 The stock original `domcount32.dis`/`domcount.b` remain in the Online_Resume
-tree and are not copied or linked here.  This tree contains no XPath.
+tree and are not copied or linked here.  The demo applet and the firmware
+contain no XPath; the containment test deliberately names one old path to
+prove it is refused.
