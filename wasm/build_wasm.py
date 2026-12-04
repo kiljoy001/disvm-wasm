@@ -155,7 +155,7 @@ def main() -> None:
             tag = "em"
         elif src.parent == PURG / "lib9":
             tag = "l9"
-        elif src.name.startswith("Fdlibm"):
+        elif src.parent == PURG / "libmath/fdlibm":
             tag = "fd"
         else:
             tag = "ws"
