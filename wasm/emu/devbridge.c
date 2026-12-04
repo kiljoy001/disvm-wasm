@@ -256,7 +256,7 @@ dgen(Chan *c, char *name, Dirtab *tab, int ntab, int s, Dir *dp)
 	static ulong uiq[] = { Qcount, Qinc };
 	char **kids;
 	ulong *qs, q, len, perm;
-	int i, n;
+	int n;
 
 	USED(tab); USED(ntab);
 	q = c->qid.path;
@@ -292,8 +292,6 @@ dgen(Chan *c, char *name, Dirtab *tab, int ntab, int s, Dir *dp)
 		return -1;
 	if(s >= n)
 		return -1;
-	for(i = 0; i < s; i++)
-		;
 	q = qs[s];
 	qname(q, &len, &perm);
 	devdir(c, (Qid){q, 0, isdirqid(q) ? QTDIR : QTFILE}, kids[s],
