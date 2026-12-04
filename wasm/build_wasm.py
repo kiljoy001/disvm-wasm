@@ -68,7 +68,7 @@ def cflags() -> list[str]:
         "-ffreestanding", "-fno-builtin", "-fno-stack-protector",
         "-fno-vectorize", "-fno-slp-vectorize", "-fsigned-char",
         "-ffunction-sections", "-fdata-sections",
-        "-Oz", "-g",
+        "-Oz",
         "-DEMU", "-DROOT=\"/dis\"", "-DUSE_FPdbleword",
         # Real C error jumps: LLVM lowers setjmp/longjmp to the
         # WebAssembly exception-handling instructions and calls the
