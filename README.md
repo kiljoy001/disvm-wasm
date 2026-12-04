@@ -160,7 +160,8 @@ Extracted from Harvey branch `disvm-threads` at these mission commits:
 Method: `git subtree split` per path set, then a path-prefix rewrite of each
 split history to `wasm/`, `emu/` and `arm64/`, merged into `main`.  No history
 in the Harvey repository was rewritten.  The branch and worktree remain in
-Harvey; this repository is the extraction.
+Harvey; this repository is the extraction.  Harvey records it in `AGENTS.md`
+at commit `3ae4f74a8`.
 
 The stock original `domcount32.dis`/`domcount.b` remain in the Online_Resume
 tree and are not copied or linked here.  This tree contains no XPath.
