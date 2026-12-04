@@ -1,3 +1,8 @@
+This document describes the ARM64 runner as it lived in the Harvey tree.  The
+Harvey-side tools named below (host9p.py, test_dis.py, build_v8.py,
+aarch64-clang, v8-sys.patch, test_js.py, test_disnet.py) stayed in Harvey and
+are not part of this repository.  The build entry here is arm64/build_emu.py.
+
 Canonical 32-bit Dis on the 64-bit runner
 
 Aim: run a module built by a 32-bit Limbo (hello.dis here) with the
@@ -6,7 +11,7 @@ interpreter compiled for ARM64.  Dis says a word or pointer is 32 bits
 a 32-bit value, while the C side has 8-byte pointers.
 
     PURGATORIO=/path/to/purgatorio ARM64_EMU_CANONICAL=1 \
-        python3 util/arm64/build_emu.py
+        python3 arm64/build_emu.py
 
 ARM64_EMU_CANONICAL=1 skips the host-layout table gen_sysmod.py derives
 and keeps purgatorio's canonic sysmod.h/runt.h.  The interpreter side is
@@ -150,7 +155,7 @@ module").  There are two answers in the tree:
 
   - the /boot staging (working today): ls and those four modules are
     rebuilt from purgatorio's appl sources against module/*.m copies
-    whose PATH constants say /boot/... (util/arm64/emu/cmd/README has
+    whose PATH constants say /boot/... (emu/cmd/README has
     the commands), and test18 runs `ls /boot`.  The command and four
     library modules are canonical 32-bit Dis on the 64-bit runner.
 
