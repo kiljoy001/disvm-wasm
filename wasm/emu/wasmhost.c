@@ -145,30 +145,83 @@ setroot(Pgrp *pg)
 	return 0;
 }
 
+typedef struct Bind Bind;
+struct Bind
+{
+	char	*src;
+	char	*dst;
+};
+
 /*
- * The outer namespace: #D is the root, /dev/cons is the console, and
- * the JavaScript DOM server is mounted at /dom over #D/transport.
+ * The bind manifest.  This is the whole page-structure knowledge in
+ * the system: the applet never sees these paths.
+ */
+static Bind manifest[] = {
+	{ "/dom/html/body/div[1]/span[1]",	"/ui/count" },
+	{ "/dom/html/body/div[1]/button[1]",	"/ui/inc" },
+};
+
+static Chan*
+opensrc(char *path)
+{
+	return namec(path, Atodir, 0, 0);
+}
+
+/*
+ * Mount the JavaScript DOM server in the outer namespace, open the
+ * semantic channels, then build the applet's namespace from a fresh #D
+ * attach and mount only those channels.
  */
 static Pgrp*
-outer_ns(void)
+outer_and_applet(int contained)
 {
-	Pgrp *outer;
-	int fd;
+	Pgrp *outer, *app;
+	Chan *src[nelem(manifest)];
+	Chan *dst;
+	int fd, i;
 
 	outer = up->env->pgrp;
 	wasm_outerpgrp = outer;
+
 	if(setroot(outer) < 0)
 		panic("setting root");
+	/* console is opened in the outer namespace; the fd group is shared */
 	if(opencons() < 0)
 		fprint(2, "disvm: no console\n");
 
+	/* the JS /dom server over #D/transport, mounted at /dom */
 	fd = kopen("#D/transport", ORDWR);
 	if(fd < 0)
 		panic("open #D/transport: %r");
 	if(kmount(fd, -1, "/dom", MREPL, "") < 0)
 		panic("mount /dom: %r");
 	kclose(fd);
-	return outer;
+
+	/* resolve the channels the applet will be allowed to see */
+	for(i = 0; i < nelem(manifest); i++){
+		src[i] = opensrc(manifest[i].src);
+		if(src[i] == nil)
+			panic("open %s: %r", manifest[i].src);
+	}
+
+	if(!contained)
+		return outer;
+
+	/* the applet's own root, with no /dom mount */
+	app = newpgrp();
+	if(setroot(app) < 0)
+		panic("setting applet root");
+
+	up->env->pgrp = app;
+	for(i = 0; i < nelem(manifest); i++){
+		dst = namec(manifest[i].dst, Atodir, 0, 0);
+		if(dst == nil)
+			panic("applet mount point %s: %r", manifest[i].dst);
+		cmount(src[i], dst, MREPL, nil);
+		cclose(dst);
+		cclose(src[i]);
+	}
+	return app;
 }
 
 /*
@@ -217,8 +270,7 @@ disvm_start(int which, int contained)
 	chandevinit();
 	sysmodinit();
 
-	USED(contained);
-	app = outer_ns();
+	app = outer_and_applet(contained);
 	up->env->pgrp = app;
 
 	snprint(path, sizeof path, "/boot/%s", embedded[which].name);

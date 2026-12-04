@@ -131,7 +131,7 @@ dwalk(Chan *c, Chan *nc, char **name, int nname)
 	if(nname > 0)
 		isdir(c);
 	alloc = 0;
-	wq = smalloc(sizeof(Walkqid)+(nname-1)*sizeof(Qid));
+	wq = smalloc(sizeof(Walkqid)+(nname > 1 ? nname-1 : 0)*sizeof(Qid));
 	if(nc == nil){
 		nc = devclone(c);
 		nc->type = 0;
@@ -145,13 +145,33 @@ dwalk(Chan *c, Chan *nc, char **name, int nname)
 				error(Enotdir);
 			break;
 		}
+		if(strcmp(name[j], ".") == 0){
+			setqid(nc, q);
+			wq->qid[wq->nqid++] = nc->qid;
+			continue;
+		}
+		if(strcmp(name[j], "..") == 0){
+			switch(q){
+			case Qdom: case Qboot: case Qui: case Qdev:
+			case Qcount: case Qinc: case Qcons:
+				q = Qroot;
+				break;
+			}
+			setqid(nc, q);
+			wq->qid[wq->nqid++] = nc->qid;
+			continue;
+		}
 		found = 0;
 		if(q == Qroot){
 			if(strcmp(name[j], "dom") == 0){ q = Qdom; found = 1; }
 			else if(strcmp(name[j], "boot") == 0){ q = Qboot; found = 1; }
 			else if(strcmp(name[j], "ui") == 0){ q = Qui; found = 1; }
 			else if(strcmp(name[j], "dev") == 0){ q = Qdev; found = 1; }
-			else if(strcmp(name[j], "transport") == 0){ q = Qtransport; found = 1; }
+			else if(strcmp(name[j], "transport") == 0 &&
+				up->env->pgrp == wasm_outerpgrp){
+				q = Qtransport;
+				found = 1;
+			}
 		} else if(q == Qboot){
 			for(i = 0; i < nembedded; i++)
 				if(strcmp(name[j], embedded[i].name) == 0){

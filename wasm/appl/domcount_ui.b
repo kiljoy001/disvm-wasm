@@ -1,0 +1,38 @@
+implement DomCountUI;
+
+include "sys.m";
+include "draw.m";
+
+# The applet knows only the semantic namespace the outer layer binds:
+# a counter text file and an increment event.  It has no page paths.
+COUNTPATH: con "/ui/count/text";
+INCPATH: con "/ui/inc/event";
+
+DomCountUI: module
+{
+	init: fn(nil: ref Draw->Context, nil: list of string);
+};
+
+init(nil: ref Draw->Context, nil: list of string)
+{
+	sys := load Sys Sys->PATH;
+	text := sys->open(COUNTPATH, Sys->OWRITE);
+	if(text == nil)
+		raise "fail:open count";
+	event := sys->open(INCPATH, Sys->OREAD);
+	if(event == nil)
+		raise "fail:open inc";
+
+	buf := array[64] of byte;
+	count := 0;
+	for(;;) {
+		n := sys->read(event, buf, len buf);
+		if(n <= 0)
+			break;
+		count++;
+		s := sys->sprint("%d", count);
+		b := array of byte s;
+		if(sys->write(text, b, len b) != len b)
+			break;
+	}
+}
