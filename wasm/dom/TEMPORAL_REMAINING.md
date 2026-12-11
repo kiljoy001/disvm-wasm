@@ -1,0 +1,2209 @@
+# Temporal remaining failures
+
+Generated from the full run in /tmp/opencode/full148.json on 2026-12-11. 
+built-ins/Temporal: 745; intl402/Temporal: 342; total 1087.
+
+## calendar field arithmetic (non-ISO with/add/subtract) (249)
+
+- `test/built-ins/Temporal/Duration/from/argument-string-fractional-with-zero-subparts.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/add/argument-duration-precision-exact-numerical-values.js`
+  - test: uncaught RangeError: duration field out of range
+- `test/built-ins/Temporal/Duration/prototype/add/argument-string-negative-fractional-units.js`
+  - test: uncaught Test262Error: negative fractional hours: days result: Expected SameValue(«-1», «0») to be true
+- `test/built-ins/Temporal/Duration/prototype/add/float64-representable-integer.js`
+  - test: uncaught Test262Error: microseconds result should have FP precision loss Expected SameValue(«981», «18014398509481980») to be true
+- `test/built-ins/Temporal/Duration/prototype/add/nanoseconds-is-number-max-safe-integer.js`
+  - test: uncaught RangeError: The number 9007199254740991 cannot be converted to a BigInt
+- `test/built-ins/Temporal/Duration/prototype/add/no-calendar-units.js`
+  - test: uncaught Test262Error: should not add to receiver with years Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/add/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get fields.years, get fields.years.valueOf, call fields.years.valueOf, get fields.months, get fields.months.valueOf, call fields.months.valueOf, get fields.weeks, get fields.weeks.valueOf, call fields.weeks.valueOf, get fields.days, get fields.days.valueOf, call 
+- `test/built-ins/Temporal/Duration/prototype/add/precision-exact-mathematical-values.js`
+  - test: uncaught RangeError: duration field out of range
+- `test/built-ins/Temporal/Duration/prototype/add/precision-no-floating-point-loss.js`
+  - test: uncaught Test262Error: duration1.add(duration2): days result: Expected SameValue(«104249991374», «6213») to be true
+- `test/built-ins/Temporal/Duration/prototype/add/result-out-of-range-1.js`
+  - test: uncaught RangeError: duration field out of range
+- `test/built-ins/Temporal/Duration/prototype/add/result-out-of-range-3.js`
+  - test: uncaught RangeError: duration field out of range
+- `test/built-ins/Temporal/Duration/prototype/subtract/argument-duration-precision-exact-numerical-values.js`
+  - test: uncaught RangeError: duration field out of range
+- `test/built-ins/Temporal/Duration/prototype/subtract/argument-string-negative-fractional-units.js`
+  - test: uncaught Test262Error: negative fractional hours: days result: Expected SameValue(«1», «0») to be true
+- `test/built-ins/Temporal/Duration/prototype/subtract/basic.js`
+  - test: uncaught Test262Error: hours result: Expected SameValue(«1», «0») to be true
+- `test/built-ins/Temporal/Duration/prototype/subtract/float64-representable-integer.js`
+  - test: uncaught Test262Error: microseconds result should have FP precision loss Expected SameValue(«981», «18014398509481980») to be true
+- `test/built-ins/Temporal/Duration/prototype/subtract/nanoseconds-is-number-max-safe-integer.js`
+  - test: uncaught RangeError: The number 9007199254740991 cannot be converted to a BigInt
+- `test/built-ins/Temporal/Duration/prototype/subtract/no-calendar-units.js`
+  - test: uncaught Test262Error: should not subtract from receiver with years Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/subtract/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get fields.years, get fields.years.valueOf, call fields.years.valueOf, get fields.months, get fields.months.valueOf, call fields.months.valueOf, get fields.weeks, get fields.weeks.valueOf, call fields.weeks.valueOf, get fields.days, get fields.days.valueOf, call 
+- `test/built-ins/Temporal/Duration/prototype/subtract/precision-exact-mathematical-values.js`
+  - test: uncaught RangeError: duration field out of range
+- `test/built-ins/Temporal/Duration/prototype/subtract/precision-no-floating-point-loss.js`
+  - test: uncaught Test262Error: duration1.subtract(duration2): days result: Expected SameValue(«104249991374», «6213») to be true
+- `test/built-ins/Temporal/Duration/prototype/subtract/result-out-of-range-1.js`
+  - test: uncaught RangeError: duration field out of range
+- `test/built-ins/Temporal/Duration/prototype/subtract/result-out-of-range-3.js`
+  - test: uncaught RangeError: duration field out of range
+- `test/built-ins/Temporal/Duration/prototype/with/argument-invalid-property.js`
+  - test: uncaught Test262Error: Throws TypeError if no property is present Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/with/argument-mixed-sign.js`
+  - test: uncaught Test262Error: mixed positive and negative values always throw Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/with/argument-singular-properties.js`
+  - test: uncaught Test262Error: Throw TypeError if temporalDurationLike is not valid Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/with/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get fields.years, get fields.years.valueOf, call fields.years.valueOf, get fields.months, get fields.months.valueOf, call fields.months.valueOf, get fields.weeks, get fields.weeks.valueOf, call fields.weeks.valueOf, get fields.days, get fields.days.valueOf, call 
+- `test/built-ins/Temporal/Duration/prototype/with/sign-conflict-throws-rangeerror.js`
+  - test: uncaught Test262Error: sign in argument { years: -1 } conflicting with sign of duration should throw RangeError Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Instant/compare/argument-string-date-with-utc-offset.js`
+  - test: uncaught RangeError: invalid instant string
+- `test/built-ins/Temporal/Instant/from/argument-string-date-with-utc-offset.js`
+  - test: uncaught RangeError: invalid instant string
+- `test/built-ins/Temporal/Instant/prototype/add/add-large-subseconds.js`
+  - test: uncaught Test262Error: Expected SameValue(«-7856578171220948038n», «41367835556596107n») to be true
+- `test/built-ins/Temporal/Instant/prototype/add/argument-duration-max.js`
+  - test: uncaught Test262Error: operation succeeds with string with max hours Expected SameValue(«6923773503929843712n», «131835937500000000n») to be true
+- `test/built-ins/Temporal/Instant/prototype/add/disallowed-duration-units.js`
+  - test: uncaught Test262Error: should throw RangeError when the duration has non-zero days (positive) Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Instant/prototype/add/minimum-maximum-instant.js`
+  - test: uncaught Test262Error: Subtracting one from the minimum instant Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Instant/prototype/add/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get fields.years, get fields.months, get fields.weeks, get fields.days, get fields.hours, get fields.hours.valueOf, call fields.hours.valueOf, get fields.minutes, get fields.minutes.valueOf, call fields.minutes.valueOf, get fields.seconds, get fields.seconds.valu
+- `test/built-ins/Temporal/Instant/prototype/add/result-out-of-range.js`
+  - test: uncaught Test262Error: adding hours with result out of range (positive) Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Instant/prototype/equals/argument-string-date-with-utc-offset.js`
+  - test: uncaught RangeError: invalid instant string
+- `test/built-ins/Temporal/Instant/prototype/subtract/argument-duration-max.js`
+  - test: uncaught Test262Error: operation succeeds with string with max hours Expected SameValue(«-6923773503929843712n», «-131835937500000000n») to be true
+- `test/built-ins/Temporal/Instant/prototype/subtract/disallowed-duration-units.js`
+  - test: uncaught Test262Error: should throw RangeError when the duration has non-zero days (positive) Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Instant/prototype/subtract/minimum-maximum-instant.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Instant/prototype/subtract/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get fields.years, get fields.months, get fields.weeks, get fields.days, get fields.hours, get fields.hours.valueOf, call fields.hours.valueOf, get fields.minutes, get fields.minutes.valueOf, call fields.minutes.valueOf, get fields.seconds, get fields.seconds.valu
+- `test/built-ins/Temporal/Instant/prototype/subtract/result-out-of-range.js`
+  - test: uncaught Test262Error: subtracting hours with result out of range (negative) Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Instant/prototype/subtract/subtract-large-subseconds.js`
+  - test: uncaught Test262Error: Expected SameValue(«-7856578171220948038n», «41367835556596107n») to be true
+- `test/built-ins/Temporal/PlainDate/prototype/add/argument-duration-max-plus-min-date.js`
+  - test: uncaught Test262Error: operation succeeds with string with max hours: year result: Expected SameValue(«-271821», «275760») to be true
+- `test/built-ins/Temporal/PlainDate/prototype/add/argument-duration-max.js`
+  - test: uncaught Test262Error: operation succeeds with string with max hours: year result: Expected SameValue(«1970», «275760») to be true
+- `test/built-ins/Temporal/PlainDate/prototype/add/argument-duration-out-of-range.js`
+  - test: uncaught Test262Error: string with years > max is out of range Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDate/prototype/add/argument-string-negative-fractional-units.js`
+  - test: uncaught Test262Error: negative fractional hours: day result: Expected SameValue(«2», «1») to be true
+- `test/built-ins/Temporal/PlainDate/prototype/add/balance-smaller-units-basic.js`
+  - test: uncaught Test262Error: day result: Expected SameValue(«18», «19») to be true
+- `test/built-ins/Temporal/PlainDate/prototype/add/balance-smaller-units.js`
+  - test: uncaught Test262Error: units smaller than days are balanced: day result: Expected SameValue(«3», «9») to be true
+- `test/built-ins/Temporal/PlainDate/prototype/add/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get options.overflow, get options.overflow.toString, call options.overflow.toString, get fields.years, get fields.years.valueOf, call fields.years.valueOf, get fields.months, get fields.months.valueOf, call fields.months.valueOf, get fields.weeks, get fields.week
+- `test/built-ins/Temporal/PlainDate/prototype/subtract/argument-duration-max-plus-min-date.js`
+  - test: uncaught Test262Error: operation succeeds with string with max hours: year result: Expected SameValue(«275760», «-271821») to be true
+- `test/built-ins/Temporal/PlainDate/prototype/subtract/argument-duration-max.js`
+  - test: uncaught Test262Error: operation succeeds with string with max hours: year result: Expected SameValue(«1970», «-271821») to be true
+- `test/built-ins/Temporal/PlainDate/prototype/subtract/argument-duration-out-of-range.js`
+  - test: uncaught Test262Error: string with years > max is out of range Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDate/prototype/subtract/argument-string-negative-fractional-units.js`
+  - test: uncaught Test262Error: negative fractional hours: day result: Expected SameValue(«2», «3») to be true
+- `test/built-ins/Temporal/PlainDate/prototype/subtract/balance-smaller-units-basic.js`
+  - test: uncaught Test262Error: day result: Expected SameValue(«18», «17») to be true
+- `test/built-ins/Temporal/PlainDate/prototype/subtract/balance-smaller-units.js`
+  - test: uncaught Test262Error: units smaller than days are balanced: month result: Expected SameValue(«5», «4») to be true
+- `test/built-ins/Temporal/PlainDate/prototype/subtract/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get options.overflow, get options.overflow.toString, call options.overflow.toString, get fields.years, get fields.years.valueOf, call fields.years.valueOf, get fields.months, get fields.months.valueOf, call fields.months.valueOf, get fields.weeks, get fields.week
+- `test/built-ins/Temporal/PlainDate/prototype/with/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: exception thrown when month code incorrect for calendar Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDate/prototype/with/options-wrong-type.js`
+  - test: uncaught Test262Error: Partial date processed before throwing TypeError Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/PlainDate/prototype/with/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get options.overflow, get options.overflow.toString, call options.overflow.toString, get fields.year, get fields.year.valueOf, call fields.year.valueOf, get fields.era, get fields.eraYear, get fields.month, get fields.month.valueOf, call fields.month.valueOf, get
+- `test/built-ins/Temporal/PlainDate/prototype/with/overflow.js`
+  - test: uncaught Test262Error: non-positive month rejects even with overflow constrain Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDate/prototype/with/plaindatelike-invalid.js`
+  - test: uncaught Test262Error: PlainDate Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDate/prototype/with/time-units-ignored.js`
+  - test: uncaught TypeError: era and eraYear must be provided together
+- `test/built-ins/Temporal/PlainDate/prototype/withCalendar/calendar-wrong-type.js`
+  - test: uncaught Test262Error: duration instance is not a valid calendar Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/prototype/add/add-large-subseconds.js`
+  - test: uncaught Test262Error: year result: Expected SameValue(«1721», «2305») to be true
+- `test/built-ins/Temporal/PlainDateTime/prototype/add/argument-duration-max-plus-min-date.js`
+  - test: uncaught Test262Error: operation succeeds with string with max years: year result: Expected SameValue(«2189», «275760») to be true
+- `test/built-ins/Temporal/PlainDateTime/prototype/add/argument-duration-max.js`
+  - test: uncaught Test262Error: operation succeeds with string with max years: year result: Expected SameValue(«2189», «275760») to be true
+- `test/built-ins/Temporal/PlainDateTime/prototype/add/argument-duration-out-of-range.js`
+  - test: uncaught Test262Error: string with years > max is out of range Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/prototype/add/limits.js`
+  - test: uncaught Test262Error: adding 1 nanosecond beyond maximum limit (overflow = reject) Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/prototype/add/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: RangeError thrown when time addition overflows days component Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/prototype/add/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get options.overflow, get options.overflow.toString, call options.overflow.toString, get fields.years, get fields.years.valueOf, call fields.years.valueOf, get fields.months, get fields.months.valueOf, call fields.months.valueOf, get fields.weeks, get fields.week
+- `test/built-ins/Temporal/PlainDateTime/prototype/add/overflow-adding-months-to-max-year.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/prototype/add/throws-if-duration-days-too-large.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/prototype/subtract/argument-duration-max-plus-min-date.js`
+  - test: uncaught Test262Error: operation succeeds with string with max years: year result: Expected SameValue(«1750», «-271821») to be true
+- `test/built-ins/Temporal/PlainDateTime/prototype/subtract/argument-duration-max.js`
+  - test: uncaught Test262Error: operation succeeds with string with max years: year result: Expected SameValue(«1750», «-271821») to be true
+- `test/built-ins/Temporal/PlainDateTime/prototype/subtract/argument-duration-out-of-range.js`
+  - test: uncaught Test262Error: string with years > max is out of range Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/prototype/subtract/limits.js`
+  - test: uncaught Test262Error: subtracting 1 nanosecond beyond minimum limit (overflow = reject) Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/prototype/subtract/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: RangeError thrown when time addition overflows days component Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/prototype/subtract/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get options.overflow, get options.overflow.toString, call options.overflow.toString, get fields.years, get fields.years.valueOf, call fields.years.valueOf, get fields.months, get fields.months.valueOf, call fields.months.valueOf, get fields.weeks, get fields.week
+- `test/built-ins/Temporal/PlainDateTime/prototype/subtract/overflow-subtracting-months-from-min-year.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/prototype/subtract/subtract-large-subseconds.js`
+  - test: uncaught Test262Error: year result: Expected SameValue(«1721», «2305») to be true
+- `test/built-ins/Temporal/PlainDateTime/prototype/subtract/throws-if-duration-days-too-large.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/prototype/with/argument-object-insufficient-data.js`
+  - test: uncaught Test262Error: empty object not acceptable Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/prototype/with/calendar-temporal-object-throws.js`
+  - test: uncaught Test262Error: throws with temporal object Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/prototype/with/calendar-throws.js`
+  - test: uncaught Test262Error: throws with calendar property Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/prototype/with/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: exception thrown when month code incorrect for calendar Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/prototype/with/options-wrong-type.js`
+  - test: uncaught Test262Error: Partial datetime processed before throwing TypeError Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/PlainDateTime/prototype/with/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get options.overflow, get options.overflow.toString, call options.overflow.toString, get fields.year, get fields.year.valueOf, call fields.year.valueOf, get fields.era, get fields.eraYear, get fields.month, get fields.month.valueOf, call fields.month.valueOf, get
+- `test/built-ins/Temporal/PlainDateTime/prototype/with/overflow-undefined.js`
+  - test: uncaught Test262Error: default overflow is constrain: minute result: Expected SameValue(«67», «59») to be true
+- `test/built-ins/Temporal/PlainDateTime/prototype/with/throws-if-combined-date-time-outside-valid-iso-range.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/prototype/with/timezone-throws.js`
+  - test: uncaught Test262Error: throws with timezone property Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/prototype/withCalendar/calendar-wrong-type.js`
+  - test: uncaught Test262Error: duration instance is not a valid calendar Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/prototype/withPlainTime/argument-string-time-designator-required-for-disambiguation.js`
+  - test: uncaught Test262Error: '2021-12' is ambiguous and requires T prefix Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/prototype/withPlainTime/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get fields.hour, get fields.hour.valueOf, call fields.hour.valueOf, get fields.minute, get fields.minute.valueOf, call fields.minute.valueOf, get fields.second, get fields.second.valueOf, call fields.second.valueOf, get fields.millisecond, get fields.millisecond.
+- `test/built-ins/Temporal/PlainDateTime/prototype/withPlainTime/throws-if-combined-date-time-outside-valid-iso-range.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainMonthDay/from/argument-string-date-with-utc-offset.js`
+  - test: uncaught Test262Error: "09-15Z" UTC offset without time is not valid for PlainMonthDay Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainMonthDay/from/argument-string-with-utc-designator.js`
+  - test: uncaught Test262Error: String with UTC designator should not be valid as a PlainMonthDay Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainMonthDay/prototype/equals/argument-string-date-with-utc-offset.js`
+  - test: uncaught Test262Error: "09-15Z" UTC offset without time is not valid for PlainMonthDay Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainMonthDay/prototype/equals/argument-string-with-utc-designator.js`
+  - test: uncaught Test262Error: String with UTC designator should not be valid as a PlainMonthDay Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainMonthDay/prototype/with/basic.js`
+  - test: uncaught Test262Error: with({month, monthCode}) disagree Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainMonthDay/prototype/with/iso-year-used-only-for-overflow.js`
+  - test: uncaught Test262Error: ISO year is used to apply overflow: day result: Expected SameValue(«29», «28») to be true
+- `test/built-ins/Temporal/PlainMonthDay/prototype/with/monthdaylike-invalid.js`
+  - test: uncaught Test262Error: PlainDate Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainMonthDay/prototype/with/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: exception thrown when month code incorrect for calendar Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainMonthDay/prototype/with/options-undefined.js`
+  - test: uncaught Test262Error: default overflow is constrain Expected SameValue(«2», «29») to be true
+- `test/built-ins/Temporal/PlainMonthDay/prototype/with/options-wrong-type.js`
+  - test: uncaught Test262Error: Partial date processed before throwing TypeError Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/PlainMonthDay/prototype/with/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get options.overflow, get options.overflow.toString, call options.overflow.toString, get fields.month, get fields.month.valueOf, call fields.month.valueOf, get fields.day, get fields.day.valueOf, call fields.day.valueOf] and expected [get fields.calendar, get fie
+- `test/built-ins/Temporal/PlainMonthDay/prototype/with/overflow-undefined.js`
+  - test: uncaught Test262Error: default overflow is constrain: monthCode result: Expected SameValue(«"M1972"», «"M05"») to be true
+- `test/built-ins/Temporal/PlainTime/prototype/add/add-large-subseconds.js`
+  - test: uncaught Test262Error: hour result: Expected SameValue(«0», «9») to be true
+- `test/built-ins/Temporal/PlainTime/prototype/add/argument-duration-max.js`
+  - test: uncaught Test262Error: operation succeeds with string with max hours: hour result: Expected SameValue(«23», «7») to be true
+- `test/built-ins/Temporal/PlainTime/prototype/add/argument-duration-out-of-range.js`
+  - test: uncaught Test262Error: string with years > max is out of range Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainTime/prototype/add/argument-duration-precision-exact-numerical-values.js`
+  - test: uncaught RangeError: duration field out of range
+- `test/built-ins/Temporal/PlainTime/prototype/add/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get fields.years, get fields.years.valueOf, call fields.years.valueOf, get fields.months, get fields.months.valueOf, call fields.months.valueOf, get fields.weeks, get fields.weeks.valueOf, call fields.weeks.valueOf, get fields.days, get fields.days.valueOf, call 
+- `test/built-ins/Temporal/PlainTime/prototype/add/precision-exact-mathematical-values-2.js`
+  - test: uncaught Test262Error: hour result: Expected SameValue(«23», «7») to be true
+- `test/built-ins/Temporal/PlainTime/prototype/subtract/argument-duration-max.js`
+  - test: uncaught Test262Error: operation succeeds with string with max hours: hour result: Expected SameValue(«0», «16») to be true
+- `test/built-ins/Temporal/PlainTime/prototype/subtract/argument-duration-out-of-range.js`
+  - test: uncaught Test262Error: string with years > max is out of range Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainTime/prototype/subtract/argument-duration-precision-exact-numerical-values.js`
+  - test: uncaught RangeError: duration field out of range
+- `test/built-ins/Temporal/PlainTime/prototype/subtract/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get fields.years, get fields.years.valueOf, call fields.years.valueOf, get fields.months, get fields.months.valueOf, call fields.months.valueOf, get fields.weeks, get fields.weeks.valueOf, call fields.weeks.valueOf, get fields.days, get fields.days.valueOf, call 
+- `test/built-ins/Temporal/PlainTime/prototype/subtract/precision-exact-mathematical-values-2.js`
+  - test: uncaught Test262Error: hour result: Expected SameValue(«23», «7») to be true
+- `test/built-ins/Temporal/PlainTime/prototype/subtract/subtract-large-subseconds.js`
+  - test: uncaught Test262Error: hour result: Expected SameValue(«1», «15») to be true
+- `test/built-ins/Temporal/PlainTime/prototype/with/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: overflow reject exception thrown Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainTime/prototype/with/options-wrong-type.js`
+  - test: uncaught Test262Error: Partial time processed before throwing TypeError Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/PlainTime/prototype/with/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get options.overflow, get options.overflow.toString, call options.overflow.toString, get fields.hour, get fields.hour.valueOf, call fields.hour.valueOf, get fields.minute, get fields.minute.valueOf, call fields.minute.valueOf, get fields.second, get fields.second
+- `test/built-ins/Temporal/PlainTime/prototype/with/plaintimelike-invalid.js`
+  - test: uncaught Test262Error: PlainDateTime Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainTime/prototype/with/throws-if-time-is-invalid-when-overflow-is-reject.js`
+  - test: uncaught Test262Error: temporalTimeLike = {"hour":-1} Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/compare/argument-string-date-with-utc-offset.js`
+  - test: uncaught Test262Error: "2022-09[u-ca=hebrew]" UTC offset without time is not valid for PlainYearMonth (first argument) Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/from/argument-string-date-with-utc-offset.js`
+  - test: uncaught Test262Error: "2022-09[u-ca=hebrew]" UTC offset without time is not valid for PlainYearMonth Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/prototype/add/argument-duration-out-of-range.js`
+  - test: uncaught Test262Error: string with years > max is out of range Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/prototype/add/argument-lower-units.js`
+  - test: uncaught Test262Error: adding a unit lower than months should throw, no options Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/prototype/add/end-of-month-out-of-range.js`
+  - test: uncaught Test262Error: Addition of 1 month to receiver out of range Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/prototype/add/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: exception thrown when converting -271821-04 to date Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/prototype/add/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get options.overflow, get options.overflow.toString, call options.overflow.toString, get fields.years, get fields.years.valueOf, call fields.years.valueOf, get fields.months, get fields.months.valueOf, call fields.months.valueOf, get fields.weeks, get fields.week
+- `test/built-ins/Temporal/PlainYearMonth/prototype/add/throws-if-year-outside-valid-iso-range.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/prototype/equals/argument-string-date-with-utc-offset.js`
+  - test: uncaught Test262Error: "2022-09[u-ca=hebrew]" UTC offset without time is not valid for PlainYearMonth Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/prototype/subtract/argument-duration-out-of-range.js`
+  - test: uncaught Test262Error: string with years > max is out of range Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/prototype/subtract/argument-lower-units.js`
+  - test: uncaught Test262Error: subtracting a unit lower than months should throw, no options Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/prototype/subtract/end-of-month-out-of-range.js`
+  - test: uncaught Test262Error: Addition of 1 month to receiver out of range Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/prototype/subtract/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: exception thrown when converting -271821-04 to date Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/prototype/subtract/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get options.overflow, get options.overflow.toString, call options.overflow.toString, get fields.years, get fields.years.valueOf, call fields.years.valueOf, get fields.months, get fields.months.valueOf, call fields.months.valueOf, get fields.weeks, get fields.week
+- `test/built-ins/Temporal/PlainYearMonth/prototype/subtract/throws-if-year-outside-valid-iso-range.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/prototype/with/argument-calendar-field.js`
+  - test: uncaught Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/prototype/with/argument-missing-fields.js`
+  - test: uncaught Test262Error: No properties Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/prototype/with/argument-timezone-field.js`
+  - test: uncaught Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/prototype/with/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: exception thrown when month code incorrect for calendar Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/prototype/with/options-undefined.js`
+  - test: uncaught Test262Error: default overflow is constrain Expected SameValue(«13», «12») to be true
+- `test/built-ins/Temporal/PlainYearMonth/prototype/with/options-wrong-type.js`
+  - test: uncaught Test262Error: Partial date processed before throwing TypeError Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/PlainYearMonth/prototype/with/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get options.overflow, get options.overflow.toString, call options.overflow.toString, get fields.year, get fields.year.valueOf, call fields.year.valueOf, get fields.era, get fields.eraYear, get fields.month, get fields.month.valueOf, call fields.month.valueOf, get
+- `test/built-ins/Temporal/PlainYearMonth/prototype/with/overflow-undefined.js`
+  - test: uncaught Test262Error: default overflow is constrain: month result: Expected SameValue(«15», «12») to be true
+- `test/built-ins/Temporal/PlainYearMonth/prototype/with/yearmonthlike-invalid.js`
+  - test: uncaught Test262Error: PlainDate Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/compare/argument-string-date-with-utc-offset.js`
+  - test: uncaught RangeError: invalid zoned datetime string
+- `test/built-ins/Temporal/ZonedDateTime/from/argument-propertybag-offset-not-agreeing-with-timezone.js`
+  - test: uncaught Test262Error: offset property not matching time zone is rejected Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/from/argument-string-date-with-utc-offset.js`
+  - test: uncaught RangeError: invalid zoned datetime string
+- `test/built-ins/Temporal/ZonedDateTime/prototype/add/add-large-subseconds.js`
+  - test: uncaught Test262Error: Expected SameValue(«-7856578171220948038n», «41367835556596107n») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/add/argument-duration-max-plus-min-date.js`
+  - test: uncaught RangeError: instant out of range
+- `test/built-ins/Temporal/ZonedDateTime/prototype/add/argument-duration-max.js`
+  - test: uncaught Test262Error: operation succeeds with string with max years Expected SameValue(«6923773503929843712n», «131835937500000000n») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/add/argument-duration-out-of-range.js`
+  - test: uncaught Test262Error: string with years > max is out of range Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/add/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: exception thrown when resulting exact time out of range Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/add/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get options.overflow, get options.overflow.toString, call options.overflow.toString, get duration.years, get duration.years.valueOf, call duration.years.valueOf, get duration.months, get duration.months.valueOf, call duration.months.valueOf, get duration.weeks, g
+- `test/built-ins/Temporal/ZonedDateTime/prototype/add/overflow-adding-months-to-max-year.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/add/throw-when-intermediate-datetime-outside-valid-limits.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/equals/argument-string-date-with-utc-offset.js`
+  - test: uncaught RangeError: invalid zoned datetime string
+- `test/built-ins/Temporal/ZonedDateTime/prototype/round/throws-without-parameter.js`
+  - test: uncaught Test262Error: Expected a TypeError but got a RangeError
+- `test/built-ins/Temporal/ZonedDateTime/prototype/subtract/argument-duration-max-plus-min-date.js`
+  - test: uncaught RangeError: instant out of range
+- `test/built-ins/Temporal/ZonedDateTime/prototype/subtract/argument-duration-max.js`
+  - test: uncaught Test262Error: operation succeeds with string with max years Expected SameValue(«-6923773503929843712n», «-131835937500000000n») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/subtract/argument-duration-out-of-range.js`
+  - test: uncaught Test262Error: string with years > max is out of range Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/subtract/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: exception thrown when resulting exact time out of range Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/subtract/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get options.overflow, get options.overflow.toString, call options.overflow.toString, get duration.years, get duration.years.valueOf, call duration.years.valueOf, get duration.months, get duration.months.valueOf, call duration.months.valueOf, get duration.weeks, g
+- `test/built-ins/Temporal/ZonedDateTime/prototype/subtract/overflow-subtracting-months-from-min-year.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/subtract/subtract-large-subseconds.js`
+  - test: uncaught Test262Error: Expected SameValue(«-7856578171220948038n», «41367835556596107n») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/subtract/throw-when-intermediate-datetime-outside-valid-limits.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/with/minimum-instant-with-one-hour-offset.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/with/object-must-contain-at-least-one-property.js`
+  - test: uncaught Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/with/offset-property-invalid-string.js`
+  - test: uncaught Test262Error: "00:00 is not a valid offset string (with use offset option) Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/with/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: exception thrown when month code incorrect for calendar Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/with/options-wrong-type.js`
+  - test: uncaught Test262Error: Partial datetime processed before throwing TypeError Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/ZonedDateTime/prototype/with/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get options.overflow, get options.overflow.toString, call options.overflow.toString, get options.disambiguation, get options.disambiguation.toString, call options.disambiguation.toString, get options.offset, get options.offset.toString, call options.offset.toStri
+- `test/built-ins/Temporal/ZonedDateTime/prototype/with/overflow-options.js`
+  - test: uncaught Test262Error: equals method
+- `test/built-ins/Temporal/ZonedDateTime/prototype/with/overflow-reject-throws.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/with/overflow-undefined.js`
+  - test: uncaught Test262Error: default overflow is constrain Expected SameValue(«1000000027987654321n», «1000000019987654321n») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/with/throws-if-calendar-name-included.js`
+  - test: uncaught Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/with/throws-if-timezone-included.js`
+  - test: uncaught Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/with/throws-on-temporal-object-with-calendar.js`
+  - test: uncaught Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/with/throws-on-temporal-object-with-time-zone.js`
+  - test: uncaught Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/withCalendar/calendar-wrong-type.js`
+  - test: uncaught Test262Error: duration instance is not a valid calendar Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/argument-string-time-designator-required-for-disambiguation.js`
+  - test: uncaught Test262Error: '2021-12' is ambiguous and requires T prefix Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/get-start-of-day-throws.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get plainTimeLike.hour, get plainTimeLike.hour.valueOf, call plainTimeLike.hour.valueOf, get plainTimeLike.minute, get plainTimeLike.minute.valueOf, call plainTimeLike.minute.valueOf, get plainTimeLike.second, get plainTimeLike.second.valueOf, call plainTimeLike.
+- `test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/throws-if-epoch-nanoseconds-outside-valid-limits.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/withTimeZone/timezone-string-datetime.js`
+  - test: uncaught Test262Error: bare date-time string is not a time zone Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/withTimeZone/timezone-string-leap-second.js`
+  - test: uncaught Test262Error: leap second is a valid ISO string for TimeZone Expected SameValue(«"2016-12-31T23:59:60+00:00[UTC]"», «"UTC"») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/withTimeZone/timezone-string-multiple-offsets.js`
+  - test: uncaught Test262Error: Time zone string determined from bracket name Expected SameValue(«"2021-08-19T17:30:45.123456789-12:12[+01:46]"», «"+01:46"») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/withTimeZone/timezone-string-sub-minute-offset.js`
+  - test: uncaught Test262Error: -12:12:59.9 is not a valid time zone string Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/withTimeZone/timezone-string-year-zero.js`
+  - test: uncaught Test262Error: reject minus zero as extended year Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainDate/from/calendar-invalid-era-with-era-year.js`
+  - test: uncaught Test262Error: xyz is not a valid era in calendar buddhist Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainDate/prototype/add/leap-year-persian.js`
+  - test: uncaught Test262Error: add 1y 2mo 4d with result rolling over into common-year Khordad: day result: Expected SameValue(«2», «3») to be true
+- `test/intl402/Temporal/PlainDate/prototype/subtract/leap-year-persian.js`
+  - test: uncaught Test262Error: add 1y 2mo 4d with result rolling over into common-year Khordad: day result: Expected SameValue(«2», «3») to be true
+- `test/intl402/Temporal/PlainDate/prototype/with/chinese-calendar-leap-dates.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainDate/prototype/with/dangi-calendar-leap-dates.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainDate/prototype/withCalendar/extreme-dates.js`
+  - test: uncaught Test262Error: hebrew minimum supported date: eraYear result: Expected SameValue(«-268065», «-268058») to be true
+- `test/intl402/Temporal/PlainDateTime/from/calendar-invalid-era-with-era-year.js`
+  - test: uncaught Test262Error: xyz is not a valid era in calendar buddhist Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainDateTime/prototype/add/era-boundary-ethiopic.js`
+  - test: uncaught Test262Error: Adding 1 year to last year of Amete Alem era lands in year 1 of incarnation era: eraYear result: Expected SameValue(«1754», «1») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/add/era-boundary-gregory.js`
+  - test: uncaught Test262Error: Adding 1 year to 2 BCE lands in 1 BCE (counts backwards): era result: Expected SameValue(«"ce"», «"bce"») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/add/era-boundary-islamic-civil.js`
+  - test: uncaught Test262Error: Adding 1 year to 2 BH lands in 1 BH (counts backwards): era result: Expected SameValue(«"ah"», «"bh"») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/add/era-boundary-islamic-tbla.js`
+  - test: uncaught Test262Error: Adding 1 year to 2 BH lands in 1 BH (counts backwards): era result: Expected SameValue(«"ah"», «"bh"») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/add/era-boundary-islamic-umalqura.js`
+  - test: uncaught Test262Error: Adding 1 year to 2 BH lands in 1 BH (counts backwards): era result: Expected SameValue(«"ah"», «"bh"») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/add/leap-year-persian.js`
+  - test: uncaught Test262Error: add 1y 2mo 4d with result rolling over into common-year Khordad: day result: Expected SameValue(«2», «3») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/add/proleptic-buddhist.js`
+  - test: uncaught Test262Error: add 3 days to 2125-10-04: eraYear result: Expected SameValue(«2710», «2125») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/add/proleptic-gregory.js`
+  - test: uncaught Test262Error: add 3 days to 1582-10-04: eraYear result: Expected SameValue(«2167», «1582») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/add/proleptic-japanese.js`
+  - test: uncaught Test262Error: add 3 days to 1582-10-04: era result: Expected SameValue(«"reiwa"», «"ce"») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/add/proleptic-roc.js`
+  - test: uncaught Test262Error: add 3 days to -329-10-04: era result: Expected SameValue(«"roc"», «"broc"») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/subtract/era-boundary-ethiopic.js`
+  - test: uncaught Test262Error: Adding 1 year to last year of Amete Alem era lands in year 1 of incarnation era: eraYear result: Expected SameValue(«1754», «1») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/subtract/era-boundary-gregory.js`
+  - test: uncaught Test262Error: Adding 1 year to 2 BCE lands in 1 BCE (counts backwards): era result: Expected SameValue(«"ce"», «"bce"») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/subtract/era-boundary-islamic-civil.js`
+  - test: uncaught Test262Error: Adding 1 year to 2 BH lands in 1 BH (counts backwards): era result: Expected SameValue(«"ah"», «"bh"») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/subtract/era-boundary-islamic-tbla.js`
+  - test: uncaught Test262Error: Adding 1 year to 2 BH lands in 1 BH (counts backwards): era result: Expected SameValue(«"ah"», «"bh"») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/subtract/era-boundary-islamic-umalqura.js`
+  - test: uncaught Test262Error: Adding 1 year to 2 BH lands in 1 BH (counts backwards): era result: Expected SameValue(«"ah"», «"bh"») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/subtract/leap-year-persian.js`
+  - test: uncaught Test262Error: add 1y 2mo 4d with result rolling over into common-year Khordad: day result: Expected SameValue(«2», «3») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/subtract/proleptic-buddhist.js`
+  - test: uncaught Test262Error: add 3 days to 2125-10-04: eraYear result: Expected SameValue(«2710», «2125») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/subtract/proleptic-gregory.js`
+  - test: uncaught Test262Error: add 3 days to 1582-10-04: eraYear result: Expected SameValue(«2167», «1582») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/subtract/proleptic-japanese.js`
+  - test: uncaught Test262Error: add 3 days to 1582-10-04: era result: Expected SameValue(«"reiwa"», «"ce"») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/subtract/proleptic-roc.js`
+  - test: uncaught Test262Error: add 3 days to -329-10-04: era result: Expected SameValue(«"roc"», «"broc"») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/with/chinese-calendar-leap-dates.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainDateTime/prototype/with/dangi-calendar-leap-dates.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainDateTime/prototype/withCalendar/extreme-dates.js`
+  - test: uncaught Test262Error: hebrew minimum supported date: eraYear result: Expected SameValue(«-268065», «-268058») to be true
+- `test/intl402/Temporal/PlainMonthDay/from/chinese-dangi-leap-month-with-year-from-options-bag-overflow-reject.js`
+  - test: uncaught Test262Error: 1234, M01L, 29 should not be valid with reject overflow Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainMonthDay/prototype/with/fields-missing-properties.js`
+  - test: uncaught Test262Error: nonIso8601MonthDay.with({month}) Expected a TypeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainYearMonth/prototype/add/era-boundary-roc.js`
+  - test: uncaught Test262Error: Adding 1 year to 2 BROC lands in 1 BROC (counts backwards): era result: Expected SameValue(«"roc"», «"broc"») to be true
+- `test/intl402/Temporal/PlainYearMonth/prototype/subtract/era-boundary-roc.js`
+  - test: uncaught Test262Error: Adding 1 year to 2 BROC lands in 1 BROC (counts backwards): era result: Expected SameValue(«"roc"», «"broc"») to be true
+- `test/intl402/Temporal/PlainYearMonth/prototype/with/calendarresolvefields-error-ordering-gregory.js`
+  - test: uncaught Test262Error: Out-of-range month throws RangeError when all types are valid Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainYearMonth/prototype/with/calendarresolvefields-error-ordering-japanese.js`
+  - test: uncaught Test262Error: Out-of-range month throws RangeError when all types are valid Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainYearMonth/prototype/with/chinese-calendar-dates.js`
+  - test: uncaught Test262Error: year1900 (after setting month): referenceISODay result: Expected SameValue(«12», «17») to be true
+- `test/intl402/Temporal/PlainYearMonth/prototype/with/chinese-calendar-leap-dates.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainYearMonth/prototype/with/dangi-calendar-dates.js`
+  - test: uncaught Test262Error: year1900 (after setting month): referenceISODay result: Expected SameValue(«12», «17») to be true
+- `test/intl402/Temporal/PlainYearMonth/prototype/with/dangi-calendar-leap-dates.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/ZonedDateTime/from/calendar-invalid-era-with-era-year.js`
+  - test: uncaught Test262Error: xyz is not a valid era in calendar buddhist Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/ZonedDateTime/prototype/add/leap-year-persian.js`
+  - test: uncaught Test262Error: add 1y 2mo 4d with result rolling over into common-year Khordad: day result: Expected SameValue(«2», «3») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/add/offset-before-1883.js`
+  - test: uncaught Test262Error: add -P5432Y1837M, offset should be -08:12:28 Expected SameValue(«"-08:12"», «"-08:12:28"») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/getTimeZoneTransition/nanoseconds-subtracted-or-added-at-dst-transition.js`
+  - test: uncaught TypeError: null has no properties
+- `test/intl402/Temporal/ZonedDateTime/prototype/getTimeZoneTransition/rule-change-without-offset-transition.js`
+  - test: uncaught TypeError: null has no properties
+- `test/intl402/Temporal/ZonedDateTime/prototype/getTimeZoneTransition/subtract-second-and-nanosecond-from-last-transition.js`
+  - test: uncaught Test262Error: Expected SameValue(«561000000000n», «561000000000») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/offsetNanoseconds/nanoseconds-subtracted-or-added-at-dst-transition.js`
+  - test: uncaught Test262Error: DST transition Expected SameValue(«-25200000000000n», «-25200000000000») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/subtract/leap-year-persian.js`
+  - test: uncaught Test262Error: add 1y 2mo 4d with result rolling over into common-year Khordad: day result: Expected SameValue(«2», «3») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/subtract/offset-before-1883.js`
+  - test: uncaught Test262Error: subtract -P5432Y1837M, offset should be -08:12:28 Expected SameValue(«"-08:12"», «"-08:12:28"») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/with/chinese-calendar-leap-dates.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/ZonedDateTime/prototype/with/dangi-calendar-leap-dates.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/ZonedDateTime/prototype/with/dst-option-offset-disambiguation-combinations.js`
+  - test: uncaught Test262Error: Offset result when option offset: ignore and disambiguation: earlier, skipped time Expected SameValue(«"-07:00"», «"-08:00"») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/with/dst-option-offset.js`
+  - test: uncaught Test262Error: Option offset: use, with bogus offset, changes to the exact: equals method
+- `test/intl402/Temporal/ZonedDateTime/prototype/with/non-iso-calendar-fields.js`
+  - test: uncaught Test262Error: month is not changed Expected SameValue(«9», «12») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/with/offset-property-sub-minute.js`
+  - test: uncaught Test262Error: original offset Expected SameValue(«"-00:44"», «"-00:44:30"») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/withCalendar/extreme-dates.js`
+  - test: uncaught Test262Error: buddhist minimum supported date: eraYear result: Expected SameValue(«2508», «-271278») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/withPlainTime/dst-skipped-cross-midnight.js`
+  - test: uncaught Test262Error: start of day is 30 minutes earlier than following the disambiguation strategy for midnight: minutes result: Expected SameValue(«0», «30») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/withTimeZone/preserves-calendar.js`
+  - test: uncaught Test262Error: Calendar is preserved in return value Expected SameValue(«"iso8601"», «"gregory"») to be true
+
+## other Temporal semantics (241)
+
+- `test/built-ins/Temporal/Duration/compare/argument-duration-precision-exact-numerical-values.js`
+  - test: uncaught RangeError: duration field out of range
+- `test/built-ins/Temporal/Duration/compare/blank-duration.js`
+  - test: uncaught TypeError: arguments are not the same Temporal type
+- `test/built-ins/Temporal/Duration/compare/duration-out-of-range-added-to-relativeto.js`
+  - test: uncaught Test262Error: weeks + days out of range, positive, first argument Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/compare/instances-identical.js`
+  - test: uncaught RangeError: relativeTo is required
+- `test/built-ins/Temporal/Duration/compare/options-object.js`
+  - test: uncaught TypeError: calendar does not support eras
+- `test/built-ins/Temporal/Duration/compare/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: exception thrown when calendar units provided without relativeTo Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/Duration/compare/order-of-operations.js`
+  - test: uncaught TypeError: calendar does not support eras
+- `test/built-ins/Temporal/Duration/compare/relativeto-plaindate-add24hourdaystonormalizedtimeduration-out-of-range.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/compare/relativeto-propertybag-infinity-throws-rangeerror.js`
+  - test: uncaught Test262Error: hour property cannot be Infinity in relativeTo Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/compare/relativeto-propertybag-invalid-offset-string.js`
+  - test: uncaught Test262Error: "00:00 is not a valid offset string Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/compare/relativeto-propertybag-timezone-wrong-type.js`
+  - test: uncaught Test262Error: symbol is not a valid object and does not convert to a string Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/compare/relativeto-string-limits.js`
+  - test: uncaught RangeError: UTC designator is not valid here
+- `test/built-ins/Temporal/Duration/compare/relativeto-string-wrong-offset.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/compare/relativeto-string.js`
+  - test: uncaught RangeError: UTC designator is not valid here
+- `test/built-ins/Temporal/Duration/compare/relativeto-sub-minute-offset.js`
+  - test: uncaught Test262Error: rounding is not accepted between ISO offset and time zone Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/compare/throws-when-target-zoned-date-time-outside-valid-limits.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/mixed.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/toJSON/basic.js`
+  - test: uncaught Test262Error: all fields large and positive Expected SameValue(«"P1234Y2345M3456W4808DT9H20M30.890901123S"», «"P1234Y2345M3456W4567DT5678H6789M7890.890901123S"») to be true
+- `test/built-ins/Temporal/Duration/prototype/toJSON/max-value.js`
+  - test: uncaught Test262Error: maximum hours Expected SameValue(«"-PT1966140584H"», «"PT-1966140584H"») to be true
+- `test/built-ins/Temporal/Duration/prototype/toJSON/options.js`
+  - test: uncaught Test262Error: Expected SameValue(«3», «0») to be true
+- `test/built-ins/Temporal/Duration/subclass.js`
+  - test: uncaught Test262Error: Instance of CustomDuration Expected SameValue(«[object Temporal.Duration]», «[object Temporal.Duration]») to be true
+- `test/built-ins/Temporal/Instant/basic.js`
+  - test: uncaught TypeError: Temporal.Instant requires a BigInt
+- `test/built-ins/Temporal/Instant/compare/argument-object-tostring.js`
+  - test: uncaught Test262Error: [object Object] is not a valid ISO string (first argument) Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/Instant/compare/argument-string-invalid.js`
+  - test: uncaught Test262Error: "2020-01-01T00:00-24:00" should not be a valid ISO string for an Instant (first argument) Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Instant/compare/argument-string-limits.js`
+  - test: uncaught RangeError: instant out of range
+- `test/built-ins/Temporal/Instant/compare/argument-wrong-type.js`
+  - test: uncaught Test262Error: plain object does not convert to a valid ISO string (first argument) Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/Instant/compare/argument-zoneddatetime.js`
+  - test: uncaught TypeError: cannot convert to Instant
+- `test/built-ins/Temporal/Instant/compare/instant-string-sub-minute-offset.js`
+  - test: uncaught Test262Error: if present, sub-minute offset is accepted exactly (first argument) Expected SameValue(«1», «0») to be true
+- `test/built-ins/Temporal/Instant/compare/instant-string.js`
+  - test: uncaught Test262Error: bare date-time string is not an instant (first argument) Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Instant/large-bigint.js`
+  - test: uncaught Test262Error: 2n ** 128n Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Instant/limits.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Instant/prototype/toJSON/basic.js`
+  - test: uncaught Test262Error: should not get properties off argument
+- `test/built-ins/Temporal/Instant/prototype/toJSON/year-format.js`
+  - test: uncaught Test262Error: large negative year formatted as 6-digit Expected SameValue(«"1712-11-26T19:44:21.461981184Z"», «"-100000-07-01T21:30:36Z"») to be true
+- `test/built-ins/Temporal/Instant/prototype/toZonedDateTimeISO/branding.js`
+  - test: uncaught Test262Error: Expected SameValue(«"undefined"», «"function"») to be true
+- `test/built-ins/Temporal/Instant/prototype/toZonedDateTimeISO/builtin.js`
+  - test: uncaught Test262Error: Object.prototype.toString Expected SameValue(«"[object Undefined]"», «"[object Function]"») to be true
+- `test/built-ins/Temporal/Instant/prototype/toZonedDateTimeISO/length.js`
+  - test: uncaught Test262Error: obj should have an own property length
+- `test/built-ins/Temporal/Instant/prototype/toZonedDateTimeISO/name.js`
+  - test: uncaught Test262Error: obj should have an own property name
+- `test/built-ins/Temporal/Instant/prototype/toZonedDateTimeISO/not-a-constructor.js`
+  - test: uncaught Test262Error: isConstructor invoked with a non-function value
+- `test/built-ins/Temporal/Instant/prototype/toZonedDateTimeISO/prop-desc.js`
+  - test: uncaught Test262Error: `typeof Instant.prototype.toZonedDateTimeISO` is `function` Expected SameValue(«"undefined"», «"function"») to be true
+- `test/built-ins/Temporal/Instant/prototype/toZonedDateTimeISO/timezone-case-insensitive.js`
+  - test: uncaught RangeError: invalid time zone
+- `test/built-ins/Temporal/Instant/prototype/toZonedDateTimeISO/timezone-missing.js`
+  - test: uncaught Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Instant/prototype/toZonedDateTimeISO/timezone-string-datetime.js`
+  - test: uncaught Test262Error: date-time + Z is UTC time zone Expected SameValue(«"2021-08-19T17:30Z"», «"UTC"») to be true
+- `test/built-ins/Temporal/Instant/prototype/toZonedDateTimeISO/timezone-string-leap-second.js`
+  - test: uncaught Test262Error: leap second is a valid ISO string for TimeZone Expected SameValue(«"2016-12-31T23:59:60+00:00[UTC]"», «"UTC"») to be true
+- `test/built-ins/Temporal/Instant/prototype/toZonedDateTimeISO/timezone-string-multiple-offsets.js`
+  - test: uncaught Test262Error: Time zone string determined from bracket name Expected SameValue(«"2021-08-19T17:30:45.123456789-12:12[+01:46]"», «"+01:46"») to be true
+- `test/built-ins/Temporal/Instant/prototype/toZonedDateTimeISO/timezone-wrong-type.js`
+  - test: uncaught Test262Error: symbol is not a valid object and does not convert to a string Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Instant/subclass.js`
+  - test: uncaught Test262Error: Instance of CustomInstant Expected SameValue(«[object Temporal.Instant]», «[object Temporal.Instant]») to be true
+- `test/built-ins/Temporal/Now/builtin.js`
+  - test: uncaught Test262Error: Object.prototype.toString Expected SameValue(«"[object Object]"», «"[object Temporal.Now]"») to be true
+- `test/built-ins/Temporal/Now/instant/return-value-value.js`
+  - test: uncaught Test262Error: The result of evaluating (seconds >= nowBefore) is expected to be true
+- `test/built-ins/Temporal/Now/plainDateISO/timezone-wrong-type.js`
+  - test: uncaught Test262Error: symbol is not a valid object and does not convert to a string Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Now/plainDateTimeISO/timezone-wrong-type.js`
+  - test: uncaught Test262Error: symbol is not a valid object and does not convert to a string Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Now/plainTimeISO/timezone-wrong-type.js`
+  - test: uncaught Test262Error: symbol is not a valid object and does not convert to a string Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Now/zonedDateTimeISO/return-value.js`
+  - test: uncaught Test262Error: time zone string should be the same as from Now Expected SameValue(«"undefined"», «"UTC"») to be true
+- `test/built-ins/Temporal/Now/zonedDateTimeISO/time-zone-undefined.js`
+  - test: uncaught Test262Error: time zone string should be the system time zone Expected SameValue(«"undefined"», «"UTC"») to be true
+- `test/built-ins/Temporal/Now/zonedDateTimeISO/timezone-case-insensitive.js`
+  - test: uncaught RangeError: invalid time zone
+- `test/built-ins/Temporal/Now/zonedDateTimeISO/timezone-string-datetime.js`
+  - test: uncaught Test262Error: date-time + Z is UTC time zone Expected SameValue(«"2021-08-19T17:30Z"», «"UTC"») to be true
+- `test/built-ins/Temporal/Now/zonedDateTimeISO/timezone-string-leap-second.js`
+  - test: uncaught Test262Error: leap second is a valid ISO string for TimeZone Expected SameValue(«"2016-12-31T23:59:60+00:00[UTC]"», «"UTC"») to be true
+- `test/built-ins/Temporal/Now/zonedDateTimeISO/timezone-string-multiple-offsets.js`
+  - test: uncaught Test262Error: Time zone string determined from bracket name Expected SameValue(«"2021-08-19T17:30:45.123456789-12:12[+01:46]"», «"+01:46"») to be true
+- `test/built-ins/Temporal/Now/zonedDateTimeISO/timezone-wrong-type.js`
+  - test: uncaught Test262Error: symbol is not a valid object and does not convert to a string Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDate/argument-convert.js`
+  - test: uncaught Test262Error: year undefined Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDate/calendar-invalid-iso-string.js`
+  - test: uncaught Test262Error: ISO string with calendar annotation is not a valid calendar ID Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDate/compare/argument-plaindatetime.js`
+  - test: uncaught TypeError: calendar must be a string
+- `test/built-ins/Temporal/PlainDate/limits.js`
+  - test: uncaught Test262Error: min Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDate/prototype/daysInWeek/basic.js`
+  - test: uncaught Test262Error: Seven days in the week of 1976-01-01 Expected SameValue(«undefined», «7») to be true
+- `test/built-ins/Temporal/PlainDate/prototype/toJSON/basic.js`
+  - test: uncaught Test262Error: should not get properties off argument
+- `test/built-ins/Temporal/PlainDate/prototype/toPlainDateTime/argument-string-time-designator-required-for-disambiguation.js`
+  - test: uncaught Test262Error: '2021-12' is ambiguous and requires T prefix Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDate/prototype/toPlainDateTime/limits.js`
+  - test: uncaught Test262Error: Cannot go below representable limit for PlainDateTime Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDate/prototype/toPlainDateTime/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get fields.hour, get fields.hour.valueOf, call fields.hour.valueOf, get fields.minute, get fields.minute.valueOf, call fields.minute.valueOf, get fields.second, get fields.second.valueOf, call fields.second.valueOf, get fields.millisecond, get fields.millisecond.
+- `test/built-ins/Temporal/PlainDate/prototype/toPlainMonthDay/basic.js`
+  - test: uncaught TypeError: toPlainMonthDay is not a function
+- `test/built-ins/Temporal/PlainDate/prototype/toPlainMonthDay/branding.js`
+  - test: uncaught Test262Error: Expected SameValue(«"undefined"», «"function"») to be true
+- `test/built-ins/Temporal/PlainDate/prototype/toPlainMonthDay/builtin.js`
+  - test: uncaught Test262Error: Object.prototype.toString Expected SameValue(«"[object Undefined]"», «"[object Function]"») to be true
+- `test/built-ins/Temporal/PlainDate/prototype/toPlainMonthDay/length.js`
+  - test: uncaught Test262Error: obj should have an own property length
+- `test/built-ins/Temporal/PlainDate/prototype/toPlainMonthDay/name.js`
+  - test: uncaught Test262Error: obj should have an own property name
+- `test/built-ins/Temporal/PlainDate/prototype/toPlainMonthDay/not-a-constructor.js`
+  - test: uncaught Test262Error: isConstructor invoked with a non-function value
+- `test/built-ins/Temporal/PlainDate/prototype/toPlainMonthDay/prop-desc.js`
+  - test: uncaught Test262Error: `typeof PlainDate.prototype.toPlainMonthDay` is `function` Expected SameValue(«"undefined"», «"function"») to be true
+- `test/built-ins/Temporal/PlainDate/prototype/toPlainYearMonth/basic.js`
+  - test: uncaught TypeError: toPlainYearMonth is not a function
+- `test/built-ins/Temporal/PlainDate/prototype/toPlainYearMonth/branding.js`
+  - test: uncaught Test262Error: Expected SameValue(«"undefined"», «"function"») to be true
+- `test/built-ins/Temporal/PlainDate/prototype/toPlainYearMonth/builtin.js`
+  - test: uncaught Test262Error: Object.prototype.toString Expected SameValue(«"[object Undefined]"», «"[object Function]"») to be true
+- `test/built-ins/Temporal/PlainDate/prototype/toPlainYearMonth/length.js`
+  - test: uncaught Test262Error: obj should have an own property length
+- `test/built-ins/Temporal/PlainDate/prototype/toPlainYearMonth/limits.js`
+  - test: uncaught TypeError: toPlainYearMonth is not a function
+- `test/built-ins/Temporal/PlainDate/prototype/toPlainYearMonth/name.js`
+  - test: uncaught Test262Error: obj should have an own property name
+- `test/built-ins/Temporal/PlainDate/prototype/toPlainYearMonth/not-a-constructor.js`
+  - test: uncaught Test262Error: isConstructor invoked with a non-function value
+- `test/built-ins/Temporal/PlainDate/prototype/toPlainYearMonth/prop-desc.js`
+  - test: uncaught Test262Error: `typeof PlainDate.prototype.toPlainYearMonth` is `function` Expected SameValue(«"undefined"», «"function"») to be true
+- `test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/argument-string-time-designator-required-for-disambiguation.js`
+  - test: uncaught Test262Error: '2021-12' is ambiguous and requires T prefix Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/order-of-operations.js`
+  - test: uncaught TypeError: no time fields
+- `test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/timezone-string-datetime.js`
+  - test: uncaught Test262Error: bare date-time string is not a time zone Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/timezone-string-leap-second.js`
+  - test: uncaught Test262Error: leap second is a valid ISO string for TimeZone Expected SameValue(«"2016-12-31T23:59:60+00:00[UTC]"», «"UTC"») to be true
+- `test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/timezone-string-multiple-offsets.js`
+  - test: uncaught Test262Error: Time zone string determined from bracket name Expected SameValue(«"2021-08-19T17:30:45.123456789-12:12[+01:46]"», «"+01:46"») to be true
+- `test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/timezone-string-sub-minute-offset.js`
+  - test: uncaught Test262Error: -12:12:59.9 is not a valid time zone string Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/timezone-string-year-zero.js`
+  - test: uncaught Test262Error: reject minus zero as extended year Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/timezone-wrong-type.js`
+  - test: uncaught Test262Error: empty string does not convert to a valid ISO string Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDate/prototype/yearOfWeek/basic.js`
+  - test: uncaught Test262Error: 1975-12-29 should be in yearOfWeek 1976 Expected SameValue(«undefined», «1976») to be true
+- `test/built-ins/Temporal/PlainDate/subclass.js`
+  - test: uncaught Test262Error: Instance of CustomPlainDate Expected SameValue(«[object Temporal.PlainDate]», «[object Temporal.PlainDate]») to be true
+- `test/built-ins/Temporal/PlainDateTime/argument-convert.js`
+  - test: uncaught Test262Error: year undefined Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/calendar-invalid-iso-string.js`
+  - test: uncaught Test262Error: ISO string with calendar annotation is not a valid calendar ID Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/compare/argument-plaindate.js`
+  - test: uncaught TypeError: not a PlainTime
+- `test/built-ins/Temporal/PlainDateTime/compare/cast.js`
+  - test: uncaught Test262Error: casts first argument (plain object) Expected SameValue(«-1», «1») to be true
+- `test/built-ins/Temporal/PlainDateTime/compare/exhaustive.js`
+  - test: uncaught Test262Error: month < Expected SameValue(«1», «-1») to be true
+- `test/built-ins/Temporal/PlainDateTime/prototype/daysInWeek/basic.js`
+  - test: uncaught Test262Error: Seven days in the week of 1976-01-01T15:23:30.123456789 Expected SameValue(«undefined», «7») to be true
+- `test/built-ins/Temporal/PlainDateTime/prototype/toJSON/basic.js`
+  - test: uncaught Test262Error: should not get properties off argument
+- `test/built-ins/Temporal/PlainDateTime/prototype/toZonedDateTime/fixed-offset-near-date-time-limits.js`
+  - test: uncaught Test262Error: Expected SameValue(«-6923773503929843712n», «-131835937500000000n») to be true
+- `test/built-ins/Temporal/PlainDateTime/prototype/toZonedDateTime/negative-year.js`
+  - test: uncaught Test262Error: Result is -001000-10-29T04:46:38.271986102Z regardless of disambiguation Expected SameValue(«-1464384033180255818n», «-366008220319250054n») to be true
+- `test/built-ins/Temporal/PlainDateTime/prototype/toZonedDateTime/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: Actual [get options.disambiguation, get options.disambiguation.toString, call options.disambiguation.toString, get options.offset] and expected [get options.disambiguation, get options.disambiguation.toString, call options.disambiguation.toString] should have the same co
+- `test/built-ins/Temporal/PlainDateTime/prototype/toZonedDateTime/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get options.disambiguation, get options.disambiguation.toString, call options.disambiguation.toString, get options.offset] and expected [get options.disambiguation, get options.disambiguation.toString, call options.disambiguation.toString] should have the same co
+- `test/built-ins/Temporal/PlainDateTime/prototype/toZonedDateTime/plain-date-time-near-limits.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/prototype/toZonedDateTime/timezone-string-datetime.js`
+  - test: uncaught Test262Error: bare date-time string is not a time zone Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/prototype/toZonedDateTime/timezone-string-leap-second.js`
+  - test: uncaught Test262Error: leap second is a valid ISO string for TimeZone Expected SameValue(«"2016-12-31T23:59:60+00:00[UTC]"», «"UTC"») to be true
+- `test/built-ins/Temporal/PlainDateTime/prototype/toZonedDateTime/timezone-string-multiple-offsets.js`
+  - test: uncaught Test262Error: Time zone string determined from bracket name Expected SameValue(«"2021-08-19T17:30:45.123456789-12:12[+01:46]"», «"+01:46"») to be true
+- `test/built-ins/Temporal/PlainDateTime/prototype/toZonedDateTime/timezone-string-year-zero.js`
+  - test: uncaught Test262Error: reject minus zero as extended year Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/prototype/toZonedDateTime/timezone-wrong-type.js`
+  - test: uncaught Test262Error: empty string does not convert to a valid ISO string Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/prototype/toZonedDateTime/two-digit-year.js`
+  - test: uncaught Test262Error: Result is 0098-10-29T04:46:38.271986102Z regardless of disambiguation Expected SameValue(«-3708275380599359050n», «-230658232819250054n») to be true
+- `test/built-ins/Temporal/PlainDateTime/prototype/toZonedDateTime/year-zero.js`
+  - test: uncaught Test262Error: Result is 0000-10-29T04:46:38.271986102Z regardless of disambiguation Expected SameValue(«-6800876980599359050n», «-242738707819250054n») to be true
+- `test/built-ins/Temporal/PlainDateTime/prototype/yearOfWeek/basic.js`
+  - test: uncaught Test262Error: check yearOfWeek information Expected SameValue(«undefined», «1976») to be true
+- `test/built-ins/Temporal/PlainDateTime/subclass.js`
+  - test: uncaught Test262Error: Instance of CustomPlainDateTime Expected SameValue(«[object Temporal.PlainDateTime]», «[object Temporal.PlainDateTime]») to be true
+- `test/built-ins/Temporal/PlainMonthDay/argument-invalid.js`
+  - test: uncaught Test262Error: year=2019, month=2, day=29 Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainMonthDay/basic.js`
+  - test: uncaught Test262Error: reference year before epoch: referenceISOYear result: Expected SameValue(«1972», «1920») to be true
+- `test/built-ins/Temporal/PlainMonthDay/calendar-always.js`
+  - test: uncaught Test262Error: emit year-month-day if calendarName = 'always' (four-argument constructor) Expected SameValue(«"1972-10-31[u-ca=iso8601]"», «"2019-10-31[u-ca=iso8601]"») to be true
+- `test/built-ins/Temporal/PlainMonthDay/calendar-case-insensitive.js`
+  - test: uncaught Test262Error: calendar ID is capital dotted I is not lowercased Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainMonthDay/calendar-invalid-iso-string.js`
+  - test: uncaught Test262Error: empty string is not a valid calendar ID Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainMonthDay/calendar-invalid.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainMonthDay/calendar-wrong-type.js`
+  - test: uncaught Test262Error: null is not a valid calendar Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainMonthDay/infinity-throws-rangeerror.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainMonthDay/negative-infinity-throws-rangeerror.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainMonthDay/prototype/toJSON/basic.js`
+  - test: uncaught Test262Error: should not get properties off argument
+- `test/built-ins/Temporal/PlainMonthDay/prototype/toPlainDate/argument-not-object.js`
+  - test: uncaught Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainMonthDay/prototype/toPlainDate/basic.js`
+  - test: uncaught Test262Error: missing fields Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainMonthDay/prototype/toPlainDate/default-overflow-behaviour.js`
+  - test: uncaught RangeError: invalid date
+- `test/built-ins/Temporal/PlainMonthDay/prototype/toPlainDate/limits.js`
+  - test: uncaught Test262Error: jan1 min Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainMonthDay/refisoyear-out-of-range.js`
+  - test: uncaught Test262Error: after the maximum ISO date Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainMonthDay/subclass.js`
+  - test: uncaught Test262Error: Instance of CustomPlainMonthDay Expected SameValue(«[object Temporal.PlainMonthDay]», «[object Temporal.PlainMonthDay]») to be true
+- `test/built-ins/Temporal/PlainTime/compare/argument-string-time-designator-required-for-disambiguation.js`
+  - test: uncaught Test262Error: '2021-12' is ambiguous and requires T prefix (first argument) Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainTime/compare/use-internal-slots.js`
+  - test: uncaught Test262Error: Expected SameValue(«-1», «1») to be true
+- `test/built-ins/Temporal/PlainTime/prototype/toJSON/basic.js`
+  - test: uncaught Test262Error: should not get properties off argument
+- `test/built-ins/Temporal/PlainTime/subclass.js`
+  - test: uncaught Test262Error: Instance of CustomPlainTime Expected SameValue(«[object Temporal.PlainTime]», «[object Temporal.PlainTime]») to be true
+- `test/built-ins/Temporal/PlainYearMonth/argument-convert.js`
+  - test: uncaught Test262Error: year undefined Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/argument-invalid.js`
+  - test: uncaught Test262Error: year=2020, month=12, day=32 Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/calendar-invalid-iso-string.js`
+  - test: uncaught Test262Error: ISO string with calendar annotation is not a valid calendar ID Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/compare/argument-string-invalid.js`
+  - test: uncaught Test262Error: "1976-11[u-ca=gregory]" is invalid (first argument) Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/compare/compare-reference-day.js`
+  - test: uncaught Test262Error: Expected SameValue(«0», «-1») to be true
+- `test/built-ins/Temporal/PlainYearMonth/limits.js`
+  - test: uncaught Test262Error: min Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/prototype/toJSON/basic.js`
+  - test: uncaught Test262Error: should not get properties off argument
+- `test/built-ins/Temporal/PlainYearMonth/prototype/toPlainDate/argument-not-object.js`
+  - test: uncaught Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/prototype/toPlainDate/basic.js`
+  - test: uncaught Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/prototype/toPlainDate/default-overflow-behaviour.js`
+  - test: uncaught RangeError: invalid date
+- `test/built-ins/Temporal/PlainYearMonth/prototype/toPlainDate/limits.js`
+  - test: uncaught Test262Error: min Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/subclass.js`
+  - test: uncaught Test262Error: Instance of CustomPlainYearMonth Expected SameValue(«[object Temporal.PlainYearMonth]», «[object Temporal.PlainYearMonth]») to be true
+- `test/built-ins/Temporal/ZonedDateTime/argument-convert.js`
+  - test: uncaught TypeError: epochNanoseconds must be a BigInt
+- `test/built-ins/Temporal/ZonedDateTime/calendar-case-insensitive.js`
+  - test: uncaught Test262Error: calendar ID is capital dotted I is not lowercased Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/calendar-invalid-iso-string.js`
+  - test: uncaught Test262Error: empty string is not a valid calendar ID Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/calendar-wrong-type.js`
+  - test: uncaught Test262Error: null is not a valid calendar Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/compare/argument-propertybag-timezone-string-multiple-offsets.js`
+  - test: uncaught Test262Error: Time zone string determined from bracket name (first argument) Expected SameValue(«1», «0») to be true
+- `test/built-ins/Temporal/ZonedDateTime/compare/argument-propertybag-timezone-wrong-type.js`
+  - test: uncaught Test262Error: empty string does not convert to a valid ISO string (first argument) Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/ZonedDateTime/compare/argument-string-limits.js`
+  - test: uncaught Test262Error: "-271821-04-19T23:00-01:00[-01:00]" is outside the representable range of ZonedDateTime (first argument) Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/compare/order-of-operations.js`
+  - test: uncaught TypeError: offset must be a string
+- `test/built-ins/Temporal/ZonedDateTime/compare/zoneddatetime-string.js`
+  - test: uncaught Test262Error: date-time + IANA annotation preserves wall time in the time zone (first argument) Expected SameValue(«1», «0») to be true
+- `test/built-ins/Temporal/ZonedDateTime/construction-and-properties.js`
+  - test: uncaught Test262Error: Expected SameValue(«0», «15») to be true
+- `test/built-ins/Temporal/ZonedDateTime/limits.js`
+  - test: uncaught Test262Error: epochNs = 6923773503929843713, timeZone = UTC Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/daysInWeek/basic.js`
+  - test: uncaught Test262Error: Seven days in the week of 1976-01-01T15:23:30.123456789+00:00[UTC] Expected SameValue(«undefined», «7») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/getTimeZoneTransition/options-undefined.js`
+  - test: uncaught Test262Error: Expected a TypeError but got a RangeError
+- `test/built-ins/Temporal/ZonedDateTime/prototype/hoursInDay/get-start-of-day-throws.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/hoursInDay/next-day-out-of-range.js`
+  - test: uncaught Test262Error: Next day boundary is out of range Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/offsetNanoseconds/basic.js`
+  - test: uncaught Test262Error: offset of UTC is +00:00 Expected SameValue(«0n», «0») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/startOfDay/basic.js`
+  - test: uncaught TypeError: startOfDay is not a function
+- `test/built-ins/Temporal/ZonedDateTime/prototype/startOfDay/branding.js`
+  - test: uncaught Test262Error: Expected SameValue(«"undefined"», «"function"») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/startOfDay/builtin.js`
+  - test: uncaught Test262Error: Object.prototype.toString Expected SameValue(«"[object Undefined]"», «"[object Function]"») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/startOfDay/length.js`
+  - test: uncaught Test262Error: obj should have an own property length
+- `test/built-ins/Temporal/ZonedDateTime/prototype/startOfDay/name.js`
+  - test: uncaught Test262Error: obj should have an own property name
+- `test/built-ins/Temporal/ZonedDateTime/prototype/startOfDay/not-a-constructor.js`
+  - test: uncaught Test262Error: isConstructor invoked with a non-function value
+- `test/built-ins/Temporal/ZonedDateTime/prototype/startOfDay/prop-desc.js`
+  - test: uncaught Test262Error: `typeof ZonedDateTime.prototype.startOfDay` is `function` Expected SameValue(«"undefined"», «"function"») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/startOfDay/subclassing-ignored.js`
+  - test: uncaught TypeError: startOfDay is not a function
+- `test/built-ins/Temporal/ZonedDateTime/prototype/startOfDay/throws-if-epoch-nanoseconds-outside-valid-limits.js`
+  - test: uncaught Test262Error: Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/ZonedDateTime/prototype/timeZoneId/branding.js`
+  - test: uncaught Test262Error: plain object Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/toJSON/basic.js`
+  - test: uncaught Test262Error: should not get properties off argument
+- `test/built-ins/Temporal/ZonedDateTime/prototype/toJSON/year-format.js`
+  - test: uncaught Test262Error: large negative year formatted as 6-digit Expected SameValue(«"1712-11-26T19:44:21.461981184+00:00[UTC]"», «"-100000-07-01T21:30:36+00:00[UTC]"») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/toPlainDate/branding.js`
+  - test: uncaught Test262Error: undefined Thrown value was not an object!
+- `test/built-ins/Temporal/ZonedDateTime/prototype/toPlainDateTime/branding.js`
+  - test: uncaught Test262Error: undefined Thrown value was not an object!
+- `test/built-ins/Temporal/ZonedDateTime/prototype/toPlainDateTime/limits.js`
+  - test: uncaught Test262Error: minimum: year result: Expected SameValue(«1965», «-271821») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/toPlainTime/branding.js`
+  - test: uncaught Test262Error: undefined Thrown value was not an object!
+- `test/built-ins/Temporal/ZonedDateTime/prototype/yearOfWeek/basic.js`
+  - test: uncaught Test262Error: Expected SameValue(«undefined», «1970») to be true
+- `test/built-ins/Temporal/ZonedDateTime/subclass.js`
+  - test: uncaught Test262Error: Instance of CustomZonedDateTime Expected SameValue(«[object Temporal.ZonedDateTime]», «[object Temporal.ZonedDateTime]») to be true
+- `test/built-ins/Temporal/ZonedDateTime/timezone-iso-string.js`
+  - test: uncaught Test262Error: An ISO string is not a valid calendar ID for constructor parameter Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/timezone-wrong-type.js`
+  - test: uncaught Test262Error: null does not convert to a valid ISO string Expected a TypeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/Duration/compare/relativeto-hour.js`
+  - test: uncaught Test262Error: relativeTo does affect days if ZonedDateTime, and duration encompasses DST change Expected SameValue(«0», «1») to be true
+- `test/intl402/Temporal/Duration/compare/relativeto-sub-minute-offset.js`
+  - test: uncaught Test262Error: wrong :SS not accepted in string offset Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/Duration/compare/twenty-five-hour-day.js`
+  - test: uncaught Test262Error: 2000-10-29 is a 25-hour day Expected SameValue(«0», «-1») to be true
+- `test/intl402/Temporal/Instant/prototype/toZonedDateTimeISO/timezone-string-datetime.js`
+  - test: uncaught Test262Error: date-time + IANA annotation is the IANA time zone Expected SameValue(«"2021-08-19T17:30[America/Vancouver]"», «"America/Vancouver"») to be true
+- `test/intl402/Temporal/Now/zonedDateTimeISO/timezone-string-datetime.js`
+  - test: uncaught Test262Error: date-time + IANA annotation is the IANA time zone Expected SameValue(«"2021-08-19T17:30[America/Vancouver]"», «"America/Vancouver"») to be true
+- `test/intl402/Temporal/PlainDate/prototype/dayOfYear/non-iso-calendar-basic.js`
+  - test: uncaught Test262Error: Expected SameValue(«48», «1») to be true
+- `test/intl402/Temporal/PlainDate/prototype/toZonedDateTime/dst-skipped-cross-midnight.js`
+  - test: uncaught Test262Error: start of day is 30 minutes earlier than following the disambiguation strategy for midnight: minutes result: Expected SameValue(«0», «30») to be true
+- `test/intl402/Temporal/PlainDate/prototype/toZonedDateTime/timezone-string-datetime.js`
+  - test: uncaught Test262Error: date-time + IANA annotation is the IANA time zone Expected SameValue(«"2021-08-19T17:30[America/Vancouver]"», «"America/Vancouver"») to be true
+- `test/intl402/Temporal/PlainDate/prototype/weekOfYear/non-iso-week-of-year.js`
+  - test: uncaught Test262Error: buddhist does not provide week numbers Expected SameValue(«1», «undefined») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/dayOfYear/non-iso-calendar-basic.js`
+  - test: uncaught Test262Error: Expected SameValue(«48», «1») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/toZonedDateTime/dst-disambiguation.js`
+  - test: uncaught Test262Error: epoch nanoseconds in fall back - later Expected SameValue(«972809100000000000n», «972812700000000000n») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/toZonedDateTime/multiple-instants.js`
+  - test: uncaught Test262Error: Fall DST (disambiguation = earlier) Expected SameValue(«954669600000000000n», «954666000000000000n») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/toZonedDateTime/order-of-operations.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainDateTime/prototype/toZonedDateTime/timezone-string-datetime.js`
+  - test: uncaught Test262Error: date-time + IANA annotation is the IANA time zone Expected SameValue(«"2021-08-19T17:30[America/Vancouver]"», «"America/Vancouver"») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/weekOfYear/non-iso-week-of-year.js`
+  - test: uncaught Test262Error: buddhist does not provide week numbers Expected SameValue(«1», «undefined») to be true
+- `test/intl402/Temporal/PlainMonthDay/canonicalize-calendar.js`
+  - test: uncaught Test262Error: calendar ID is canonicalized Expected SameValue(«"iso8601"», «"islamic-civil"») to be true
+- `test/intl402/Temporal/PlainMonthDay/prototype/calendarId/basic.js`
+  - test: uncaught Test262Error: Expected SameValue(«"iso8601"», «"gregory"») to be true
+- `test/intl402/Temporal/PlainMonthDay/prototype/monthCode/chinese-calendar-dates.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainMonthDay/prototype/monthCode/dangi-calendar-dates.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainMonthDay/prototype/toJSON/calendarname.js`
+  - test: uncaught ReferenceError: TemporalHelpers is not defined
+- `test/intl402/Temporal/PlainMonthDay/prototype/toJSON/year-format.js`
+  - test: uncaught Test262Error: large negative year formatted as 6-digit Expected SameValue(«"12-03"», «"-100000-12-03[u-ca=gregory]"») to be true
+- `test/intl402/Temporal/PlainMonthDay/prototype/toPlainDate/infinity-throws-rangeerror.js`
+  - test: uncaught Test262Error: eraYear property cannot be Infinity Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainYearMonth/compare/exhaustive.js`
+  - test: uncaught Test262Error: reference day > Expected SameValue(«0», «1») to be true
+- `test/intl402/Temporal/PlainYearMonth/prototype/monthCode/chinese-calendar-dates.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainYearMonth/prototype/monthCode/dangi-calendar-dates.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainYearMonth/prototype/year/arithmetic-year.js`
+  - test: uncaught Test262Error: -001087-06-01[u-ca=buddhist] should have arithmetic year -1 Expected SameValue(«-544», «-1») to be true
+- `test/intl402/Temporal/PlainYearMonth/prototype/year/epoch-year.js`
+  - test: uncaught TypeError: toPlainYearMonth is not a function
+- `test/intl402/Temporal/ZonedDateTime/canonicalize-calendar.js`
+  - test: uncaught Test262Error: calendar ID is canonicalized Expected SameValue(«"iso8601"», «"islamic-civil"») to be true
+- `test/intl402/Temporal/ZonedDateTime/compare/argument-propertybag-timezone-string-datetime.js`
+  - test: uncaught Test262Error: date-time + IANA annotation is the IANA time zone (first argument) Expected SameValue(«-1», «0») to be true
+- `test/intl402/Temporal/ZonedDateTime/compare/sub-minute-offset.js`
+  - test: uncaught Test262Error: Actual [1, -1] and expected [0, 0] should have the same contents. rounded HH:MM is accepted in string offset
+- `test/intl402/Temporal/ZonedDateTime/construct-non-utc-non-iso.js`
+  - test: uncaught Test262Error: Expected SameValue(«"ce"», «undefined») to be true
+- `test/intl402/Temporal/ZonedDateTime/etc-timezone.js`
+  - test: uncaught Test262Error: Etc/GMT-24 is an invalid timezone Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/ZonedDateTime/legacy-non-iana.js`
+  - test: uncaught Test262Error: Time zone: ACT Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/ZonedDateTime/links-backward.js`
+  - test: uncaught Test262Error: Expected SameValue(«"America/Argentina/Comodrivadavia"», «"America/Argentina/ComodRivadavia"») to be true
+- `test/intl402/Temporal/ZonedDateTime/links-etcetera.js`
+  - test: uncaught Test262Error: Expected SameValue(«"UTC"», «"GMT"») to be true
+- `test/intl402/Temporal/ZonedDateTime/links.js`
+  - test: uncaught Test262Error: creating ZonedDateTime for Africa/Dar_es_Salaam Expected SameValue(«"Africa/Dar_Es_Salaam"», «"Africa/Dar_es_Salaam"») to be true
+- `test/intl402/Temporal/ZonedDateTime/non-canonical-utc.js`
+  - test: uncaught Test262Error: Expected SameValue(«"Etc/Uct"», «"Etc/UCT"») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/calendarId/basic.js`
+  - test: uncaught Test262Error: Expected SameValue(«"iso8601"», «"gregory"») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/dayOfYear/non-iso-calendar-basic.js`
+  - test: uncaught Test262Error: Expected SameValue(«48», «1») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/era/basic.js`
+  - test: uncaught Test262Error: Expected SameValue(«undefined», «"ce"») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/eraYear/basic.js`
+  - test: uncaught Test262Error: Expected SameValue(«undefined», «1970») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/getTimeZoneTransition/no-future-transitions.js`
+  - test: uncaught Test262Error: Asia/Kolkata should have a previous time zone transition (historical) Expected SameValue(«null», «null») to be false
+- `test/intl402/Temporal/ZonedDateTime/prototype/getTimeZoneTransition/result-type.js`
+  - test: uncaught Test262Error: getTimeZoneTransition(next) returns Temporal.ZonedDateTime
+- `test/intl402/Temporal/ZonedDateTime/prototype/getTimeZoneTransition/specific-tzdb-values.js`
+  - test: uncaught TypeError: null has no properties
+- `test/intl402/Temporal/ZonedDateTime/prototype/getTimeZoneTransition/transitions-close-together.js`
+  - test: uncaught TypeError: null has no properties
+- `test/intl402/Temporal/ZonedDateTime/prototype/hoursInDay/dst-basic.js`
+  - test: uncaught Test262Error: 23 hours in dst start day Expected SameValue(«24», «23») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/hoursInDay/dst-less-than-hour.js`
+  - test: uncaught Test262Error: half hour less in day Expected SameValue(«24», «23.5») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/hoursInDay/dst-midnight.js`
+  - test: uncaught Test262Error: 25-hour day with backward jump at midnight Expected SameValue(«24», «25») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/hoursInDay/dst-skipped-cross-midnight.js`
+  - test: uncaught Test262Error: 1919-03-30 had 23.5 hours in America/Toronto Expected SameValue(«24», «23.5») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/hoursInDay/same-date-starts-twice.js`
+  - test: uncaught Test262Error: Expected SameValue(«24», «25») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/offsetNanoseconds/basic-named-timezone.js`
+  - test: uncaught Test262Error: Expected SameValue(«-28800000000000n», «-28800000000000») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/startOfDay/dst-basic.js`
+  - test: uncaught TypeError: startOfDay is not a function
+- `test/intl402/Temporal/ZonedDateTime/prototype/startOfDay/dst-skipped-cross-midnight.js`
+  - test: uncaught TypeError: startOfDay is not a function
+- `test/intl402/Temporal/ZonedDateTime/prototype/startOfDay/same-date-starts-twice.js`
+  - test: uncaught TypeError: startOfDay is not a function
+- `test/intl402/Temporal/ZonedDateTime/prototype/startOfDay/transitions-close-together.js`
+  - test: uncaught TypeError: startOfDay is not a function
+- `test/intl402/Temporal/ZonedDateTime/prototype/toPlainDate/preserves-calendar.js`
+  - test: uncaught Test262Error: Calendar is preserved in return value Expected SameValue(«"iso8601"», «"gregory"») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/weekOfYear/non-iso-week-of-year.js`
+  - test: uncaught Test262Error: buddhist does not provide week numbers Expected SameValue(«1», «undefined») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/year/epoch-year.js`
+  - test: uncaught Test262Error: buddhist arithmetic year 0 should start in ISO year -543 Expected SameValue(«-543», «0») to be true
+- `test/intl402/Temporal/ZonedDateTime/timezone-case-insensitive.js`
+  - test: uncaught Test262Error: Time zone created from string "America/Port-au-Prince" Expected SameValue(«"America/Port-Au-Prince"», «"America/Port-au-Prince"») to be true
+- `test/intl402/Temporal/ZonedDateTime/timezone-ids-basic.js`
+  - test: uncaught Test262Error: id for GMT should be GMT Expected SameValue(«"UTC"», «"GMT"») to be true
+
+## parsing/from field validation (224)
+
+- `test/built-ins/Temporal/Duration/from/argument-duration-precision-exact-numerical-values.js`
+  - test: uncaught RangeError: duration field out of range
+- `test/built-ins/Temporal/Duration/from/argument-string-invalid.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/from/argument-string-is-infinity.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/from/argument-string.js`
+  - test: uncaught RangeError: invalid duration string
+- `test/built-ins/Temporal/Duration/from/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get fields.years, get fields.years.valueOf, call fields.years.valueOf, get fields.months, get fields.months.valueOf, call fields.months.valueOf, get fields.weeks, get fields.weeks.valueOf, call fields.weeks.valueOf, get fields.days, get fields.days.valueOf, call 
+- `test/built-ins/Temporal/Duration/get-prototype-from-constructor-throws.js`
+  - test: uncaught Test262Error: Expected a Test262Error but got a TypeError
+- `test/built-ins/Temporal/Instant/from/argument-instant.js`
+  - test: uncaught Test262Error: When an Instant is given, the returned value is not the original Instant Expected SameValue(«1976-11-18T14:23:30.123456789Z», «1976-11-18T14:23:30.123456789Z») to be false
+- `test/built-ins/Temporal/Instant/from/argument-object-tostring.js`
+  - test: uncaught Test262Error: [object Object] is not a valid ISO string Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/Instant/from/argument-string-invalid.js`
+  - test: uncaught Test262Error: "2020-01-01T00:00-24:00" should not be a valid ISO string for an Instant Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Instant/from/argument-string-limits.js`
+  - test: uncaught RangeError: instant out of range
+- `test/built-ins/Temporal/Instant/from/argument-string.js`
+  - test: uncaught Test262Error: Instant.from(-009999-11-18T15:23:30.12Z) Expected SameValue(«-8742445515688967680n», «-1475302058554218750n») to be true
+- `test/built-ins/Temporal/Instant/from/argument-zoneddatetime.js`
+  - test: uncaught TypeError: cannot convert to Instant
+- `test/built-ins/Temporal/Instant/from/instant-string-sub-minute-offset.js`
+  - test: uncaught Test262Error: if present, sub-minute offset is accepted exactly Expected SameValue(«32370000000n», «0n») to be true
+- `test/built-ins/Temporal/Instant/from/instant-string.js`
+  - test: uncaught Test262Error: bare date-time string is not an instant Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Instant/fromEpochMilliseconds/basic.js`
+  - test: uncaught Test262Error: fromEpochMilliseconds post epoch Expected SameValue(«217175010122999000n», «217175010123000000n») to be true
+- `test/built-ins/Temporal/Instant/fromEpochMilliseconds/limits.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Instant/fromEpochMilliseconds/non-integer.js`
+  - test: uncaught Test262Error: 1.3 Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Instant/fromEpochNanoseconds/limits.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Instant/get-prototype-from-constructor-throws.js`
+  - test: uncaught Test262Error: Expected a Test262Error but got a TypeError
+- `test/built-ins/Temporal/Instant/prototype/toJSON/fromEpochMilliseconds.js`
+  - test: uncaught Test262Error: Expected SameValue(«"1971-12-31T23:59:59.998999Z"», «"1971-12-31T23:59:59.999Z"») to be true
+- `test/built-ins/Temporal/PlainDate/from/argument-plaindatetime.js`
+  - test: uncaught TypeError: calendar must be a string
+- `test/built-ins/Temporal/PlainDate/from/calendarresolvefields-error-ordering.js`
+  - test: uncaught Test262Error: Invalid monthCode throws RangeError when all types are valid Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDate/from/monthcode-invalid.js`
+  - test: uncaught Test262Error: monthCode 'm1' is not well-formed Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/PlainDate/from/negative-month-or-day.js`
+  - test: uncaught Test262Error: Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/PlainDate/from/observable-get-overflow-argument-primitive.js`
+  - test: uncaught Test262Error: Actual [get options.overflow, get options.overflow.toString, call options.overflow.toString] and expected [] should have the same contents. Failing call before options is processed
+- `test/built-ins/Temporal/PlainDate/from/observable-get-overflow-argument-string-invalid.js`
+  - test: uncaught Test262Error: Actual [get options.overflow, get options.overflow.toString, call options.overflow.toString] and expected [] should have the same contents. options read after ISO string parsing
+- `test/built-ins/Temporal/PlainDate/from/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: exception thrown when month code is invalid for calendar Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDate/from/options-wrong-type.js`
+  - test: uncaught Test262Error: Invalid string processed before throwing TypeError Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/PlainDate/from/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get options.overflow, get options.overflow.toString, call options.overflow.toString, get fields.calendar, get fields.year, get fields.month, get fields.day, get fields.year.valueOf, call fields.year.valueOf, get fields.month.valueOf, call fields.month.valueOf, ge
+- `test/built-ins/Temporal/PlainDate/from/out-of-range.js`
+  - test: uncaught Test262Error: Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/PlainDate/get-prototype-from-constructor-throws.js`
+  - test: uncaught Test262Error: Expected a Test262Error but got a TypeError
+- `test/built-ins/Temporal/PlainDateTime/from/argument-plaindate.js`
+  - test: uncaught TypeError: not a PlainTime
+- `test/built-ins/Temporal/PlainDateTime/from/argument-string-invalid.js`
+  - test: uncaught Test262Error: invalid date-time string (2025-01-01T0000:00) Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/from/calendarresolvefields-error-ordering.js`
+  - test: uncaught Test262Error: Invalid monthCode throws RangeError when all types are valid Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/from/leap-second.js`
+  - test: uncaught Test262Error: second: 60 is rejected in property bag for PlainDateTime with overflow: reject Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/from/limits.js`
+  - test: uncaught Test262Error: negative out of bounds (plain object, overflow = reject) Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/from/monthcode-invalid.js`
+  - test: uncaught Test262Error: monthCode 'm1' is not well-formed Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/PlainDateTime/from/negative-month-or-day.js`
+  - test: uncaught Test262Error: Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/PlainDateTime/from/observable-get-overflow-argument-primitive.js`
+  - test: uncaught Test262Error: Actual [get options.overflow, get options.overflow.toString, call options.overflow.toString] and expected [] should have the same contents. Failing call before options is processed
+- `test/built-ins/Temporal/PlainDateTime/from/observable-get-overflow-argument-string-invalid.js`
+  - test: uncaught Test262Error: Actual [get options.overflow, get options.overflow.toString, call options.overflow.toString] and expected [] should have the same contents. options read after string parsing
+- `test/built-ins/Temporal/PlainDateTime/from/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: exception thrown when month code is invalid for calendar Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/from/options-wrong-type.js`
+  - test: uncaught Test262Error: Invalid string processed before throwing TypeError Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/PlainDateTime/from/order-of-operations.js`
+  - test: uncaught RangeError: non-integer duration field
+- `test/built-ins/Temporal/PlainDateTime/get-prototype-from-constructor-throws.js`
+  - test: uncaught Test262Error: Expected a Test262Error but got a TypeError
+- `test/built-ins/Temporal/PlainMonthDay/from/argument-plainmonthday.js`
+  - test: uncaught Test262Error: PlainMonthDay is copied: referenceISOYear result: Expected SameValue(«1972», «2000») to be true
+- `test/built-ins/Temporal/PlainMonthDay/from/argument-propertybag-calendar-case-insensitive.js`
+  - test: uncaught Test262Error: calendar ID is capital dotted I is not lowercased Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainMonthDay/from/argument-propertybag-calendar-invalid-iso-string.js`
+  - test: uncaught Test262Error: empty string is not a valid calendar ID Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainMonthDay/from/argument-propertybag-calendar-wrong-type.js`
+  - test: uncaught Test262Error: null is not a valid calendar Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainMonthDay/from/argument-propertybag-calendar-year-zero.js`
+  - test: uncaught Test262Error: reject minus zero as extended year Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainMonthDay/from/argument-string-minus-sign.js`
+  - test: uncaught Test262Error: variant minus sign: 1976-11-18T15:23:30.12−02:00 Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainMonthDay/from/argument-string-too-many-decimals.js`
+  - test: uncaught Test262Error: no more than 9 decimal places are allowed Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainMonthDay/from/calendarresolvefields-error-ordering.js`
+  - test: uncaught Test262Error: Invalid monthCode throws RangeError when all types are valid Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainMonthDay/from/fields-leap-day.js`
+  - test: uncaught Test262Error: from reject with non-leap year Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainMonthDay/from/fields-plainmonthday.js`
+  - test: uncaught Test262Error: should copy reference year: referenceISOYear result: Expected SameValue(«1972», «1960») to be true
+- `test/built-ins/Temporal/PlainMonthDay/from/fields-string.js`
+  - test: uncaught RangeError: invalid month-day
+- `test/built-ins/Temporal/PlainMonthDay/from/infinity-throws-rangeerror.js`
+  - test: uncaught Test262Error: year property cannot be Infinity (overflow constrain Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainMonthDay/from/iso-year-used-only-for-overflow.js`
+  - test: uncaught Test262Error: ISO year is used to apply overflow: day result: Expected SameValue(«29», «28») to be true
+- `test/built-ins/Temporal/PlainMonthDay/from/monthcode-invalid.js`
+  - test: uncaught Test262Error: monthCode 'm1' is not well-formed (without numeric month) Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/PlainMonthDay/from/negative-month-or-day.js`
+  - test: uncaught Test262Error: Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/PlainMonthDay/from/no-fractional-minutes-hours.js`
+  - test: uncaught Test262Error: Fractional minutes not allowed in time string Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainMonthDay/from/observable-get-overflow-argument-primitive.js`
+  - test: uncaught Test262Error: Actual [get options.overflow, get options.overflow.toString, call options.overflow.toString] and expected [] should have the same contents. Failing call before options is processed
+- `test/built-ins/Temporal/PlainMonthDay/from/observable-get-overflow-argument-string-invalid.js`
+  - test: uncaught Test262Error: Actual [get options.overflow, get options.overflow.toString, call options.overflow.toString] and expected [] should have the same contents. options read after string parsing
+- `test/built-ins/Temporal/PlainMonthDay/from/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: exception thrown when month code is invalid for calendar Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainMonthDay/from/options-wrong-type.js`
+  - test: uncaught Test262Error: Invalid string string processed before throwing TypeError Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/PlainMonthDay/from/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get options.overflow, get options.overflow.toString, call options.overflow.toString, get fields.monthCode, get fields.month, get fields.monthCode, get fields.month.valueOf, call fields.month.valueOf, get fields.day, get fields.day.valueOf, call fields.day.valueOf
+- `test/built-ins/Temporal/PlainMonthDay/from/overflow.js`
+  - test: uncaught Test262Error: Month -99999 is out of range for 2021 even with overflow: constrain Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/PlainMonthDay/get-prototype-from-constructor-throws.js`
+  - test: uncaught Test262Error: Expected a Test262Error but got a TypeError
+- `test/built-ins/Temporal/PlainTime/from/argument-object-leap-second.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainTime/from/argument-string-invalid.js`
+  - test: uncaught Test262Error: "00:00-24:00" should not be a valid ISO string for a PlainTime Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainTime/from/argument-string-time-designator-required-for-disambiguation.js`
+  - test: uncaught Test262Error: '2021-12' is ambiguous and requires T prefix Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainTime/from/argument-string.js`
+  - test: uncaught RangeError: invalid time string
+- `test/built-ins/Temporal/PlainTime/from/leap-second.js`
+  - test: uncaught Test262Error: second: 60 is rejected in property bag for PlainTime with overflow: reject Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainTime/from/observable-get-overflow-argument-string-invalid.js`
+  - test: uncaught Test262Error: Actual [get overflow, get overflow.toString, call overflow.toString] and expected [] should have the same contents. options read after ISO string parsing
+- `test/built-ins/Temporal/PlainTime/from/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: overflow reject exception thrown Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainTime/from/options-wrong-type.js`
+  - test: uncaught Test262Error: Invalid string processed before throwing TypeError Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/PlainTime/from/order-of-operations.js`
+  - test: uncaught RangeError: non-integer duration field
+- `test/built-ins/Temporal/PlainTime/from/overflow-reject.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainTime/get-prototype-from-constructor-throws.js`
+  - test: uncaught Test262Error: Expected a Test262Error but got a TypeError
+- `test/built-ins/Temporal/PlainYearMonth/from/argument-plainyearmonth.js`
+  - test: uncaught Test262Error: PlainYearMonth is copied: referenceISODay result: Expected SameValue(«1», «7») to be true
+- `test/built-ins/Temporal/PlainYearMonth/from/argument-string-invalid.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/from/calendarresolvefields-error-ordering.js`
+  - test: uncaught Test262Error: Invalid monthCode throws RangeError when all types are valid Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/from/missing-properties.js`
+  - test: uncaught Test262Error: year is fetched after monthCode
+- `test/built-ins/Temporal/PlainYearMonth/from/monthcode-invalid.js`
+  - test: uncaught Test262Error: monthCode 'm1' is not well-formed Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/PlainYearMonth/from/negative-month.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/from/observable-get-overflow-argument-primitive.js`
+  - test: uncaught Test262Error: Actual [get options.overflow, get options.overflow.toString, call options.overflow.toString] and expected [] should have the same contents. Failing call before options is processed
+- `test/built-ins/Temporal/PlainYearMonth/from/observable-get-overflow-argument-string-invalid.js`
+  - test: uncaught Test262Error: Actual [get options.overflow, get options.overflow.toString, call options.overflow.toString] and expected [] should have the same contents. options read after string parsing
+- `test/built-ins/Temporal/PlainYearMonth/from/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: exception thrown when month code is invalid for calendar Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/from/options-undefined.js`
+  - test: uncaught Test262Error: default overflow is constrain Expected SameValue(«13», «12») to be true
+- `test/built-ins/Temporal/PlainYearMonth/from/options-wrong-type.js`
+  - test: uncaught Test262Error: Invalid string string processed before throwing TypeError Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/PlainYearMonth/from/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get options.overflow, get options.overflow.toString, call options.overflow.toString, get fields.year, get fields.month, get fields.year.valueOf, call fields.year.valueOf, get fields.monthCode, get fields.month.valueOf, call fields.month.valueOf] and expected [get
+- `test/built-ins/Temporal/PlainYearMonth/from/overflow-constrain.js`
+  - test: uncaught Test262Error: default overflow is constrain: month result: Expected SameValue(«13», «12») to be true
+- `test/built-ins/Temporal/PlainYearMonth/from/overflow-reject.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/from/overflow-undefined.js`
+  - test: uncaught Test262Error: default overflow is constrain: month result: Expected SameValue(«13», «12») to be true
+- `test/built-ins/Temporal/PlainYearMonth/get-prototype-from-constructor-throws.js`
+  - test: uncaught Test262Error: Expected a Test262Error but got a TypeError
+- `test/built-ins/Temporal/ZonedDateTime/from/argument-propertybag-calendar-invalid-iso-string.js`
+  - test: uncaught Test262Error: empty string is not a valid calendar ID Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/ZonedDateTime/from/argument-propertybag-calendar-year-zero.js`
+  - test: uncaught Test262Error: reject minus zero as extended year Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/ZonedDateTime/from/argument-propertybag-invalid-offset-string.js`
+  - test: uncaught Test262Error: "00:00 is not a valid offset string (with offset option use) Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/from/argument-propertybag-timezone-object.js`
+  - test: uncaught TypeError: timeZone is required
+- `test/built-ins/Temporal/ZonedDateTime/from/argument-propertybag-timezone-string-datetime.js`
+  - test: uncaught Test262Error: date-time + Z is UTC time zone Expected SameValue(«"2021-08-19T17:30Z"», «"UTC"») to be true
+- `test/built-ins/Temporal/ZonedDateTime/from/argument-propertybag-timezone-string-leap-second.js`
+  - test: uncaught Test262Error: leap second is a valid ISO string for TimeZone Expected SameValue(«"2016-12-31T23:59:60+00:00[UTC]"», «"UTC"») to be true
+- `test/built-ins/Temporal/ZonedDateTime/from/argument-propertybag-timezone-string-multiple-offsets.js`
+  - test: uncaught Test262Error: Time zone string determined from bracket name Expected SameValue(«"2021-08-19T17:30:45.123456789-12:12[+01:46]"», «"+01:46"») to be true
+- `test/built-ins/Temporal/ZonedDateTime/from/argument-string-calendar-annotation-invalid-key.js`
+  - test: uncaught Test262Error: annotation keys must be lowercase: 1970-01-01T00:00[UTC][U-CA=iso8601] - invalid capitalized key Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/from/argument-string-critical-unknown-annotation.js`
+  - test: uncaught Test262Error: reject unknown annotation with critical flag: 1970-01-01T00:00[UTC][!foo=bar] Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/from/argument-string-invalid.js`
+  - test: uncaught Test262Error: invalid date-time string (2025-01-01T0000:00+00:00[UTC]) Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/from/argument-string-limits.js`
+  - test: uncaught Test262Error: wall-clock time of "-271821-04-19T23:00-01:00[-01:00]" is outside the representable range of ZonedDateTime (offset=prefer) Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/from/argument-string-minus-sign.js`
+  - test: uncaught Test262Error: variant minus sign: 1976-11-18T15:23:30.12-02:00[−02:00] Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/from/argument-string-multiple-calendar.js`
+  - test: uncaught Test262Error: reject more than one calendar annotation if any critical: 1970-01-01T00:00[UTC][u-ca=iso8601][!u-ca=iso8601] Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/from/argument-string-multiple-time-zone.js`
+  - test: uncaught Test262Error: reject more than one time zone annotation: 1970-01-01T00:00[UTC][UTC] Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/from/argument-string-negative-extended-year.js`
+  - test: uncaught Test262Error: equals method
+- `test/built-ins/Temporal/ZonedDateTime/from/argument-string-optional-parts.js`
+  - test: uncaught RangeError: invalid zoned datetime string
+- `test/built-ins/Temporal/ZonedDateTime/from/argument-string-sub-minute-offset.js`
+  - test: uncaught Test262Error: 2021-08-19T17:30:45.123456789-12:12:59.9[-12:12:59.9] is not a valid ISO string Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/from/argument-string-time-zone-annotation.js`
+  - test: uncaught Test262Error: time zone annotation (named, with ! and no offset) Expected SameValue(«"!UTC"», «"UTC"») to be true
+- `test/built-ins/Temporal/ZonedDateTime/from/calendarresolvefields-error-ordering.js`
+  - test: uncaught Test262Error: Invalid monthCode throws RangeError when all types are valid Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/from/leap-second.js`
+  - test: uncaught Test262Error: leap second in time zone name not valid Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/from/monthcode-invalid.js`
+  - test: uncaught Test262Error: monthCode 'm1' is not well-formed Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/ZonedDateTime/from/negative-month-or-day.js`
+  - test: uncaught Test262Error: Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/ZonedDateTime/from/observable-get-overflow-argument-primitive.js`
+  - test: uncaught Test262Error: Actual [get options.overflow, get options.overflow.toString, call options.overflow.toString, get options.disambiguation, get options.disambiguation.toString, call options.disambiguation.toString, get options.offset, get options.offset.toString, call options.offset.toStri
+- `test/built-ins/Temporal/ZonedDateTime/from/observable-get-overflow-argument-string-invalid.js`
+  - test: uncaught Test262Error: Actual [get options.overflow, get options.overflow.toString, call options.overflow.toString, get options.disambiguation, get options.disambiguation.toString, call options.disambiguation.toString, get options.offset, get options.offset.toString, call options.offset.toStri
+- `test/built-ins/Temporal/ZonedDateTime/from/offset-does-not-match-iana-time-zone.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/from/offset-overrides-critical-flag.js`
+  - test: uncaught Test262Error: wall time is unchanged with offset = ignore, despite critical flag Expected SameValue(«1665193020000000000n», «1665167820000000000n») to be true
+- `test/built-ins/Temporal/ZonedDateTime/from/offset-string-invalid.js`
+  - test: uncaught Test262Error: UTC offset 'garbage' is not well-formed Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/from/offset-undefined.js`
+  - test: uncaught Test262Error: default offset is reject Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/from/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: exception thrown when month code is invalid for calendar Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/from/options-wrong-type.js`
+  - test: uncaught Test262Error: Invalid string string processed before throwing TypeError Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/ZonedDateTime/from/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get options.overflow, get options.overflow.toString, call options.overflow.toString, get options.disambiguation, get options.disambiguation.toString, call options.disambiguation.toString, get options.offset, get options.offset.toString, call options.offset.toStri
+- `test/built-ins/Temporal/ZonedDateTime/from/timezone-case-insensitive.js`
+  - test: uncaught RangeError: invalid time zone
+- `test/built-ins/Temporal/ZonedDateTime/from/zoneddatetime-string-multiple-offsets.js`
+  - test: uncaught Test262Error: Trailing zeroes not allowed for sub-minute time zone identifiers Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/from/zoneddatetime-string.js`
+  - test: uncaught Test262Error: date-time + offset + IANA annotation throws if wall time and exact time mismatch Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/get-prototype-from-constructor-throws.js`
+  - test: uncaught Test262Error: Expected a Test262Error but got a TypeError
+- `test/intl402/Temporal/PlainDate/from/calc-epoch-year-hebrew.js`
+  - test: uncaught Test262Error: Expected SameValue(«29», «30») to be true
+- `test/intl402/Temporal/PlainDate/from/calendar-invalid-era.js`
+  - test: uncaught Test262Error: xyz is not a valid era in calendar buddhist Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainDate/from/calendar-not-supporting-eras.js`
+  - test: uncaught RangeError: calendar does not support eras
+- `test/intl402/Temporal/PlainDate/from/extreme-dates.js`
+  - test: uncaught RangeError: month and monthCode conflict
+- `test/intl402/Temporal/PlainDate/from/invalid-month-codes-hebrew.js`
+  - test: uncaught Test262Error: M13 should not be a valid month code Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainDate/from/islamic.js`
+  - test: uncaught Test262Error: fallback for calendar ID 'islamic' only supported in Intl.DateTimeFormat constructor, not Temporal Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainDate/from/one-of-era-erayear-undefined.js`
+  - test: uncaught Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainDate/from/roundtrip-from-iso.js`
+  - test: uncaught Test262Error: ISO date 0001-01-01 (chinese) - created from year and month: year result: Expected SameValue(«1969», «1892») to be true
+- `test/intl402/Temporal/PlainDate/from/roundtrip-from-property-bag.js`
+  - test: uncaught RangeError: invalid date
+- `test/intl402/Temporal/PlainDateTime/from/calendar-invalid-era.js`
+  - test: uncaught Test262Error: xyz is not a valid era in calendar buddhist Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainDateTime/from/calendar-not-supporting-eras.js`
+  - test: uncaught RangeError: calendar does not support eras
+- `test/intl402/Temporal/PlainDateTime/from/extreme-dates.js`
+  - test: uncaught RangeError: month and monthCode conflict
+- `test/intl402/Temporal/PlainDateTime/from/invalid-month-codes-hebrew.js`
+  - test: uncaught Test262Error: M13 should not be a valid month code Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainDateTime/from/islamic.js`
+  - test: uncaught Test262Error: fallback for calendar ID 'islamic' only supported in Intl.DateTimeFormat constructor, not Temporal Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainDateTime/from/roundtrip-from-property-bag.js`
+  - test: uncaught RangeError: invalid date
+- `test/intl402/Temporal/PlainMonthDay/from/buddhist-invalid-month-code-m13.js`
+  - test: uncaught Test262Error: M13 should not be a valid month code for buddhist calendar Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainMonthDay/from/calendar-not-supporting-eras.js`
+  - test: uncaught Test262Error: Expected SameValue(«"iso8601"», «"chinese"») to be true
+- `test/intl402/Temporal/PlainMonthDay/from/calendarresolvefields-error-ordering-chinese.js`
+  - test: uncaught Test262Error: Missing year throws TypeError before month/monthCode conflict throws RangeError Expected a TypeError but got a RangeError
+- `test/intl402/Temporal/PlainMonthDay/from/calendarresolvefields-error-ordering-hebrew.js`
+  - test: uncaught Test262Error: Missing year throws TypeError before month/monthCode conflict throws RangeError Expected a TypeError but got a RangeError
+- `test/intl402/Temporal/PlainMonthDay/from/calendarresolvefields-error-ordering-islamic.js`
+  - test: uncaught Test262Error: Missing year throws TypeError before month/monthCode conflict throws RangeError Expected a TypeError but got a RangeError
+- `test/intl402/Temporal/PlainMonthDay/from/canonicalize-calendar.js`
+  - test: uncaught Test262Error: calendar ID is canonicalized Expected SameValue(«"iso8601"», «"islamic-civil"») to be true
+- `test/intl402/Temporal/PlainMonthDay/from/chinese-30-day-leap-months.js`
+  - test: uncaught Test262Error: M03L-30: monthCode result: Expected SameValue(«"M03"», «"M03L"») to be true
+- `test/intl402/Temporal/PlainMonthDay/from/chinese-calendar-dates.js`
+  - test: uncaught Test262Error: md: monthCode result: Expected SameValue(«"M05"», «"M04L"») to be true
+- `test/intl402/Temporal/PlainMonthDay/from/chinese-dangi-constrain-rare-leap-months.js`
+  - test: uncaught Test262Error: Expected SameValue(«false», «true») to be true
+- `test/intl402/Temporal/PlainMonthDay/from/chinese-invalid-month-code-m13.js`
+  - test: uncaught Test262Error: M13 should not be a valid month code for chinese calendar Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainMonthDay/from/chinese-leap-month-codes-common.js`
+  - test: uncaught Test262Error: M02L-01: monthCode result: Expected SameValue(«"M02"», «"M02L"») to be true
+- `test/intl402/Temporal/PlainMonthDay/from/chinese-month-codes.js`
+  - test: uncaught Test262Error: M01-30: referenceISOYear result: Expected SameValue(«1972», «1970») to be true
+- `test/intl402/Temporal/PlainMonthDay/from/constrain-to-leap-day.js`
+  - test: uncaught Test262Error: chinese: M01-31 should constrain to 30, not 29 Expected SameValue(«31», «30») to be true
+- `test/intl402/Temporal/PlainMonthDay/from/coptic-invalid-month-code-m14.js`
+  - test: uncaught Test262Error: M14 should not be a valid month code for coptic calendar Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainMonthDay/from/coptic-month-codes.js`
+  - test: uncaught Test262Error: day 31 should be constrained to 30 for M01: day result: Expected SameValue(«31», «30») to be true
+- `test/intl402/Temporal/PlainMonthDay/from/dangi-30-day-leap-months.js`
+  - test: uncaught Test262Error: M03L: monthCode result: Expected SameValue(«"M03"», «"M03L"») to be true
+- `test/intl402/Temporal/PlainMonthDay/from/dangi-calendar-dates.js`
+  - test: uncaught Test262Error: md: monthCode result: Expected SameValue(«"M05"», «"M04L"») to be true
+- `test/intl402/Temporal/PlainMonthDay/from/dangi-invalid-month-code-m13.js`
+  - test: uncaught Test262Error: M13 should not be a valid month code for dangi calendar Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainMonthDay/from/dangi-leap-month-codes-common.js`
+  - test: uncaught Test262Error: M02L-01: monthCode result: Expected SameValue(«"M02"», «"M02L"») to be true
+- `test/intl402/Temporal/PlainMonthDay/from/dangi-month-codes.js`
+  - test: uncaught Test262Error: M01-30: referenceISOYear result: Expected SameValue(«1972», «1970») to be true
+- `test/intl402/Temporal/PlainMonthDay/from/dont-calculate-month-info-for-out-of-range-year.js`
+  - test: uncaught Test262Error: buddhist bails out when year is -999999 Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainMonthDay/from/ethioaa-invalid-month-code-m14.js`
+  - test: uncaught Test262Error: M14 should not be a valid month code for ethioaa calendar Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainMonthDay/from/ethioaa-month-codes.js`
+  - test: uncaught Test262Error: day 31 should be constrained to 30 for M01: day result: Expected SameValue(«31», «30») to be true
+- `test/intl402/Temporal/PlainMonthDay/from/ethiopic-invalid-month-code-m14.js`
+  - test: uncaught Test262Error: M14 should not be a valid month code for ethiopic calendar Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainMonthDay/from/ethiopic-month-codes.js`
+  - test: uncaught Test262Error: day 31 should be constrained to 30 for M01: day result: Expected SameValue(«31», «30») to be true
+- `test/intl402/Temporal/PlainMonthDay/from/fields-missing-properties.js`
+  - test: uncaught Test262Error: month, day with non-iso8601 calendar Expected a TypeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainMonthDay/from/fields-object.js`
+  - test: uncaught Test262Error: resulting calendar is gregory Expected SameValue(«"iso8601"», «"gregory"») to be true
+- `test/intl402/Temporal/PlainMonthDay/from/fields-overspecified.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainMonthDay/from/fields-underspecified.js`
+  - test: uncaught Test262Error: era present but not eraYear Expected a TypeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainMonthDay/from/gregory-invalid-month-code-m13.js`
+  - test: uncaught Test262Error: M13 should not be a valid month code for gregory calendar Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainMonthDay/from/hebrew-month-codes.js`
+  - test: uncaught Test262Error: day 31 should be constrained to 30 for M01: day result: Expected SameValue(«31», «30») to be true
+- `test/intl402/Temporal/PlainMonthDay/from/indian-invalid-month-code-m13.js`
+  - test: uncaught Test262Error: M13 should not be a valid month code for indian calendar Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainMonthDay/from/indian-month-codes.js`
+  - test: uncaught Test262Error: M02-31: day result: Expected SameValue(«29», «31») to be true
+- `test/intl402/Temporal/PlainMonthDay/from/invalid-month-codes-hebrew.js`
+  - test: uncaught Test262Error: M13 should not be a valid month code for hebrew calendar Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainMonthDay/from/islamic-civil-invalid-month-code-m13.js`
+  - test: uncaught Test262Error: M13 should not be a valid month code for islamic-civil calendar Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainMonthDay/from/islamic-civil-month-codes.js`
+  - test: uncaught Test262Error: day 31 should be constrained to 30 for M01: day result: Expected SameValue(«31», «30») to be true
+- `test/intl402/Temporal/PlainMonthDay/from/islamic-rgsa.js`
+  - test: uncaught Test262Error: fallback for calendar ID 'islamic-rgsa' only supported in Intl.DateTimeFormat constructor, not Temporal Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainMonthDay/from/islamic-tbla-invalid-month-code-m13.js`
+  - test: uncaught Test262Error: M13 should not be a valid month code for islamic-tbla calendar Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainMonthDay/from/islamic-tbla-month-codes.js`
+  - test: uncaught Test262Error: day 31 should be constrained to 30 for M01: day result: Expected SameValue(«31», «30») to be true
+- `test/intl402/Temporal/PlainMonthDay/from/islamic-umalqura-invalid-month-code-m13.js`
+  - test: uncaught Test262Error: M13 should not be a valid month code for islamic-umalqura calendar Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainMonthDay/from/islamic-umalqura-month-codes.js`
+  - test: uncaught Test262Error: day 31 should be constrained to 30 for M01: day result: Expected SameValue(«31», «30») to be true
+- `test/intl402/Temporal/PlainMonthDay/from/islamic.js`
+  - test: uncaught Test262Error: fallback for calendar ID 'islamic' only supported in Intl.DateTimeFormat constructor, not Temporal Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainMonthDay/from/japanese-invalid-month-code-m13.js`
+  - test: uncaught Test262Error: M13 should not be a valid month code for japanese calendar Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainMonthDay/from/persian-invalid-month-code-m13.js`
+  - test: uncaught Test262Error: M13 should not be a valid month code for persian calendar Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainMonthDay/from/persian-month-codes.js`
+  - test: uncaught Test262Error: M02-31: day result: Expected SameValue(«29», «31») to be true
+- `test/intl402/Temporal/PlainMonthDay/from/reference-date-noniso-calendar.js`
+  - test: uncaught Test262Error: monthCode result: Expected SameValue(«"M01"», «"M04"») to be true
+- `test/intl402/Temporal/PlainMonthDay/from/reference-year-1972.js`
+  - test: uncaught Test262Error: year and monthCode determine if calendar date exists, but reference year should be 1972: day result: Expected SameValue(«29», «28») to be true
+- `test/intl402/Temporal/PlainMonthDay/from/roc-invalid-month-code-m13.js`
+  - test: uncaught Test262Error: M13 should not be a valid month code for roc calendar Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainYearMonth/from/calendar-not-supporting-eras.js`
+  - test: uncaught Test262Error: era and eraYear cannot replace year for calendar not using eras (iso8601) Expected a TypeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainYearMonth/from/calendarresolvefields-error-ordering-chinese.js`
+  - test: uncaught Test262Error: Out-of-range month throws RangeError when all types are valid Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainYearMonth/from/calendarresolvefields-error-ordering-japanese.js`
+  - test: uncaught Test262Error: Out-of-range month throws RangeError when all types are valid Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainYearMonth/from/era-boundary-roc.js`
+  - test: uncaught Test262Error: ROC 0 resolves to BROC 1: era result: Expected SameValue(«"roc"», «"broc"») to be true
+- `test/intl402/Temporal/PlainYearMonth/from/extreme-dates.js`
+  - test: uncaught Test262Error: hebrew minimum supported date: eraYear result: Expected SameValue(«-263074», «-268058») to be true
+- `test/intl402/Temporal/PlainYearMonth/from/extreme-unsupported-dates.js`
+  - test: uncaught Test262Error: calendar hebrew: month before min month should throw Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainYearMonth/from/invalid-month-codes-hebrew.js`
+  - test: uncaught Test262Error: M13 should not be a valid month code Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainYearMonth/from/islamic.js`
+  - test: uncaught Test262Error: fallback for calendar ID 'islamic' only supported in Intl.DateTimeFormat constructor, not Temporal Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainYearMonth/from/non-positive-single-era-year.js`
+  - test: uncaught Test262Error: era year -1 is not remapped: eraYear result: Expected SameValue(«-544», «-1») to be true
+- `test/intl402/Temporal/PlainYearMonth/from/one-of-era-erayear-undefined.js`
+  - test: uncaught Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainYearMonth/from/reference-day-hebrew.js`
+  - test: uncaught Test262Error: month 13 does not exist in year 5783 (overflow constrain): eraYear result: Expected SameValue(«5784», «5783») to be true
+- `test/intl402/Temporal/PlainYearMonth/from/roundtrip-from-property-bag.js`
+  - test: uncaught Test262Error: month containing ISO date 2000-01-01 (buddhist) - created from era, era year, and month: eraYear result: Expected SameValue(«2000», «2543») to be true
+- `test/intl402/Temporal/ZonedDateTime/from/argument-propertybag-dst-option-disambiguation.js`
+  - test: uncaught Test262Error: Offset result when option disambiguation: later, ambiguous time Expected SameValue(«"-07:00"», «"-08:00"») to be true
+- `test/intl402/Temporal/ZonedDateTime/from/argument-propertybag-dst-option-offset.js`
+  - test: uncaught Test262Error: Offset result when option offset: prefer and bag's offset matches time zone, ambiguous time (second 1:30) Expected SameValue(«"-07:00"», «"-08:00"») to be true
+- `test/intl402/Temporal/ZonedDateTime/from/argument-propertybag-dst-options-offset-disambiguation-combinations.js`
+  - test: uncaught Test262Error: Offset result when offset: ignore and disambiguation: earlier Expected SameValue(«"-07:00"», «"-08:00"») to be true
+- `test/intl402/Temporal/ZonedDateTime/from/argument-propertybag-subminute-offset.js`
+  - test: uncaught Test262Error: Expected SameValue(«"-00:44"», «"-00:44:30"») to be true
+- `test/intl402/Temporal/ZonedDateTime/from/argument-propertybag-timezone-string-datetime.js`
+  - test: uncaught Test262Error: date-time + IANA annotation is the IANA time zone Expected SameValue(«"2021-08-19T17:30[America/Vancouver]"», «"America/Vancouver"») to be true
+- `test/intl402/Temporal/ZonedDateTime/from/argument-string-dst-option-disambiguation.js`
+  - test: uncaught Test262Error: Offset result when option disambiguation: later, ambiguous time Expected SameValue(«"-02:00"», «"-03:00"») to be true
+- `test/intl402/Temporal/ZonedDateTime/from/argument-string-dst-option-offset-disambiguation-combinations.js`
+  - test: uncaught Test262Error: Offset result when option offset: ignore and disambiguation: earlier Expected SameValue(«"-07:00"», «"-08:00"») to be true
+- `test/intl402/Temporal/ZonedDateTime/from/argument-string-dst-option-offset.js`
+  - test: uncaught Test262Error: Hour result when option offset: prefer and offset does not match time zone, DST end Expected SameValue(«3», «4») to be true
+- `test/intl402/Temporal/ZonedDateTime/from/argument-valid.js`
+  - test: uncaught RangeError: invalid time zone
+- `test/intl402/Temporal/ZonedDateTime/from/calendar-invalid-era.js`
+  - test: uncaught Test262Error: xyz is not a valid era in calendar buddhist Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/ZonedDateTime/from/calendar-not-supporting-eras.js`
+  - test: uncaught RangeError: calendar does not support eras
+- `test/intl402/Temporal/ZonedDateTime/from/dst-skipped-cross-midnight.js`
+  - test: uncaught RangeError: invalid zoned datetime string
+- `test/intl402/Temporal/ZonedDateTime/from/etc-timezone.js`
+  - test: uncaught Test262Error: Etc/GMT-24 is an invalid timezone Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/ZonedDateTime/from/extreme-dates.js`
+  - test: uncaught Test262Error: buddhist minimum supported date Expected SameValue(«-6923773503929843712n», «-131835937500000000n») to be true
+- `test/intl402/Temporal/ZonedDateTime/from/invalid-month-codes-hebrew.js`
+  - test: uncaught Test262Error: M13 should not be a valid month code Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/ZonedDateTime/from/islamic.js`
+  - test: uncaught Test262Error: fallback for calendar ID 'islamic' only supported in Intl.DateTimeFormat constructor, not Temporal Expected a RangeError but got a TypeError
+- `test/intl402/Temporal/ZonedDateTime/from/options-undefined.js`
+  - test: uncaught Test262Error: default offset is reject Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/ZonedDateTime/from/roundtrip-from-property-bag.js`
+  - test: uncaught RangeError: invalid date
+- `test/intl402/Temporal/ZonedDateTime/from/timezone-case-insensitive.js`
+  - test: uncaught RangeError: invalid zoned datetime string
+- `test/intl402/Temporal/ZonedDateTime/from/zoneddatetime-sub-minute-offset.js`
+  - test: uncaught Test262Error: accepts the exact offset string (offset: use) Expected SameValue(«45840000000000n», «45870000000000n») to be true
+
+## until/since decomposition/rounding (147)
+
+- `test/built-ins/Temporal/Instant/prototype/since/argument-object-tostring.js`
+  - test: uncaught Test262Error: [object Object] is not a valid ISO string Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/Instant/prototype/since/argument-string-date-with-utc-offset.js`
+  - test: uncaught RangeError: invalid instant string
+- `test/built-ins/Temporal/Instant/prototype/since/argument-string-invalid.js`
+  - test: uncaught Test262Error: "2020-01-01T00:00-24:00" should not be a valid ISO string for an Instant Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Instant/prototype/since/argument-string-limits.js`
+  - test: uncaught RangeError: instant out of range
+- `test/built-ins/Temporal/Instant/prototype/since/argument-wrong-type.js`
+  - test: uncaught Test262Error: plain object does not convert to a valid ISO string Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/Instant/prototype/since/argument-zoneddatetime.js`
+  - test: uncaught TypeError: cannot convert to Instant
+- `test/built-ins/Temporal/Instant/prototype/since/float64-representable-integer.js`
+  - test: uncaught Test262Error: microseconds result should have FP precision loss Expected SameValue(«-927712935», «-18446744073709552») to be true
+- `test/built-ins/Temporal/Instant/prototype/since/instant-string-sub-minute-offset.js`
+  - test: uncaught Test262Error: if present, sub-minute offset is accepted exactly: seconds result: Expected SameValue(«-32», «0») to be true
+- `test/built-ins/Temporal/Instant/prototype/since/instant-string.js`
+  - test: uncaught Test262Error: bare date-time string is not an instant Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Instant/prototype/since/invalid-increments.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Instant/prototype/since/largestunit-invalid-string.js`
+  - test: uncaught Test262Error: "day" is not a valid value for largestUnit Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Instant/prototype/since/largestunit.js`
+  - test: uncaught Test262Error: does not include higher units than necessary (largest unit is milliseconds): milliseconds result: Expected SameValue(«-1285518553», «1111111011111») to be true
+- `test/built-ins/Temporal/Instant/prototype/since/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: Actual [get options.largestUnit, get options.largestUnit.toString, call options.largestUnit.toString, get options.smallestUnit, get options.smallestUnit.toString, call options.smallestUnit.toString, get options.roundingIncrement, get options.roundingIncrement.valueOf, ca
+- `test/built-ins/Temporal/Instant/prototype/since/order-of-operations.js`
+  - test: uncaught TypeError: cannot convert to Instant
+- `test/built-ins/Temporal/Instant/prototype/since/smallestunit-invalid-string.js`
+  - test: uncaught Test262Error: "day" is not a valid value for smallest unit Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Instant/prototype/since/subseconds.js`
+  - test: uncaught Test262Error: microseconds result: Expected SameValue(«500904330», «86400250250») to be true
+- `test/built-ins/Temporal/Instant/prototype/until/argument-object-tostring.js`
+  - test: uncaught Test262Error: [object Object] is not a valid ISO string Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/Instant/prototype/until/argument-string-date-with-utc-offset.js`
+  - test: uncaught RangeError: invalid instant string
+- `test/built-ins/Temporal/Instant/prototype/until/argument-string-invalid.js`
+  - test: uncaught Test262Error: "2020-01-01T00:00-24:00" should not be a valid ISO string for an Instant Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Instant/prototype/until/argument-string-limits.js`
+  - test: uncaught RangeError: instant out of range
+- `test/built-ins/Temporal/Instant/prototype/until/argument-wrong-type.js`
+  - test: uncaught Test262Error: plain object does not convert to a valid ISO string Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/Instant/prototype/until/argument-zoneddatetime.js`
+  - test: uncaught TypeError: cannot convert to Instant
+- `test/built-ins/Temporal/Instant/prototype/until/float64-representable-integer.js`
+  - test: uncaught Test262Error: microseconds result should have FP precision loss Expected SameValue(«927712935», «18446744073709552») to be true
+- `test/built-ins/Temporal/Instant/prototype/until/instant-string-sub-minute-offset.js`
+  - test: uncaught Test262Error: if present, sub-minute offset is accepted exactly: seconds result: Expected SameValue(«32», «0») to be true
+- `test/built-ins/Temporal/Instant/prototype/until/instant-string.js`
+  - test: uncaught Test262Error: bare date-time string is not an instant Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Instant/prototype/until/invalid-increments.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Instant/prototype/until/largestunit-invalid-string.js`
+  - test: uncaught Test262Error: "day" is not a valid value for largestUnit Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Instant/prototype/until/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: Actual [get options.largestUnit, get options.largestUnit.toString, call options.largestUnit.toString, get options.smallestUnit, get options.smallestUnit.toString, call options.smallestUnit.toString, get options.roundingIncrement, get options.roundingIncrement.valueOf, ca
+- `test/built-ins/Temporal/Instant/prototype/until/order-of-operations.js`
+  - test: uncaught TypeError: cannot convert to Instant
+- `test/built-ins/Temporal/Instant/prototype/until/smallestunit-invalid-string.js`
+  - test: uncaught Test262Error: "day" is not a valid value for smallest unit Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Instant/prototype/until/subseconds.js`
+  - test: uncaught Test262Error: microseconds result: Expected SameValue(«500904330», «86400250250») to be true
+- `test/built-ins/Temporal/PlainDate/prototype/since/argument-plaindatetime.js`
+  - test: uncaught TypeError: calendar must be a string
+- `test/built-ins/Temporal/PlainDate/prototype/since/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: Actual [get options.largestUnit, get options.largestUnit.toString, call options.largestUnit.toString, get options.smallestUnit, get options.smallestUnit.toString, call options.smallestUnit.toString] and expected [get options.largestUnit, get options.largestUnit.toString,
+- `test/built-ins/Temporal/PlainDate/prototype/since/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get other.calendar, get other.year, get other.month, get other.day, get other.year.valueOf, call other.year.valueOf, get other.month.valueOf, call other.month.valueOf, get other.monthCode, get other.day.valueOf, call other.day.valueOf, get options.largestUnit, ge
+- `test/built-ins/Temporal/PlainDate/prototype/since/throws-if-rounded-date-outside-valid-iso-range.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDate/prototype/until/argument-plaindatetime.js`
+  - test: uncaught TypeError: calendar must be a string
+- `test/built-ins/Temporal/PlainDate/prototype/until/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: Actual [get options.largestUnit, get options.largestUnit.toString, call options.largestUnit.toString, get options.smallestUnit, get options.smallestUnit.toString, call options.smallestUnit.toString] and expected [get options.largestUnit, get options.largestUnit.toString,
+- `test/built-ins/Temporal/PlainDate/prototype/until/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get other.calendar, get other.year, get other.month, get other.day, get other.year.valueOf, call other.year.valueOf, get other.month.valueOf, call other.month.valueOf, get other.monthCode, get other.day.valueOf, call other.day.valueOf, get options.largestUnit, ge
+- `test/built-ins/Temporal/PlainDate/prototype/until/throws-if-rounded-date-outside-valid-iso-range.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/prototype/since/argument-plaindate.js`
+  - test: uncaught TypeError: not a PlainTime
+- `test/built-ins/Temporal/PlainDateTime/prototype/since/bubble-time-unit.js`
+  - test: uncaught Test262Error: microseconds result: Expected SameValue(«500654080», «86400000000») to be true
+- `test/built-ins/Temporal/PlainDateTime/prototype/since/float64-representable-integer.js`
+  - test: uncaught Test262Error: microseconds result should have FP precision loss Expected SameValue(«0», «-18446744073709552») to be true
+- `test/built-ins/Temporal/PlainDateTime/prototype/since/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: Actual [get options.smallestUnit, get options.smallestUnit.toString, call options.smallestUnit.toString, get options.largestUnit, get options.largestUnit.toString, call options.largestUnit.toString, get options.roundingIncrement, get options.roundingIncrement.valueOf, ca
+- `test/built-ins/Temporal/PlainDateTime/prototype/since/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get other.calendar, get other.year, get other.month, get other.day, get other.year.valueOf, call other.year.valueOf, get other.month.valueOf, call other.month.valueOf, get other.monthCode, get other.day.valueOf, call other.day.valueOf, get other.hour, get other.h
+- `test/built-ins/Temporal/PlainDateTime/prototype/since/round-cross-unit-boundary.js`
+  - test: uncaught Test262Error: rounding down 1 ns balances to -2 years: years result: Expected SameValue(«-1», «-2») to be true
+- `test/built-ins/Temporal/PlainDateTime/prototype/since/roundingincrement-does-not-divide.js`
+  - test: uncaught Test262Error: throws on increments that do not divide evenly into the next highest (unit = hours, increment = 11) Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/prototype/since/roundingincrement-non-integer.js`
+  - test: uncaught Test262Error: roundingIncrement 1e9 + 0.5 truncates to 1e9: days result: Expected SameValue(«0», «1000000000») to be true
+- `test/built-ins/Temporal/PlainDateTime/prototype/since/subseconds.js`
+  - test: uncaught Test262Error: can return subseconds (microseconds): microseconds result: Expected SameValue(«500904330», «86400250250») to be true
+- `test/built-ins/Temporal/PlainDateTime/prototype/since/throws-if-rounded-date-outside-valid-iso-range.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/prototype/until/argument-plaindate.js`
+  - test: uncaught TypeError: not a PlainTime
+- `test/built-ins/Temporal/PlainDateTime/prototype/until/bubble-time-unit.js`
+  - test: uncaught Test262Error: microseconds result: Expected SameValue(«500654080», «86400000000») to be true
+- `test/built-ins/Temporal/PlainDateTime/prototype/until/float64-representable-integer.js`
+  - test: uncaught Test262Error: microseconds result should have FP precision loss Expected SameValue(«0», «18446744073709552») to be true
+- `test/built-ins/Temporal/PlainDateTime/prototype/until/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: Actual [get options.smallestUnit, get options.smallestUnit.toString, call options.smallestUnit.toString, get options.largestUnit, get options.largestUnit.toString, call options.largestUnit.toString, get options.roundingIncrement, get options.roundingIncrement.valueOf, ca
+- `test/built-ins/Temporal/PlainDateTime/prototype/until/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get other.calendar, get other.year, get other.month, get other.day, get other.year.valueOf, call other.year.valueOf, get other.month.valueOf, call other.month.valueOf, get other.monthCode, get other.day.valueOf, call other.day.valueOf, get other.hour, get other.h
+- `test/built-ins/Temporal/PlainDateTime/prototype/until/round-cross-unit-boundary.js`
+  - test: uncaught Test262Error: rounding up 1 ns balances to 2 years: years result: Expected SameValue(«1», «2») to be true
+- `test/built-ins/Temporal/PlainDateTime/prototype/until/roundingincrement-does-not-divide.js`
+  - test: uncaught Test262Error: throws on increments that do not divide evenly into the next highest (unit = hours, increment = 11) Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/prototype/until/roundingincrement-non-integer.js`
+  - test: uncaught Test262Error: roundingIncrement 1e9 + 0.5 truncates to 1e9: days result: Expected SameValue(«0», «1000000000») to be true
+- `test/built-ins/Temporal/PlainDateTime/prototype/until/subseconds.js`
+  - test: uncaught Test262Error: can return subseconds (microsecond precision): microseconds result: Expected SameValue(«500904330», «86400250250») to be true
+- `test/built-ins/Temporal/PlainDateTime/prototype/until/throws-if-rounded-date-outside-valid-iso-range.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/prototype/until/units-changed.js`
+  - test: uncaught Test262Error: can return lower or higher units (milliseconds): milliseconds result: Expected SameValue(«1557628928», «31622400000») to be true
+- `test/built-ins/Temporal/PlainTime/prototype/since/argument-string-time-designator-required-for-disambiguation.js`
+  - test: uncaught Test262Error: '2021-12' is ambiguous and requires T prefix Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainTime/prototype/since/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: Actual [get options.smallestUnit, get options.smallestUnit.toString, call options.smallestUnit.toString, get options.largestUnit, get options.largestUnit.toString, call options.largestUnit.toString, get options.roundingIncrement, get options.roundingIncrement.valueOf, ca
+- `test/built-ins/Temporal/PlainTime/prototype/since/order-of-operations.js`
+  - test: uncaught RangeError: non-integer duration field
+- `test/built-ins/Temporal/PlainTime/prototype/since/result-sub-second.js`
+  - test: uncaught Test262Error: microseconds: microseconds result: Expected SameValue(«-1007553526», «24762250250») to be true
+- `test/built-ins/Temporal/PlainTime/prototype/since/roundingincrement-invalid.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainTime/prototype/until/argument-string-time-designator-required-for-disambiguation.js`
+  - test: uncaught Test262Error: '2021-12' is ambiguous and requires T prefix Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainTime/prototype/until/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: Actual [get options.smallestUnit, get options.smallestUnit.toString, call options.smallestUnit.toString, get options.largestUnit, get options.largestUnit.toString, call options.largestUnit.toString, get options.roundingIncrement, get options.roundingIncrement.valueOf, ca
+- `test/built-ins/Temporal/PlainTime/prototype/until/order-of-operations.js`
+  - test: uncaught RangeError: non-integer duration field
+- `test/built-ins/Temporal/PlainTime/prototype/until/result-sub-second.js`
+  - test: uncaught Test262Error: microseconds: microseconds result: Expected SameValue(«-1007553526», «24762250250») to be true
+- `test/built-ins/Temporal/PlainTime/prototype/until/roundingincrement-invalid.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/prototype/since/argument-string-limits.js`
+  - test: uncaught Test262Error: "-271821-04" is outside the representable range of PlainYearMonth Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/prototype/since/largestunit-smallestunit-mismatch.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/prototype/since/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: Actual [get options.largestUnit, get options.largestUnit.toString, call options.largestUnit.toString, get options.smallestUnit, get options.smallestUnit.toString, call options.smallestUnit.toString, get options.roundingIncrement, get options.roundingIncrement.valueOf, ca
+- `test/built-ins/Temporal/PlainYearMonth/prototype/since/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get other.calendar, get other.calendar, get other.year, get other.month, get other.year.valueOf, call other.year.valueOf, get other.monthCode, get other.month.valueOf, call other.month.valueOf, get options.largestUnit, get options.largestUnit.toString, call optio
+- `test/built-ins/Temporal/PlainYearMonth/prototype/since/roundingincrement-as-expected.js`
+  - test: uncaught Test262Error: rounds to an increment of months mixed with years: months result: Expected SameValue(«6», «5») to be true
+- `test/built-ins/Temporal/PlainYearMonth/prototype/since/roundingincrement-non-integer.js`
+  - test: uncaught Test262Error: roundingIncrement 2.5 truncates to 2: months result: Expected SameValue(«5», «4») to be true
+- `test/built-ins/Temporal/PlainYearMonth/prototype/since/roundingincrement-wrong-type.js`
+  - test: uncaught Test262Error: object with valueOf: months result: Expected SameValue(«1», «0») to be true
+- `test/built-ins/Temporal/PlainYearMonth/prototype/since/throws-if-rounded-date-outside-valid-iso-range.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/prototype/since/throws-if-year-outside-valid-iso-range.js`
+  - test: uncaught Test262Error: minYearMonth.since(maxYearMonth) Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/prototype/until/argument-string-limits.js`
+  - test: uncaught Test262Error: "-271821-04" is outside the representable range of PlainYearMonth Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/prototype/until/largestunit-smallestunit-mismatch.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/prototype/until/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: Actual [get options.largestUnit, get options.largestUnit.toString, call options.largestUnit.toString, get options.smallestUnit, get options.smallestUnit.toString, call options.smallestUnit.toString, get options.roundingIncrement, get options.roundingIncrement.valueOf, ca
+- `test/built-ins/Temporal/PlainYearMonth/prototype/until/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get other.calendar, get other.calendar, get other.year, get other.month, get other.year.valueOf, call other.year.valueOf, get other.monthCode, get other.month.valueOf, call other.month.valueOf, get options.largestUnit, get options.largestUnit.toString, call optio
+- `test/built-ins/Temporal/PlainYearMonth/prototype/until/roundingincrement-as-expected.js`
+  - test: uncaught Test262Error: rounds to an increment of months mixed with years: months result: Expected SameValue(«6», «5») to be true
+- `test/built-ins/Temporal/PlainYearMonth/prototype/until/roundingincrement-non-integer.js`
+  - test: uncaught Test262Error: roundingIncrement 2.5 truncates to 2: months result: Expected SameValue(«5», «4») to be true
+- `test/built-ins/Temporal/PlainYearMonth/prototype/until/roundingincrement-wrong-type.js`
+  - test: uncaught Test262Error: object with valueOf: months result: Expected SameValue(«1», «0») to be true
+- `test/built-ins/Temporal/PlainYearMonth/prototype/until/throws-if-rounded-date-outside-valid-iso-range.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/prototype/until/throws-if-year-outside-valid-iso-range.js`
+  - test: uncaught Test262Error: minYearMonth.until(maxYearMonth) Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/since/argument-propertybag-timezone-wrong-type.js`
+  - test: uncaught Test262Error: empty string does not convert to a valid ISO string Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/ZonedDateTime/prototype/since/argument-string-date-with-utc-offset.js`
+  - test: uncaught RangeError: invalid zoned datetime string
+- `test/built-ins/Temporal/ZonedDateTime/prototype/since/argument-string-limits.js`
+  - test: uncaught Test262Error: "-271821-04-19T23:00-01:00[-01:00]" is outside the representable range of ZonedDateTime Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/since/float64-representable-integer.js`
+  - test: uncaught Test262Error: microseconds result should have FP precision loss Expected SameValue(«-927712935», «-18446744073709552») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/since/invalid-rounding-increments.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/since/largestunit.js`
+  - test: uncaught Test262Error: does not include higher units than necessary (largest unit is milliseconds): milliseconds result: Expected SameValue(«-1285518553», «1111111011111») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/since/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: Actual [get options.smallestUnit, get options.smallestUnit.toString, call options.smallestUnit.toString, get options.largestUnit, get options.largestUnit.toString, call options.largestUnit.toString, get options.roundingIncrement, get options.roundingIncrement.valueOf, ca
+- `test/built-ins/Temporal/ZonedDateTime/prototype/since/order-of-operations.js`
+  - test: uncaught TypeError: offset must be a string
+- `test/built-ins/Temporal/ZonedDateTime/prototype/since/round-cross-unit-boundary.js`
+  - test: uncaught Test262Error: -1 year -11 months balances to -2 years: years result: Expected SameValue(«-1», «-2») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/since/roundingincrement-addition-out-of-range.js`
+  - test: uncaught Test262Error: ending bound of 1e8 + 1 days is out of range when added to 1970-01-01 Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/since/subseconds.js`
+  - test: uncaught Test262Error: microseconds result: Expected SameValue(«500904330», «86400250250») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/since/zoneddatetime-string.js`
+  - test: uncaught Test262Error: date-time + IANA annotation preserves wall time in the time zone: hours result: Expected SameValue(«0», «1») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/until/argument-propertybag-timezone-wrong-type.js`
+  - test: uncaught Test262Error: empty string does not convert to a valid ISO string Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/ZonedDateTime/prototype/until/argument-string-date-with-utc-offset.js`
+  - test: uncaught RangeError: invalid zoned datetime string
+- `test/built-ins/Temporal/ZonedDateTime/prototype/until/argument-string-limits.js`
+  - test: uncaught Test262Error: "-271821-04-19T23:00-01:00[-01:00]" is outside the representable range of ZonedDateTime Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/until/float64-representable-integer.js`
+  - test: uncaught Test262Error: microseconds result should have FP precision loss Expected SameValue(«927712935», «18446744073709552») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/until/invalid-increments.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/until/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: Actual [get options.smallestUnit, get options.smallestUnit.toString, call options.smallestUnit.toString, get options.largestUnit, get options.largestUnit.toString, call options.largestUnit.toString, get options.roundingIncrement, get options.roundingIncrement.valueOf, ca
+- `test/built-ins/Temporal/ZonedDateTime/prototype/until/order-of-operations.js`
+  - test: uncaught TypeError: offset must be a string
+- `test/built-ins/Temporal/ZonedDateTime/prototype/until/round-cross-unit-boundary.js`
+  - test: uncaught Test262Error: 1 year 11 months balances to 2 years: years result: Expected SameValue(«1», «2») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/until/roundingincrement-addition-out-of-range.js`
+  - test: uncaught Test262Error: ending bound of 1e8 + 1 days is out of range when added to 1970-01-01 Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/until/subseconds.js`
+  - test: uncaught Test262Error: microseconds result: Expected SameValue(«500904330», «86400250250») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/until/zoneddatetime-string.js`
+  - test: uncaught Test262Error: date-time + IANA annotation preserves wall time in the time zone: hours result: Expected SameValue(«0», «-1») to be true
+- `test/intl402/Temporal/PlainDate/prototype/since/leap-year-persian.js`
+  - test: uncaught Test262Error: negative 60 years, 1 month in leap year: days result: Expected SameValue(«-1», «0») to be true
+- `test/intl402/Temporal/PlainDate/prototype/since/leap-year-since.js`
+  - test: uncaught Test262Error: Chinese calendar, year-and-a-bit: years result: Expected SameValue(«1», «0») to be true
+- `test/intl402/Temporal/PlainDate/prototype/since/wrapping-at-end-of-month-chinese.js`
+  - test: uncaught Test262Error: 2017-M06L-30 to 2025-M06L-29 is 7 years 12 months 29 days, not 8 years: days result: Expected SameValue(«-30», «-29») to be true
+- `test/intl402/Temporal/PlainDate/prototype/since/wrapping-at-end-of-month-ethioaa.js`
+  - test: uncaught Test262Error: Mesori 6th to Pikougi Enavot 6th is one month (years): months result: Expected SameValue(«0», «-1») to be true
+- `test/intl402/Temporal/PlainDate/prototype/since/wrapping-at-end-of-month-hebrew.js`
+  - test: uncaught Test262Error: 30th Adar I 5784 to 29th Adar 5785 is 12 months 29 days, not 1 year: years result: Expected SameValue(«-1», «0») to be true
+- `test/intl402/Temporal/PlainDate/prototype/until/leap-year-persian.js`
+  - test: uncaught Test262Error: negative 60 years, 1 month in leap year: days result: Expected SameValue(«1», «0») to be true
+- `test/intl402/Temporal/PlainDate/prototype/until/leap-year-until.js`
+  - test: uncaught Test262Error: Hebrew calendar, year-and-a-bit: years result: Expected SameValue(«1», «0») to be true
+- `test/intl402/Temporal/PlainDate/prototype/until/wrapping-at-end-of-month-chinese.js`
+  - test: uncaught Test262Error: 2017-M06L-30 to 2025-M06L-29 is 7 years 12 months 29 days, not 8 years: days result: Expected SameValue(«30», «29») to be true
+- `test/intl402/Temporal/PlainDate/prototype/until/wrapping-at-end-of-month-ethioaa.js`
+  - test: uncaught Test262Error: Mesori 6th to Pikougi Enavot 6th is one month (years): months result: Expected SameValue(«0», «1») to be true
+- `test/intl402/Temporal/PlainDate/prototype/until/wrapping-at-end-of-month-hebrew.js`
+  - test: uncaught Test262Error: 30th Adar I 5784 to 29th Adar 5785 is 12 months 29 days, not 1 year: years result: Expected SameValue(«1», «0») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/since/leap-year-persian.js`
+  - test: uncaught Test262Error: negative 60 years, 1 month in leap year: days result: Expected SameValue(«-1», «0») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/since/leap-year-since.js`
+  - test: uncaught Test262Error: Chinese calendar, year-and-a-bit: years result: Expected SameValue(«1», «0») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/since/wrapping-at-end-of-month-chinese.js`
+  - test: uncaught Test262Error: 2017-M06L-30 to 2025-M06L-29 is 7 years 12 months 29 days, not 8 years: days result: Expected SameValue(«-30», «-29») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/since/wrapping-at-end-of-month-ethioaa.js`
+  - test: uncaught Test262Error: Mesori 6th to Pikougi Enavot 6th is one month (years): months result: Expected SameValue(«0», «-1») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/since/wrapping-at-end-of-month-hebrew.js`
+  - test: uncaught Test262Error: 30th Adar I 5784 to 29th Adar 5785 is 12 months 29 days, not 1 year: years result: Expected SameValue(«-1», «0») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/until/leap-year-persian.js`
+  - test: uncaught Test262Error: negative 60 years, 1 month in leap year: days result: Expected SameValue(«1», «0») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/until/leap-year-until.js`
+  - test: uncaught Test262Error: Hebrew calendar, year-and-a-bit: years result: Expected SameValue(«1», «0») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/until/wrapping-at-end-of-month-chinese.js`
+  - test: uncaught Test262Error: 2017-M06L-30 to 2025-M06L-29 is 7 years 12 months 29 days, not 8 years: days result: Expected SameValue(«30», «29») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/until/wrapping-at-end-of-month-ethioaa.js`
+  - test: uncaught Test262Error: Mesori 6th to Pikougi Enavot 6th is one month (years): months result: Expected SameValue(«0», «1») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/until/wrapping-at-end-of-month-hebrew.js`
+  - test: uncaught Test262Error: 30th Adar I 5784 to 29th Adar 5785 is 12 months 29 days, not 1 year: years result: Expected SameValue(«1», «0») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/since/calendar-mismatch.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/ZonedDateTime/prototype/since/canonicalize-iana-identifiers-before-comparing.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/ZonedDateTime/prototype/since/leap-year-persian.js`
+  - test: uncaught Test262Error: negative 60 years, 1 month in leap year: days result: Expected SameValue(«-1», «0») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/since/leap-year-since.js`
+  - test: uncaught Test262Error: Chinese calendar, year-and-a-bit: years result: Expected SameValue(«1», «0») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/since/sub-minute-offset.js`
+  - test: uncaught Test262Error: UTC offset rounded to minutes is accepted: minutes result: Expected SameValue(«-28», «-29») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/since/wrapping-at-end-of-month-chinese.js`
+  - test: uncaught Test262Error: 2017-M06L-30 to 2025-M06L-29 is 7 years 12 months 29 days, not 8 years: days result: Expected SameValue(«-30», «-29») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/since/wrapping-at-end-of-month-ethioaa.js`
+  - test: uncaught Test262Error: Mesori 6th to Pikougi Enavot 6th is one month (years): months result: Expected SameValue(«0», «-1») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/since/wrapping-at-end-of-month-hebrew.js`
+  - test: uncaught Test262Error: 30th Adar I 5784 to 29th Adar 5785 is 12 months 29 days, not 1 year: years result: Expected SameValue(«-1», «0») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/until/calendar-mismatch.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/ZonedDateTime/prototype/until/canonicalize-iana-identifiers-before-comparing.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/ZonedDateTime/prototype/until/leap-year-persian.js`
+  - test: uncaught Test262Error: negative 60 years, 1 month in leap year: days result: Expected SameValue(«1», «0») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/until/leap-year-until.js`
+  - test: uncaught Test262Error: Chinese calendar, year-and-a-bit: days result: Expected SameValue(«0», «10») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/until/sub-minute-offset.js`
+  - test: uncaught Test262Error: UTC offset rounded to minutes is accepted: minutes result: Expected SameValue(«28», «29») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/until/wrapping-at-end-of-month-chinese.js`
+  - test: uncaught Test262Error: 2017-M06L-30 to 2025-M06L-29 is 7 years 12 months 29 days, not 8 years: days result: Expected SameValue(«30», «29») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/until/wrapping-at-end-of-month-ethioaa.js`
+  - test: uncaught Test262Error: Mesori 6th to Pikougi Enavot 6th is one month (years): months result: Expected SameValue(«0», «1») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/until/wrapping-at-end-of-month-hebrew.js`
+  - test: uncaught Test262Error: 30th Adar I 5784 to 29th Adar 5785 is 12 months 29 days, not 1 year: years result: Expected SameValue(«1», «0») to be true
+
+## Duration round/total (relativeTo, FP precision, option order) (67)
+
+- `test/built-ins/Temporal/Duration/prototype/round/balances-up-to-weeks.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/round/bubble-time-unit.js`
+  - test: uncaught Test262Error: hours result: Expected SameValue(«24», «0») to be true
+- `test/built-ins/Temporal/Duration/prototype/round/case-where-relativeto-affects-rounding-mode-half-even.js`
+  - test: uncaught Test262Error: halfEven rounding is upward with ZonedDateTime relativeTo: hours result: Expected SameValue(«8», «16») to be true
+- `test/built-ins/Temporal/Duration/prototype/round/float64-representable-integer.js`
+  - test: uncaught Test262Error: microseconds result should have FP precision loss Expected SameValue(«-1271310322», «18014398509481980») to be true
+- `test/built-ins/Temporal/Duration/prototype/round/invalid-increments.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/round/largestunit-smallestunit-combinations.js`
+  - test: uncaught Test262Error: Combination of largestUnit microseconds and smallestUnit microseconds: microseconds result: Expected SameValue(«-666561075», «450305005005») to be true
+- `test/built-ins/Temporal/Duration/prototype/round/largestunit-undefined.js`
+  - test: uncaught Test262Error: default largestUnit is largest in input: hours result: Expected SameValue(«2», «0») to be true
+- `test/built-ins/Temporal/Duration/prototype/round/next-day-out-of-range.js`
+  - test: uncaught Test262Error: Next day boundary is out of range Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/round/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: Actual [get options.smallestUnit, get options.smallestUnit.toString, call options.smallestUnit.toString, get options.largestUnit, get options.largestUnit.toString, call options.largestUnit.toString] and expected [get options.largestUnit, get options.largestUnit.toString,
+- `test/built-ins/Temporal/Duration/prototype/round/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get options.smallestUnit, get options.smallestUnit.toString, call options.smallestUnit.toString, get options.largestUnit, get options.largestUnit.toString, call options.largestUnit.toString, get options.roundingIncrement, get options.roundingIncrement.valueOf, ca
+- `test/built-ins/Temporal/Duration/prototype/round/out-of-range-when-converting-from-normalized-duration.js`
+  - test: uncaught Test262Error: nanoseconds component after balancing as a float64-representable integer is out of range (maximum milliseconds) Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/round/precision-exact-in-balance-time-duration.js`
+  - test: uncaught Test262Error: BalanceTimeDuration should implement floating-point calculation correctly for largestUnit milliseconds: milliseconds result: Expected SameValue(«810611401», «8692288669465520128») to be true
+- `test/built-ins/Temporal/Duration/prototype/round/relativeto-date-limits.js`
+  - test: uncaught Test262Error: minimum date is a valid ISO string for PlainDate relativeTo: years result: Expected SameValue(«100000», «0») to be true
+- `test/built-ins/Temporal/Duration/prototype/round/relativeto-duration-out-of-range-added-to-relative-date.js`
+  - test: uncaught Test262Error: days out of range, positive, smallestUnit years Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/round/relativeto-infinity-throws-rangeerror.js`
+  - test: uncaught Test262Error: hour property cannot be Infinity in relativeTo Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/round/relativeto-largestunit-smallestunit-combinations.js`
+  - test: uncaught Test262Error: Combination of largestUnit milliseconds and smallestUnit milliseconds, relative to 2000-01-01: milliseconds result: Expected SameValue(«-1720154131», «174373505005») to be true
+- `test/built-ins/Temporal/Duration/prototype/round/relativeto-propertybag-invalid-offset-string.js`
+  - test: uncaught Test262Error: "00:00" is not a valid offset string Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/round/relativeto-propertybag-timezone-wrong-type.js`
+  - test: uncaught Test262Error: symbol is not a valid object and does not convert to a string Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/round/relativeto-required-properties.js`
+  - test: uncaught Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/round/relativeto-string-limits.js`
+  - test: uncaught Test262Error: "+275760-09-13T00:00Z[UTC]" is outside the representable range for a relativeTo parameter after conversion to DateTime Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/round/relativeto-string-wrong-offset.js`
+  - test: uncaught Test262Error: round should throw RangeError on a string with UTC offset mismatch Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/round/relativeto-string.js`
+  - test: uncaught RangeError: UTC designator is not valid here
+- `test/built-ins/Temporal/Duration/prototype/round/relativeto-sub-minute-offset.js`
+  - test: uncaught Test262Error: rounding is not accepted between ISO offset and time zone Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/round/result-out-of-range.js`
+  - test: uncaught Test262Error: result is out of range Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/round/round-and-balance-calendar-units-with-increment-disallowed.js`
+  - test: uncaught Test262Error: Cannot round to an increment of months while also balancing to years Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/round/rounding-window.js`
+  - test: uncaught Test262Error: years result: Expected SameValue(«7», «2346») to be true
+- `test/built-ins/Temporal/Duration/prototype/round/roundingincrement-days-large.js`
+  - test: uncaught Test262Error: round to 1e7 days with no relativeTo: days result: Expected SameValue(«104249», «0») to be true
+- `test/built-ins/Temporal/Duration/prototype/round/roundingincrement-non-integer.js`
+  - test: uncaught Test262Error: roundingIncrement 1e9 + 0.5 truncates to 1e9: days result: Expected SameValue(«1», «1000000000») to be true
+- `test/built-ins/Temporal/Duration/prototype/round/string-shorthand-no-object-prototype-pollution.js`
+  - test: uncaught Test262Error: Object.prototype.largestUnit was looked up
+- `test/built-ins/Temporal/Duration/prototype/round/throws-on-wrong-offset-for-zoned-date-time-relative-to.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/round/total-duration-nanoseconds-too-large-with-zoned-datetime.js`
+  - test: uncaught RangeError: duration field out of range
+- `test/built-ins/Temporal/Duration/prototype/total/calendar-possibly-required.js`
+  - test: uncaught Test262Error: year duration contains proper days Expected SameValue(«89608.052996196129», «730120») to be true
+- `test/built-ins/Temporal/Duration/prototype/total/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: Actual [get options.unit] and expected [get options.relativeTo, get options.unit, get options.unit.toString, call options.unit.toString] should have the same contents. all options should be read first
+- `test/built-ins/Temporal/Duration/prototype/total/options-wrong-type.js`
+  - test: uncaught Test262Error: TypeError on wrong options type symbol Expected a TypeError but got a RangeError
+- `test/built-ins/Temporal/Duration/prototype/total/order-of-operations.js`
+  - test: uncaught RangeError: invalid unit
+- `test/built-ins/Temporal/Duration/prototype/total/precision-exact-mathematical-values-5.js`
+  - test: uncaught Test262Error: check expected value (µs) Expected SameValue(«3872210748321562624», «8.692288669465521e+21») to be true
+- `test/built-ins/Temporal/Duration/prototype/total/precision-exact-mathematical-values-6.js`
+  - test: uncaught Test262Error: hours=816, nanoseconds=2049187497660 Expected SameValue(«816.56921874935», «816») to be true
+- `test/built-ins/Temporal/Duration/prototype/total/precision-exact-mathematical-values-7.js`
+  - test: uncaught Test262Error: seconds=0, milliseconds=750 Expected SameValue(«0.75», «0.75») to be true
+- `test/built-ins/Temporal/Duration/prototype/total/relativeto-calendar-units-depend-on-relative-date.js`
+  - test: uncaught Test262Error: Expected SameValue(«"-1.379310344827586"», «"-1.354838709677419"») to be true
+- `test/built-ins/Temporal/Duration/prototype/total/relativeto-date-limits.js`
+  - test: uncaught Test262Error: +275760-09-12T00:00:01+00:00[UTC] is out of range as a relativeTo argument for total Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/total/relativeto-duration-out-of-range-added-to-relative-date.js`
+  - test: uncaught Test262Error: days out of range, positive, unit years Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/total/relativeto-infinity-throws-rangeerror.js`
+  - test: uncaught Test262Error: hour property cannot be Infinity in relativeTo Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/total/relativeto-plaindate-add24hourdaystonormalizedtimeduration-out-of-range.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/total/relativeto-propertybag-invalid-offset-string.js`
+  - test: uncaught Test262Error: "00:00" is not a valid offset string Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/total/relativeto-propertybag-timezone-wrong-type.js`
+  - test: uncaught Test262Error: symbol is not a valid object and does not convert to a string Expected a TypeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/total/relativeto-string-limits.js`
+  - test: uncaught Test262Error: "+275760-09-13T00:00Z[UTC]" is outside the representable range for a relativeTo parameter after conversion to DateTime Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/total/relativeto-string-wrong-offset.js`
+  - test: uncaught Test262Error: total should throw RangeError on a string with UTC offset mismatch Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/total/relativeto-string.js`
+  - test: uncaught RangeError: UTC designator is not valid here
+- `test/built-ins/Temporal/Duration/prototype/total/relativeto-sub-minute-offset.js`
+  - test: uncaught Test262Error: rounding is not accepted between ISO offset and time zone Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/total/relativeto-total-of-each-unit.js`
+  - test: uncaught Test262Error: Duration.total results for weeks relative to 2000-01-01 Expected SameValue(«288.315980497693», «288.315980497693») to be true
+- `test/built-ins/Temporal/Duration/prototype/total/rounding-window.js`
+  - test: uncaught Test262Error: Expected SameValue(«1.014367816092», «1.013440860215») to be true
+- `test/built-ins/Temporal/Duration/prototype/total/throws-if-date-time-invalid-with-plaindate-relative.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/total/throws-if-date-time-invalid-with-zoneddatetime-relative.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/total/throws-if-target-nanoseconds-outside-valid-limits.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/total/throws-on-wrong-offset-for-zoneddatetime-relativeto.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Duration/prototype/total/unit-wrong-type.js`
+  - test: uncaught Test262Error: symbol Expected a TypeError but got a RangeError
+- `test/intl402/Temporal/Duration/prototype/round/adjust-rounded-duration-days.js`
+  - test: uncaught Test262Error: hours result: Expected SameValue(«0», «12») to be true
+- `test/intl402/Temporal/Duration/prototype/round/dst-balancing-result.js`
+  - test: uncaught Test262Error: 25 hours in days: hours result: Expected SameValue(«1», «0») to be true
+- `test/intl402/Temporal/Duration/prototype/round/dst-rounding-result.js`
+  - test: uncaught Test262Error: 1 month 15 days 12 hours should be exactly 1.5 months, which rounds up to 2 months: months result: Expected SameValue(«1», «2») to be true
+- `test/intl402/Temporal/Duration/prototype/round/relativeto-string-datetime.js`
+  - test: uncaught Test262Error: date-time + IANA annotation is a zoned relativeTo: days result: Expected SameValue(«1», «0») to be true
+- `test/intl402/Temporal/Duration/prototype/round/relativeto-sub-minute-offset.js`
+  - test: uncaught Test262Error: wrong :SS not accepted in string offset Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/Duration/prototype/total/dst-balancing-result.js`
+  - test: uncaught Test262Error: Total days 25 hours over a skipped day
+- `test/intl402/Temporal/Duration/prototype/total/dst-day-length.js`
+  - test: uncaught Test262Error: start inside repeated hour, end after: 25 hours = 1 day Expected SameValue(«1.041666666667», «1») to be true
+- `test/intl402/Temporal/Duration/prototype/total/dst-rounding-result.js`
+  - test: uncaught Test262Error: 1 month 15 days 11:30 should be exactly 1.5 months Expected SameValue(«1.499327956989», «1.5») to be true
+- `test/intl402/Temporal/Duration/prototype/total/relativeto-dst-back-transition.js`
+  - test: uncaught Test262Error: relativeTo in fall-back DST transition, second wallclock time, assumed 25 hour span when -1 day Expected SameValue(«-0.083333333333», «-0.08») to be true
+- `test/intl402/Temporal/Duration/prototype/total/relativeto-string-datetime.js`
+  - test: uncaught Test262Error: date-time + IANA annotation is a zoned relativeTo Expected SameValue(«367», «366.96») to be true
+- `test/intl402/Temporal/Duration/prototype/total/relativeto-sub-minute-offset.js`
+  - test: uncaught Test262Error: wrong :SS not accepted in string offset Expected a RangeError to be thrown but no exception was thrown at all
+
+## Intl formatting (CLDR/locale data) (50)
+
+- `test/intl402/Temporal/Duration/prototype/toLocaleString/returns-same-results-as-DurationFormat.js`
+  - test: uncaught TypeError: options must be an object
+- `test/intl402/Temporal/Instant/prototype/toLocaleString/basic.js`
+  - test: uncaught Test262Error: de-AT locale has a 24-hour format
+- `test/intl402/Temporal/Instant/prototype/toLocaleString/dateStyle.js`
+  - test: uncaught Test262Error: dateStyle: long writes month of Ramadan out in full
+- `test/intl402/Temporal/Instant/prototype/toLocaleString/datestyle-not-adjusted-when-no-conflicting-options.js`
+  - test: uncaught Test262Error: Expected SameValue(«"Thu Jan 01 1970 00:00:00 GMT"», «"Thursday, January 1, 1970"») to be true
+- `test/intl402/Temporal/Instant/prototype/toLocaleString/era.js`
+  - test: uncaught Test262Error: toLocaleString on an Instant with era option should return the same results as toLocaleString on the same Date with the same options Expected SameValue(«"1/1/1970, 12:00:00 AM"», «"Thu Jan 01 1970 00:00:00 GMT"») to be true
+- `test/intl402/Temporal/Instant/prototype/toLocaleString/hourcycle.js`
+  - test: uncaught Test262Error: output for hour12: false should include 00:00:00 Expected SameValue(«false», «true») to be true
+- `test/intl402/Temporal/Instant/prototype/toLocaleString/lone-options-accepted.js`
+  - test: uncaught Test262Error: Instant.toLocaleString should format lone option {"year":"numeric"} Expected SameValue(«"12/2024"», «"Thu Dec 26 2024 11:46:40 GMT"») to be true
+- `test/intl402/Temporal/Instant/prototype/toLocaleString/option-timezonename-short.js`
+  - test: uncaught Test262Error: expected "11/18/1976, 9:23:30 AM" to be shorter than "11/18/1976, 9:23:30 AM".
+- `test/intl402/Temporal/Instant/prototype/toLocaleString/respect-timezone-after-formatting-plaindatetime.js`
+  - test: uncaught Test262Error: Expected SameValue(«""», «"Sun Mar 29 2026 01:30:15 GMT"») to be true
+- `test/intl402/Temporal/PlainDate/prototype/toLocaleString/calendar-mismatch.js`
+  - test: uncaught Test262Error: calendar mismatch Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainDate/prototype/toLocaleString/dateStyle.js`
+  - test: uncaught Test262Error: dateStyle: long writes month of Ramadan out in full
+- `test/intl402/Temporal/PlainDate/prototype/toLocaleString/datestyle-and-timestyle.js`
+  - test: uncaught Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainDate/prototype/toLocaleString/datestyle-not-adjusted-when-no-conflicting-options.js`
+  - test: uncaught Test262Error: Expected SameValue(«"Thu Jan 01 1970 00:00:00 GMT"», «"Thursday, January 1, 1970"») to be true
+- `test/intl402/Temporal/PlainDate/prototype/toLocaleString/lone-options-accepted.js`
+  - test: uncaught Test262Error: Instant.toLocaleString should format lone option {"year":"numeric"} Expected SameValue(«"12/2024"», «"Thu Dec 26 2024 11:46:40 GMT"») to be true
+- `test/intl402/Temporal/PlainDate/prototype/toLocaleString/options-conflict.js`
+  - test: uncaught Test262Error: timeStyle conflicts with PlainDate Expected a TypeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainDateTime/prototype/toLocaleString/basic.js`
+  - test: uncaught Test262Error: de-AT locale has a 24-hour format
+- `test/intl402/Temporal/PlainDateTime/prototype/toLocaleString/calendar-mismatch.js`
+  - test: uncaught Test262Error: calendar mismatch Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainDateTime/prototype/toLocaleString/dateStyle.js`
+  - test: uncaught Test262Error: dateStyle: long writes month of Ramadan out in full
+- `test/intl402/Temporal/PlainDateTime/prototype/toLocaleString/datestyle-not-adjusted-when-no-conflicting-options.js`
+  - test: uncaught Test262Error: Expected SameValue(«"Thu Jan 01 1970 00:00:00 GMT"», «"Thursday, January 1, 1970"») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/toLocaleString/hourcycle.js`
+  - test: uncaught Test262Error: output for hour12: false should include 00:00:00 Expected SameValue(«false», «true») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/toLocaleString/ignore-timezone.js`
+  - test: uncaught Test262Error: Expected true but got false
+- `test/intl402/Temporal/PlainDateTime/prototype/toLocaleString/lone-options-accepted.js`
+  - test: uncaught Test262Error: PlainDateTime.toLocaleString should format lone option {"year":"numeric"} Expected SameValue(«"12/2024"», «"Thu Dec 26 2024 11:46:40 GMT"») to be true
+- `test/intl402/Temporal/PlainDateTime/prototype/toLocaleString/resolved-time-zone.js`
+  - test: uncaught Test262Error: Expected SameValue(«"8/4/2021, 12:30:45 AM"», «"8/4/2021, 00:30:45"») to be true
+- `test/intl402/Temporal/PlainMonthDay/prototype/toLocaleString/calendar-mismatch.js`
+  - test: uncaught Test262Error: calendar mismatch Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainMonthDay/prototype/toLocaleString/dateStyle.js`
+  - test: uncaught Test262Error: dateStyle: long writes month of Ramadan out in full
+- `test/intl402/Temporal/PlainMonthDay/prototype/toLocaleString/datestyle-and-timestyle.js`
+  - test: uncaught Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainMonthDay/prototype/toLocaleString/lone-options-accepted.js`
+  - test: uncaught Test262Error: PlainMonthDay.toLocaleString should format lone option {"month":"long"} Expected SameValue(«"December 26"», «"Thu Dec 26 2024 11:46:40 GMT"») to be true
+- `test/intl402/Temporal/PlainMonthDay/prototype/toLocaleString/options-conflict.js`
+  - test: uncaught Test262Error: timeStyle conflicts with PlainMonthDay Expected a TypeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainTime/prototype/toLocaleString/basic.js`
+  - test: uncaught Test262Error: de-AT locale has a 24-hour format
+- `test/intl402/Temporal/PlainTime/prototype/toLocaleString/datestyle-and-timestyle.js`
+  - test: uncaught Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainTime/prototype/toLocaleString/hourcycle.js`
+  - test: uncaught Test262Error: output for hour12: false should include 00:00:00 Expected SameValue(«false», «true») to be true
+- `test/intl402/Temporal/PlainTime/prototype/toLocaleString/ignore-timezone.js`
+  - test: uncaught Test262Error: Expected true but got false
+- `test/intl402/Temporal/PlainTime/prototype/toLocaleString/lone-options-accepted.js`
+  - test: uncaught Test262Error: PlainTime.toLocaleString should format lone option {"hour":"numeric"} Expected SameValue(«"11 AM"», «"Thu Dec 26 2024 11:46:40 GMT"») to be true
+- `test/intl402/Temporal/PlainTime/prototype/toLocaleString/options-conflict.js`
+  - test: uncaught Test262Error: dateStyle conflicts with PlainTime Expected a TypeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainTime/prototype/toLocaleString/resolved-time-zone.js`
+  - test: uncaught Test262Error: Expected SameValue(«"12:30:45 AM"», «"00:30:45"») to be true
+- `test/intl402/Temporal/PlainYearMonth/prototype/toLocaleString/calendar-mismatch.js`
+  - test: uncaught TypeError: toPlainYearMonth is not a function
+- `test/intl402/Temporal/PlainYearMonth/prototype/toLocaleString/dateStyle.js`
+  - test: uncaught Test262Error: dateStyle: long writes month of Ramadan out in full
+- `test/intl402/Temporal/PlainYearMonth/prototype/toLocaleString/datestyle-and-timestyle.js`
+  - test: uncaught Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/PlainYearMonth/prototype/toLocaleString/lone-options-accepted.js`
+  - test: uncaught Test262Error: Instant.toLocaleString should format lone option {"year":"numeric"} Expected SameValue(«"12/2024"», «"Thu Dec 26 2024 11:46:40 GMT"») to be true
+- `test/intl402/Temporal/PlainYearMonth/prototype/toLocaleString/options-conflict.js`
+  - test: uncaught Test262Error: timeStyle conflicts with PlainYearMonth Expected a TypeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/ZonedDateTime/prototype/toLocaleString/calendar-mismatch.js`
+  - test: uncaught Test262Error: calendar mismatch Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/ZonedDateTime/prototype/toLocaleString/dateStyle.js`
+  - test: uncaught Test262Error: dateStyle: long writes month of Ramadan out in full
+- `test/intl402/Temporal/ZonedDateTime/prototype/toLocaleString/datestyle-not-adjusted-when-no-conflicting-options.js`
+  - test: uncaught Test262Error: Expected SameValue(«"Thu Jan 01 1970 00:00:00 GMT"», «"Thursday, January 1, 1970"») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/toLocaleString/default-includes-time-and-time-zone-name.js`
+  - test: uncaught Test262Error: ZonedDateTime formatted with no options 12/26/2024, 11:46:40 AM should include time zone name
+- `test/intl402/Temporal/ZonedDateTime/prototype/toLocaleString/hourcycle.js`
+  - test: uncaught Test262Error: output for hour12: false should include 00:00:00 Expected SameValue(«false», «true») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/toLocaleString/lone-options-accepted.js`
+  - test: uncaught Test262Error: ZonedDateTime.toLocaleString should format lone option {"year":"numeric"} Expected SameValue(«"12/2024"», «"Thu Dec 26 2024 11:46:40 GMT"») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/toLocaleString/offset-time-zones.js`
+  - test: uncaught Test262Error: Expected true but got false
+- `test/intl402/Temporal/ZonedDateTime/prototype/toLocaleString/options-conflict.js`
+  - test: uncaught Test262Error: datetime.toLocaleString("en", { timeZoneName: "short",  dateStyle: "short" }) throws TypeError Expected a TypeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/ZonedDateTime/prototype/toLocaleString/options-timeZone.js`
+  - test: uncaught Test262Error: timeZone option disallowed Expected a TypeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/ZonedDateTime/prototype/toLocaleString/options-timeZoneName-affects-instance-time-zone.js`
+  - test: uncaught Test262Error: formats with different timeZoneName options should be different Expected SameValue(«"1/1/1970, 1:00:00 AM"», «"1/1/1970, 1:00:00 AM"») to be false
+
+## equals (time zone/calendar canonicalization) (43)
+
+- `test/built-ins/Temporal/Instant/prototype/equals/argument-object-tostring.js`
+  - test: uncaught Test262Error: [object Object] is not a valid ISO string Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/Instant/prototype/equals/argument-string-invalid.js`
+  - test: uncaught Test262Error: "2020-01-01T00:00-24:00" should not be a valid ISO string for an Instant Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Instant/prototype/equals/argument-string-limits.js`
+  - test: uncaught RangeError: instant out of range
+- `test/built-ins/Temporal/Instant/prototype/equals/argument-wrong-type.js`
+  - test: uncaught Test262Error: plain object does not convert to a valid ISO string Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/Instant/prototype/equals/argument-zoneddatetime.js`
+  - test: uncaught TypeError: cannot convert to Instant
+- `test/built-ins/Temporal/Instant/prototype/equals/instant-string-sub-minute-offset.js`
+  - test: uncaught Test262Error: if present, sub-minute offset is accepted exactly Expected SameValue(«false», «true») to be true
+- `test/built-ins/Temporal/Instant/prototype/equals/instant-string.js`
+  - test: uncaught Test262Error: bare date-time string is not an instant Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDate/prototype/equals/argument-plaindatetime.js`
+  - test: uncaught TypeError: calendar must be a string
+- `test/built-ins/Temporal/PlainDateTime/prototype/equals/argument-plaindate.js`
+  - test: uncaught TypeError: not a PlainTime
+- `test/built-ins/Temporal/PlainMonthDay/prototype/equals/argument-propertybag-calendar-case-insensitive.js`
+  - test: uncaught TypeError: month and day are required
+- `test/built-ins/Temporal/PlainMonthDay/prototype/equals/argument-propertybag-calendar-iso-string.js`
+  - test: uncaught TypeError: month and day are required
+- `test/built-ins/Temporal/PlainMonthDay/prototype/equals/argument-propertybag-calendar-leap-second.js`
+  - test: uncaught TypeError: month and day are required
+- `test/built-ins/Temporal/PlainMonthDay/prototype/equals/argument-propertybag-calendar-string.js`
+  - test: uncaught TypeError: month and day are required
+- `test/built-ins/Temporal/PlainMonthDay/prototype/equals/argument-string-invalid.js`
+  - test: uncaught Test262Error: "11-18junk" is not a valid PlainMonthDay string Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainMonthDay/prototype/equals/argument-string.js`
+  - test: uncaught RangeError: invalid month-day string
+- `test/built-ins/Temporal/PlainMonthDay/prototype/equals/basic.js`
+  - test: uncaught Test262Error: different reference years Expected SameValue(«true», «false») to be true
+- `test/built-ins/Temporal/PlainMonthDay/prototype/equals/calendar-temporal-object.js`
+  - test: uncaught TypeError: month and day are required
+- `test/built-ins/Temporal/PlainMonthDay/prototype/equals/infinity-throws-rangeerror.js`
+  - test: uncaught Test262Error: year property cannot be Infinity Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainTime/prototype/equals/argument-string-time-designator-required-for-disambiguation.js`
+  - test: uncaught Test262Error: '2021-12' is ambiguous and requires T prefix Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/prototype/equals/argument-string-invalid.js`
+  - test: uncaught Test262Error: "1976-11[u-ca=gregory]" is not a valid PlainYearMonth string Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainYearMonth/prototype/equals/compare-reference-day.js`
+  - test: uncaught Test262Error: Expected SameValue(«true», «false») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/equals/argument-propertybag-timezone-case-insensitive.js`
+  - test: uncaught RangeError: invalid time zone
+- `test/built-ins/Temporal/ZonedDateTime/prototype/equals/argument-propertybag-timezone-normalize-offset-strings.js`
+  - test: uncaught RangeError: invalid zoned datetime string
+- `test/built-ins/Temporal/ZonedDateTime/prototype/equals/argument-propertybag-timezone-string-datetime.js`
+  - test: uncaught Test262Error: date-time + Z is UTC time zone
+- `test/built-ins/Temporal/ZonedDateTime/prototype/equals/argument-propertybag-timezone-string-multiple-offsets.js`
+  - test: uncaught Test262Error: time zone string should produce expected time zone
+- `test/built-ins/Temporal/ZonedDateTime/prototype/equals/argument-propertybag-timezone-wrong-type.js`
+  - test: uncaught Test262Error: empty string does not convert to a valid ISO string Expected a RangeError but got a TypeError
+- `test/built-ins/Temporal/ZonedDateTime/prototype/equals/argument-string-limits.js`
+  - test: uncaught Test262Error: "-271821-04-19T23:00-01:00[-01:00]" is outside the representable range of ZonedDateTime Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/equals/argument-valid.js`
+  - test: uncaught Test262Error: 1994-11-05T13:15:30Z time zone equals UTC
+- `test/built-ins/Temporal/ZonedDateTime/prototype/equals/order-of-operations.js`
+  - test: uncaught TypeError: offset must be a string
+- `test/built-ins/Temporal/ZonedDateTime/prototype/equals/zoneddatetime-string.js`
+  - test: uncaught Test262Error: date-time + IANA annotation preserves wall time in the time zone Expected SameValue(«true», «false») to be true
+- `test/intl402/Temporal/PlainMonthDay/prototype/equals/calendars.js`
+  - test: uncaught Test262Error: different year Expected SameValue(«true», «false») to be true
+- `test/intl402/Temporal/PlainMonthDay/prototype/equals/canonicalize-calendar.js`
+  - test: uncaught Test262Error: calendar ID is canonicalized
+- `test/intl402/Temporal/PlainMonthDay/prototype/equals/infinity-throws-rangeerror.js`
+  - test: uncaught Test262Error: eraYear property cannot be Infinity Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/ZonedDateTime/prototype/equals/argument-object.js`
+  - test: uncaught Test262Error: Receiver Asia/Calcutta should equal argument Asia/Kolkata
+- `test/intl402/Temporal/ZonedDateTime/prototype/equals/argument-propertybag-timezone-string-datetime.js`
+  - test: uncaught Test262Error: date-time + IANA annotation is the IANA time zone
+- `test/intl402/Temporal/ZonedDateTime/prototype/equals/argument-valid.js`
+  - test: uncaught Test262Error: Asia/Ulan_Bator equals Asia/Ulaanbaatar
+- `test/intl402/Temporal/ZonedDateTime/prototype/equals/canonical-iana-names.js`
+  - test: uncaught Test262Error: America/Atka equals America/Adak object
+- `test/intl402/Temporal/ZonedDateTime/prototype/equals/canonicalize-iana-identifiers-before-comparing.js`
+  - test: uncaught Test262Error: Expected SameValue(«false», «true») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/equals/canonicalize-timezone.js`
+  - test: uncaught Test262Error: Time zone name Australia/Canberra should be canonicalized to Australia/Sydney
+- `test/intl402/Temporal/ZonedDateTime/prototype/equals/canonicalize-utc-timezone.js`
+  - test: uncaught Test262Error: Time zone Etc/GMT should be equal to primary identifier UTC
+- `test/intl402/Temporal/ZonedDateTime/prototype/equals/different-calendar-not-equal.js`
+  - test: uncaught Test262Error: Instances with different calendars are not equal
+- `test/intl402/Temporal/ZonedDateTime/prototype/equals/sub-minute-offset.js`
+  - test: uncaught Test262Error: UTC HH:MM offset rounded to minutes is accepted Expected SameValue(«false», «true») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/equals/timezone-case-insensitive.js`
+  - test: uncaught Test262Error: Time zone "CET" compared to string "cet"
+
+## round (offset/limits) (43)
+
+- `test/built-ins/Temporal/Instant/prototype/round/negative-instant.js`
+  - test: uncaught Test262Error: Rounding with expand rounds to the next hour Expected SameValue(«-1000000800000000000n», «-999997200000000000n») to be true
+- `test/built-ins/Temporal/Instant/prototype/round/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: exception thrown when roundingIncrement invalid for smallestUnit Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Instant/prototype/round/rounding-direction.js`
+  - test: uncaught Test262Error: Rounding down is towards the Big Bang, not the epoch or 1 BCE (roundingMode floor) Expected SameValue(«-254926744000000000n», «-254926743750000000n») to be true
+- `test/built-ins/Temporal/Instant/prototype/round/roundto-invalid-string.js`
+  - test: uncaught Test262Error: "day" is not a valid value for smallest unit Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Instant/prototype/round/smallestunit-invalid-string.js`
+  - test: uncaught Test262Error: "day" is not a valid value for smallest unit Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/Instant/prototype/round/string-shorthand-no-object-prototype-pollution.js`
+  - test: uncaught Test262Error: Object.prototype.roundingIncrement was looked up
+- `test/built-ins/Temporal/Instant/prototype/round/throws-on-increments-that-do-not-divide-evenly.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/prototype/round/limits.js`
+  - test: uncaught Test262Error: rounding beyond limit (unit = day, rounding mode = floor) Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/prototype/round/negative-time.js`
+  - test: uncaught Test262Error: Rounding with expand rounds to the next hour: equals method
+- `test/built-ins/Temporal/PlainDateTime/prototype/round/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: exception thrown when roundingIncrement invalid for smallestUnit Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/prototype/round/rounding-direction.js`
+  - test: uncaught Test262Error: Rounding down is towards the Big Bang, not the epoch or 1 BCE (roundingMode floor): year result: Expected SameValue(«2240», «-99») to be true
+- `test/built-ins/Temporal/PlainDateTime/prototype/round/roundingincrement-divides.js`
+  - test: uncaught Test262Error: throws on increments that are equal to the next highest (unit = hour, increment = 24) Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/prototype/round/roundingincrement-does-not-divide.js`
+  - test: uncaught Test262Error: throws on increments that do not divide evenly into the next highest (unit = hour) Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainDateTime/prototype/round/string-shorthand-no-object-prototype-pollution.js`
+  - test: uncaught Test262Error: Object.prototype.roundingIncrement was looked up
+- `test/built-ins/Temporal/PlainTime/prototype/round/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: exception thrown when roundingIncrement invalid for smallestUnit Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainTime/prototype/round/options-wrong-type.js`
+  - test: uncaught Test262Error: TypeError on missing options argument Expected a TypeError but got a RangeError
+- `test/built-ins/Temporal/PlainTime/prototype/round/roundingincrement-divides.js`
+  - test: uncaught Test262Error: throws on increments that are equal to the next highest (unit = hour, increment = 24) Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainTime/prototype/round/roundingincrement-invalid.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/PlainTime/prototype/round/smallestunit-missing.js`
+  - test: uncaught Test262Error: Expected a TypeError but got a RangeError
+- `test/built-ins/Temporal/PlainTime/prototype/round/string-shorthand-no-object-prototype-pollution.js`
+  - test: uncaught Test262Error: Object.prototype.roundingIncrement was looked up
+- `test/built-ins/Temporal/ZonedDateTime/prototype/round/day-rounding-out-of-range.js`
+  - test: uncaught Test262Error: Upper bound for rounding is out of range Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/round/get-start-of-day-throws.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/round/negative-time.js`
+  - test: uncaught Test262Error: Rounding with expand rounds to the next hour Expected SameValue(«-1000000800000000000n», «-999997200000000000n») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/round/options-read-before-algorithmic-validation.js`
+  - test: uncaught Test262Error: exception thrown when roundingIncrement invalid for smallestUnit Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/round/options-wrong-type.js`
+  - test: uncaught Test262Error: TypeError on missing options argument Expected a TypeError but got a RangeError
+- `test/built-ins/Temporal/ZonedDateTime/prototype/round/order-of-operations.js`
+  - test: uncaught Test262Error: Actual [get options.smallestUnit, get options.smallestUnit.toString, call options.smallestUnit.toString, get options.roundingIncrement, get options.roundingIncrement.valueOf, call options.roundingIncrement.valueOf, get options.roundingMode, get options.roundingMode.toStr
+- `test/built-ins/Temporal/ZonedDateTime/prototype/round/rounded-date-time-outside-valid-limits.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/built-ins/Temporal/ZonedDateTime/prototype/round/rounding-direction.js`
+  - test: uncaught Test262Error: Rounding down is towards the Big Bang, not the epoch or 1 BCE (roundingMode floor) Expected SameValue(«-254926744000000000n», «-254926743750000000n») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/round/rounding-increments.js`
+  - test: uncaught Test262Error: equals method
+- `test/built-ins/Temporal/ZonedDateTime/prototype/round/roundingmode-ceil.js`
+  - test: uncaught Test262Error: rounds to day (roundingMode = ceil) Expected SameValue(«217209600000000000n», «217206000000000000n») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/round/roundingmode-expand.js`
+  - test: uncaught Test262Error: rounds to day (roundingMode = expand) Expected SameValue(«217209600000000000n», «217206000000000000n») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/round/roundingmode-floor.js`
+  - test: uncaught Test262Error: rounds to day (roundingMode = floor) Expected SameValue(«217123200000000000n», «217119600000000000n») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/round/roundingmode-halfCeil.js`
+  - test: uncaught Test262Error: rounds to day (roundingMode = halfCeil) Expected SameValue(«217209600000000000n», «217206000000000000n») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/round/roundingmode-halfEven.js`
+  - test: uncaught Test262Error: rounds to day (roundingMode = halfEven) Expected SameValue(«217209600000000000n», «217206000000000000n») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/round/roundingmode-halfExpand.js`
+  - test: uncaught Test262Error: rounds to day (roundingMode = halfExpand) Expected SameValue(«217209600000000000n», «217206000000000000n») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/round/roundingmode-halfFloor.js`
+  - test: uncaught Test262Error: rounds to day (roundingMode = halfFloor) Expected SameValue(«217209600000000000n», «217206000000000000n») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/round/roundingmode-halfTrunc.js`
+  - test: uncaught Test262Error: rounds to day (roundingMode = halfTrunc) Expected SameValue(«217209600000000000n», «217206000000000000n») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/round/roundingmode-trunc.js`
+  - test: uncaught Test262Error: rounds to day (roundingMode = trunc) Expected SameValue(«217123200000000000n», «217119600000000000n») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/round/smallestunit.js`
+  - test: uncaught Test262Error: equals method
+- `test/built-ins/Temporal/ZonedDateTime/prototype/round/string-shorthand-no-object-prototype-pollution.js`
+  - test: uncaught Test262Error: Object.prototype.roundingIncrement was looked up
+- `test/built-ins/Temporal/ZonedDateTime/prototype/round/throws-on-invalid-increments.js`
+  - test: uncaught Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- `test/intl402/Temporal/ZonedDateTime/prototype/round/dst-skipped-cross-midnight.js`
+  - test: uncaught Test262Error: 1919-03-30T11:45 rounds up to start of next day with halfExpand: day result: Expected SameValue(«30», «31») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/round/round-dst-boundaries.js`
+  - test: uncaught Test262Error: Expected SameValue(«"2000-10-29T16:00:00-08:00[America/Vancouver]"», «"2000-10-29T00:00:00-07:00[America/Vancouver]"») to be true
+
+## Temporal.toString formatting/rounding (18)
+
+- `test/built-ins/Temporal/Now/toStringTag/prop-desc.js`
+  - test: uncaught Test262Error: obj should have an own property @@toStringTag
+- `test/built-ins/Temporal/Now/toStringTag/string.js`
+  - test: uncaught Test262Error: Expected SameValue(«"[object Object]"», «"[object Temporal.Now]"») to be true
+- `test/intl402/Temporal/Instant/prototype/toString/timezone-offset.js`
+  - test: uncaught Test262Error: sub-minute offset Expected SameValue(«"1969-12-31T23:15:30-00:44"», «"1969-12-31T23:15:30-00:45"») to be true
+- `test/intl402/Temporal/PlainMonthDay/prototype/toString/calendarname-always.js`
+  - test: uncaught Test262Error: built-in Gregorian calendar for calendarName = always Expected SameValue(«"1972-05-02[u-ca=iso8601]"», «"1972-05-02[u-ca=gregory]"») to be true
+- `test/intl402/Temporal/PlainMonthDay/prototype/toString/calendarname-auto.js`
+  - test: uncaught Test262Error: built-in Gregorian calendar for calendarName = auto Expected SameValue(«"05-02"», «"1972-05-02[u-ca=gregory]"») to be true
+- `test/intl402/Temporal/PlainMonthDay/prototype/toString/calendarname-critical.js`
+  - test: uncaught Test262Error: built-in Gregorian calendar for calendarName = critical Expected SameValue(«"1972-05-02[!u-ca=iso8601]"», «"1972-05-02[!u-ca=gregory]"») to be true
+- `test/intl402/Temporal/PlainMonthDay/prototype/toString/calendarname-never.js`
+  - test: uncaught Test262Error: built-in Gregorian calendar for calendarName = never Expected SameValue(«"05-02"», «"1972-05-02"») to be true
+- `test/intl402/Temporal/PlainMonthDay/prototype/toString/calendarname-undefined.js`
+  - test: uncaught Test262Error: default calendarName option is auto with built-in Gregorian calendar Expected SameValue(«"05-02"», «"1972-05-02[u-ca=gregory]"») to be true
+- `test/intl402/Temporal/PlainMonthDay/prototype/toString/calendarname-wrong-type.js`
+  - test: uncaught Test262Error: object with toString Expected SameValue(«"05-02"», «"1972-05-02[u-ca=gregory]"») to be true
+- `test/intl402/Temporal/PlainMonthDay/prototype/toString/options-undefined.js`
+  - test: uncaught Test262Error: default calendarName option is auto Expected SameValue(«"05-02"», «"1972-05-02[u-ca=gregory]"») to be true
+- `test/intl402/Temporal/PlainYearMonth/prototype/toString/calendarname-never.js`
+  - test: uncaught Test262Error: built-in Gregorian calendar for calendarName = never Expected SameValue(«"2000-05"», «"2000-05-01"») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/toString/calendarname-always.js`
+  - test: uncaught Test262Error: built-in Gregorian calendar for calendarName = always Expected SameValue(«"1970-01-01T01:01:01.987654321+00:00[UTC][u-ca=iso8601]"», «"1970-01-01T01:01:01.987654321+00:00[UTC][u-ca=gregory]"») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/toString/calendarname-auto.js`
+  - test: uncaught Test262Error: built-in Gregorian calendar for calendarName = auto Expected SameValue(«"1970-01-01T01:01:01.987654321+00:00[UTC]"», «"1970-01-01T01:01:01.987654321+00:00[UTC][u-ca=gregory]"») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/toString/calendarname-critical.js`
+  - test: uncaught Test262Error: built-in Gregorian calendar for calendarName = critical Expected SameValue(«"1970-01-01T01:01:01.987654321+00:00[UTC][!u-ca=iso8601]"», «"1970-01-01T01:01:01.987654321+00:00[UTC][!u-ca=gregory]"») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/toString/calendarname-undefined.js`
+  - test: uncaught Test262Error: default calendarName option is auto with built-in Gregorian calendar Expected SameValue(«"1970-01-01T01:01:01.987654321+00:00[UTC]"», «"1970-01-01T01:01:01.987654321+00:00[UTC][u-ca=gregory]"») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/toString/calendarname-wrong-type.js`
+  - test: uncaught Test262Error: object with toString Expected SameValue(«"2001-09-09T01:46:40.987654321+00:00[UTC]"», «"2001-09-09T01:46:40.987654321+00:00[UTC][u-ca=gregory]"») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/toString/options-undefined.js`
+  - test: uncaught Test262Error: default show options are auto, precision is auto, and no rounding Expected SameValue(«"2000-05-02T12:34:56.98765+00:00[UTC]"», «"2000-05-02T12:34:56.98765+00:00[UTC][u-ca=gregory]"») to be true
+- `test/intl402/Temporal/ZonedDateTime/prototype/toString/timezone.js`
+  - test: uncaught Test262Error: 1970-01-01T00:00:00+00:00[UTC] Expected SameValue(«false», «true») to be true
+
+## extreme epoch nanoseconds beyond signed 64-bit BigInt (5)
+
+- `test/built-ins/Temporal/Instant/prototype/toString/rounding-direction.js`
+  - test: uncaught Test262Error: Rounding down is towards the Big Bang, not the epoch or 1 BCE Expected SameValue(«"1961-12-03T11:00:56Z"», «"-000099-12-15T12:00:00Z"») to be true
+- `test/built-ins/Temporal/Instant/prototype/toString/year-format.js`
+  - test: uncaught Test262Error: large negative year formatted as 6-digit Expected SameValue(«"1712-11-26T19:44:21.461981184Z"», «"-100000-07-01T21:30:36Z"») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/toString/rounding-direction.js`
+  - test: uncaught Test262Error: Rounding down is towards the Big Bang, not the epoch or 1 BCE Expected SameValue(«"1961-12-03T11:00:56+00:00[UTC]"», «"-000099-12-15T12:00:00+00:00[UTC]"») to be true
+- `test/built-ins/Temporal/ZonedDateTime/prototype/toString/year-format.js`
+  - test: uncaught Test262Error: large negative year formatted as 6-digit Expected SameValue(«"1712-11-26T19:44:21.461981184+00:00[UTC]"», «"-100000-07-01T21:30:36+00:00[UTC]"») to be true
+- `test/intl402/Temporal/PlainMonthDay/prototype/toString/year-format.js`
+  - test: uncaught Test262Error: large negative year formatted as 6-digit Expected SameValue(«"12-03"», «"-100000-12-03[u-ca=gregory]"») to be true
+
