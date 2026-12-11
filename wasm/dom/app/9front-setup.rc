@@ -1,0 +1,43 @@
+#!/bin/rc
+# Bring the 9front side of the demo up from nothing.
+#
+#	mounts the host repo and the DOM
+#	compiles the native clients into $BUILD, installs into $BIN
+#	starts domfs on /mnt/dom
+#
+# Binaries go on PATH (/usr/scott/bin/amd64 is bound into /bin), never
+# in /tmp: only the .6 objects land in a build directory, and they are
+# removed after linking.
+#
+# domfs stops with:  echo quit > /mnt/dom/ctl
+#
+# Run as: rc /n/repo/harvey-wasm/wasm/dom/app/9front-setup.rc
+# (the repo mount has to exist first; see the first two lines below).
+
+HOST=tcp!192.168.2.2
+SRC=/n/repo/harvey-wasm/wasm/dom/app
+BIN=/usr/scott/bin/amd64
+BUILD=/usr/scott/build/dom
+
+mkdir -p /n/repo /n/dom $BIN $BUILD >[2]/dev/null
+mkdir -p /mnt/dom >[2]/dev/null
+# a stopped server leaves the client's mount pointing at a closed
+# channel: every access then says "i/o on hungup channel"
+unmount /mnt/dom >[2]/dev/null
+rm -f /srv/repo /srv/dom /srv/domfs
+srv -q -c $HOST!5640 repo /n/repo
+srv -q -c $HOST!5642 dom /n/dom
+
+cd $BUILD
+rm -f *.6
+
+6c $SRC/domcat.c || exit domcat
+6l -o $BIN/domcat domcat.6 || exit domcat
+6c $SRC/genwait.c || exit genwait
+6l -o $BIN/genwait genwait.6 || exit genwait
+6c $SRC/domfs.c || exit domfs
+6l -o $BIN/domfs domfs.6 /amd64/lib/lib9p.a /amd64/lib/libthread.a || exit domfs
+rm -f *.6
+
+$BIN/domfs /n/dom /mnt/dom &
+echo ready $BIN

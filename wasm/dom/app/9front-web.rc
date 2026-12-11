@@ -1,0 +1,20 @@
+#!/bin/rc
+# Serve webfs over 9P, so a page's fetch is a read of this machine's
+# web namespace rather than the host's network.
+#
+#	rc /n/repo/harvey-wasm/wasm/dom/app/9front-web.rc
+#	DOMWEB=tcp!192.168.2.202!5647 node old/run.js 127.0.0.1!5643
+#
+# The tree is webfs(4): clone gives a connection, ctl takes the URL,
+# body is the response. exportfs wraps it in 9P for the page host.
+
+mkdir -p /mnt/web
+ls /mnt/web/clone >[2]/dev/null
+if(! ~ $status ''){
+	webfs -m /mnt/web -s webfs >[2]/dev/null &
+	sleep 1
+}
+netstat -n | grep 5647 >[2]/dev/null
+if(! ~ $status '')
+	aux/listen1 -t tcp!*!5647 /bin/exportfs -r /mnt/web &
+echo web: webfs at /mnt/web, exported on tcp!*!5647
