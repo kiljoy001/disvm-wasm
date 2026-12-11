@@ -15,6 +15,9 @@
  * empty /ui/count and /ui/inc.  The applet's own #D root does not show
  * /draw at all, so the widget tree is reachable only through the binds.
  */
+#ifdef WASM_NET
+#include "export.h"
+#endif
 #include "dat.h"
 #include "fns.h"
 #include "error.h"
@@ -421,6 +424,12 @@ uiwait(void)
 
 	armed = 0;
 	for(;;){
+#ifdef WASM_NET
+		if(p9_net_takeclick()){
+			draw_press(0);
+			return;
+		}
+#endif
 		if(host_event_read(ev) <= 0)
 			continue;
 		if(ev[0] == 0){
@@ -436,6 +445,9 @@ uiwait(void)
 				if(armed && draw_hit(x, y)){
 					armed = 0;
 					mouseprev = b;
+#ifdef WASM_NET
+					p9_net_click();
+#endif
 					return;
 				}
 				armed = 0;

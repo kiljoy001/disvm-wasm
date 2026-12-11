@@ -134,6 +134,15 @@ the COOP/COEP headers that `SharedArrayBuffer` needs.  The firmware uses
 `Atomics.wait` in the worker, so the VM can park on an event read while the
 page stays live.
 
+## The net profile: mount the device
+
+The same runner has a network profile.  `WASM_PROFILE=net python3
+wasm/build_wasm.py` links the 9P export tree and the socket transport;
+`node wasm/net/host.js` serves the canvas over WebSocket and the namespace
+over TCP, so a Plan 9 machine can `srv -c tcp!host!5641 app /n/app` and read
+`/n/app/count/text` or write `/n/app/inc/event` to click the drawn button.
+The six-import audit is unchanged.  See [`net/README.md`](net/README.md).
+
 ## Toolchain invocation
 
 The compiler is `clang-23` (the default `/usr/local/bin/clang` is a build

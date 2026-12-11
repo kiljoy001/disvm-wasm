@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>backplane — a plan 9 device in a browser</title>
+<style>
+	body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: #f6f4ef; color: #222; }
+	main { max-width: 680px; margin: 8vh auto; padding: 0 1rem; }
+	canvas { display: block; width: 640px; height: 360px; image-rendering: pixelated;
+		border: 1px solid #ddd; border-radius: 8px; background: #f6f4ef; outline: none; }
+	pre { font: 12px/1.45 ui-monospace, monospace; color: #666; white-space: pre-wrap; }
+	h1 { font-size: 15px; font-weight: 600; letter-spacing: .02em; color: #6b665c; margin: 0 0 .6rem; }
+	p.note { font-size: 13px; color: #6b665c; margin: .8rem 0 0; }
+	code { font-family: ui-monospace, monospace; font-size: 12px; color: #4a4a4a; }
+</style>
+</head>
+<body>
+<main>
+	<h1>a plan 9 device, rendered in a browser</h1>
+	<canvas id="screen" width="320" height="180" tabindex="0"></canvas>
+	<pre id="log"></pre>
+	<p class="note">Not a DOM tree. The pixels come from a framebuffer owned by <code>#D</code>
+	in a C Dis VM. A Plan 9 machine can mount the same namespace:
+	<code>srv -q -c tcp!host!5640 app /n/app</code>.</p>
+</main>
+<script src="browser.js"></script>
+</body>
+</html>

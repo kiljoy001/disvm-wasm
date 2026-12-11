@@ -25,10 +25,12 @@ PURG = Path(os.environ.get("PURGATORIO", ROOT.parent / "purgatorio"))
 PROFILE = os.environ.get("WASM_PROFILE", "demo")
 MODDIR = Path(os.environ.get(
 	"WASM_MODULES",
-	str(ROOT / ("wasm/testmods" if PROFILE == "test" else "wasm/modules"))))
+	str(ROOT / {"test": "wasm/testmods", "net": "wasm/modules"}
+	    .get(PROFILE, "wasm/modules"))))
 OUT = Path(os.environ.get(
 	"WASM_OUT",
-	str(ROOT / ("build/wasm-test" if PROFILE == "test" else "build/wasm-emu"))))
+	str(ROOT / {"test": "build/wasm-test", "net": "build/wasm-net"}
+	    .get(PROFILE, "build/wasm-emu"))))
 CC = os.environ.get("WASM_CC") or shutil.which("clang-23") or "clang"
 LD = os.environ.get("WASM_LD") or shutil.which("wasm-ld") or "wasm-ld"
 
@@ -44,6 +46,10 @@ proc pgrp qio sysfile
 
 # The browser host (#D), the machine glue and the freestanding C library.
 HOST = ["draw", "devbridge", "devtab", "wasmhost", "stubs", "libc", "rt"]
+
+# The 9P server: libixp's wire codec plus the export tree and transport.
+P9 = ["p9", "net", "export"]
+P9LIB = ["message", "convert"]
 
 # purgatorio's own fmt/conv implementation: portable, no host calls.
 LIB9 = """
@@ -70,6 +76,8 @@ def cflags() -> list[str]:
         "-ffunction-sections", "-fdata-sections",
         "-Oz",
         "-DEMU", "-DROOT=\"/dis\"", "-DUSE_FPdbleword",
+        *(["-DWASM_NET", "-I", str(ROOT / "wasm/9p")]
+          if PROFILE == "net" else []),
         # Real C error jumps: LLVM lowers setjmp/longjmp to the
         # WebAssembly exception-handling instructions and calls the
         # runtime in rt.c (tag.S defines the __c_longjmp tag).
@@ -159,6 +167,11 @@ def sources() -> list[Path]:
         files.append(PURG / "lib9" / f"{name}.c")
     for name in HOST:
         files.append(ROOT / "wasm/emu" / f"{name}.c")
+    if PROFILE == "net":
+        for name in P9:
+            files.append(ROOT / "wasm/9p" / f"{name}.c")
+        for name in P9LIB:
+            files.append(ROOT / "wasm/9p/libixp" / f"{name}.c")
     files.append(ROOT / "wasm/emu/tag.S")
     files.append(gen_modules())
     missing = [f for f in files if not f.exists()]
@@ -184,8 +197,16 @@ def main() -> None:
         else:
             tag = "ws"
         obj = OUT / (tag + "_" + src.stem + ".o")
+        extra = []
+        if PROFILE == "net" and src.parent in (ROOT / "wasm/9p",
+                                               ROOT / "wasm/9p/libixp"):
+            extra = ["-I", str(ROOT / "wasm/9p"),
+                     "-I", str(ROOT / "wasm/9p/libixp"),
+                     "-I", str(ROOT / "wasm/9p/compat")]
+            if src.name == "p9.c":
+                extra.append("-DP9_WASM")
         src = local_source(src)
-        r = subprocess.run([CC, *cflags(), "-c", str(src), "-o", str(obj)],
+        r = subprocess.run([CC, *cflags(), *extra, "-c", str(src), "-o", str(obj)],
                            capture_output=True, text=True)
         if r.returncode != 0:
             failed.append((src, r.stderr))
@@ -204,6 +225,11 @@ def main() -> None:
         "--export-memory",
         "--export=disvm_start", "--export=disvm_nmodules",
         "--export=disvm_modname", "--export=disvm_exitmsg",
+        *(["--export=p9_net_init", "--export=p9_net_conn",
+           "--export=p9_net_scratch", "--export=p9_net_feed",
+           "--export=p9_net_step", "--export=p9_net_out",
+           "--export=p9_net_close", "--export=p9_net_clickpending"]
+          if PROFILE == "net" else []),
         "--initial-memory=33554432", "--max-memory=268435456",
         *map(str, objs), "-o", str(wasm),
     ], capture_output=True, text=True)
