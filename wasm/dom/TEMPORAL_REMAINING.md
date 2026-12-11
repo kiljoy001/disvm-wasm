@@ -1,10 +1,9 @@
 # Temporal remaining failures and causes
 
-Baseline: full run `full161.json` (2026-12-11). built-ins/Temporal **532**,
-intl402/Temporal **257**; 15 tests fixed and 2 regressions relative to
-`full160`. The two regressions (PlainMonthDay non-ISO getters) and a further
-set of PlainMonthDay reference-year fixes are in the tree but not yet in a
-full run; see the note at the bottom.
+Baseline: full run `full165.json` (2026-12-11). built-ins/Temporal **472**,
+intl402/Temporal **238**; 14 tests fixed and 1 regression relative to
+`full164` (the regression, `PlainYearMonth/from/reference-day-chinese`, is a
+Chinese leap-month code check and is fixed in the tree after that run).
 
 The largest groups at that point:
 
