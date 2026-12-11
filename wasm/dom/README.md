@@ -894,13 +894,13 @@ The whole checkout runs too:
 % python3 run262.py --full --jobs 16 --timeout 8
 53054 tests from 5 directories, 16 job(s)
 
-exec  pass 36402  fail 11366
+exec  pass 36646  fail 11120
 parse pass 4590  fail 5
 skip  0
-compile-fail 597  timeout 93  parse-fail 5  error 1
+compile-fail 597  timeout 95  parse-fail 5  error 1
 ```
 
-That is 36,402 of 47,768 executable tests (76.2%). The timeout policy is
+That is 36,646 of 47,766 executable tests (76.7%). The timeout policy is
 one fixed rule baked into `run262.py`: 8 s per test, except the generated
 RegExp stress suites (`property-escapes/generated`, `unicodeSets/generated`)
 which get 45 s because their inputs take that long to build; `--timeout`
