@@ -90,3 +90,17 @@ correct (446 canonical zones, sorted, deduplicated).
 5. Non-ISO `PlainMonthDay/from` residuals: leap-month constrain fallback
    (M02L-30 -> M02-30), chinese calendar date mapping, and field validation
    order (`fields-*`).
+
+## Duration precision family (blocked, full210)
+
+`built-ins/Temporal/Duration/{from,add,subtract,compare,round,total}/`
+`*precision-exact-numerical-values*` and `precision-exact-mathematical-values`
+need mathematical (float64) duration fields: the tests use values such as
+`microseconds: 4503599627370495_000000` (~4.5e21), whose nanosecond total
+(~9e24) exceeds the signed 64-bit `big` used by `Dur`. The range check must be
+done in doubles against 2^53 seconds, and `balance()`/`total()` must keep
+float64 rounding (e.g. 9007199254740991975 ms rounds to 9007199254740992000
+and must throw). Unblocking requires repacking `Dur` time fields (or a
+parallel real-valued path in `tdreaddur`/`tdbalance`/`tdchkdur`) plus
+real-based `CreateDateDurationRecord` checks for the `relativeTo` calendar
+part (days < 2^32 after years/months/weeks normalization).
