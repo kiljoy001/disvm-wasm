@@ -57,6 +57,7 @@ HARVEY=/path/to/harvey
 python3 wasm/build_modules.py                  # 32-bit Limbo -> wasm/modules, wasm/testmods
 python3 wasm/build_wasm.py                     # demo wasm: only domcount_ui.dis
 WASM_PROFILE=test python3 wasm/build_wasm.py   # test wasm: hello + containment
+python3 wasm/run_conformance.py                # C VM conformance corpus on wasm32
 node wasm/demo/test_demo.js                    # real headless Chromium clicks
 ```
 
@@ -112,16 +113,18 @@ Final wasm budgets from the extraction:
 | item | final |
 |---|---|
 | firmware | **112 lines / 3,474 bytes** (budget ~150 lines) |
-| demo wasm | **127,738 bytes** |
-| test wasm | **129,271 bytes** |
+| demo wasm | **141,661 bytes** |
+| test wasm | **143,277 bytes** |
 | #D (`wasm/emu/devbridge.c`) | **563 lines** |
 | drawn UI (`wasm/emu/draw.c` + `.h`) | **193 + 27 lines** |
-| entry/binds (`wasm/emu/wasmhost.c`) | **258 lines** |
+| entry/binds (`wasm/emu/wasmhost.c`) | **268 lines** |
 | freestanding libc | 708 lines |
-| emu host stubs | 397 lines |
+| emu host stubs | 354 lines |
 
 The demo build embeds only `domcount_ui.dis` and excludes `bind`; the test
 profile adds `hello.dis`, `contain.dis` and `bind` for the containment proof.
+The conformance profile adds the full `$Math` implementation and the shared
+C#/Limbo fixture corpus; see [`wasm/conformance/README.md`](wasm/conformance/README.md).
 Every linked source file is listed with its reason in
 [`wasm/README.md`](wasm/README.md).
 

@@ -49,17 +49,21 @@ the ring, because the VM is allowed to block.
 
 ## What is portable
 
-wasm32 is ILP32, so the Dis word size, the pointer size and the shipped 32-bit
-`libinterp/sysmod.h` already agree.  The `CANONICAL`/`Ref32` conversion from
-the ARM64 tree is not used: there is no thunk table and no generated `runt.h`.
+wasm32 is ILP32, so the Dis word size and pointer size agree with the
+committed canonic 32-bit builtin table `emu/gen/sysmod.h`.  The
+`CANONICAL`/`Ref32` conversion from the ARM64 tree is not used: there is no
+thunk table and no generated `runt.h`.
 
-The build also does not link the whole VM.  `build_wasm.py` has two profiles:
+The build also does not link the whole VM.  `build_wasm.py` has three profiles:
 
 * `demo` (default): only `wasm/modules/domcount_ui.dis` is embedded.
   `$Sys` contains only `open`, `read`, `write`, `sprint` and `print`.
 * `test`: embeds `wasm/testmods/hello.dis` and `contain.dis`, and adds
   `bind` so the containment test can attempt a bind.  This is a separate
   artifact, not the demo.
+* `conformance`: embeds `wasm/conformance/mods/*.dis`, a wider `$Sys` table
+  and the full `$Math`/fdlibm implementation for the cross-VM conformance
+  corpus in [`conformance/README.md`](conformance/README.md).
 
 `--gc-sections` drops everything the selected modules cannot reach.  The
 import audit is the guard against silently linking a missing C function: if a
@@ -126,6 +130,7 @@ python3 wasm/build_wasm.py                    # demo wasm
 WASM_PROFILE=test python3 wasm/build_wasm.py  # hello + containment wasm
 WASM=build/wasm-test/disvm.wasm node wasm/run_node.js hello.dis 0
 WASM=build/wasm-test/disvm.wasm node wasm/run_node.js contain.dis 1
+python3 wasm/run_conformance.py               # C VM conformance corpus
 node wasm/demo/test_demo.js                   # real headless Chromium clicks
 ```
 
@@ -165,14 +170,15 @@ section and fails if the set is not the six functions above.
 | item | final |
 |---|---|
 | firmware.js | 112 lines / 3,474 bytes |
-| demo wasm | 127,738 bytes |
-| test wasm | 129,271 bytes |
+| demo wasm | 141,661 bytes |
+| test wasm | 143,277 bytes |
+| conformance wasm | 200,885 bytes |
 | #D (`devbridge.c`) | 563 lines |
 | draw (`draw.c` + `draw.h`) | 193 + 27 lines |
-| entry/binds (`wasmhost.c`) | 258 lines |
+| entry/binds (`wasmhost.c`) | 268 lines |
 | device table (`devtab.c`) | 24 lines |
 | freestanding libc (`libc.c`) | 708 lines |
-| emu host stubs (`stubs.c`) | 397 lines |
+| emu host stubs (`stubs.c`) | 354 lines |
 | SjLj runtime (`rt.c` + `tag.S`) | 66 + 7 lines |
 | demo applet (`domcount_ui.dis`) | 646 bytes |
 | containment test (`contain.dis`) | 1,222 bytes |
@@ -255,6 +261,21 @@ unreachable functions.
 | `vseprint.c` | format-to-buffer |
 | `vsnprint.c` | format-to-buffer |
 
+### libmath (3, or all of libmath/fdlibm in conformance)
+
+| file | why |
+|---|---|
+| `dtoa.c` | floating-point digit generation for `%g`/`%f`/`%e` |
+| `g_fmt.c` | general double formatting |
+| `gfltconv.c` | lib9 `%g`/`%G`/`%e`/`%f` formatter handler |
+| `fdlibm/*.c` + `math.c` + `blas`/`fdim`/`gemm`/`pow10` | conformance profile only: full `$Math` and math builtins |
+
+`build_wasm.py` compiles local patched copies of `dis.c`, `xec.c`, `dec.c`,
+`load.c`, `runt.c` and `dtoa.c` into the output directory; the patches remove
+wasm's single-thread handoff, guard integer-divide and nil-dereference traps,
+bound the module reader against malformed images, and resolve the `strtod`
+signature conflict with the freestanding libc.
+
 ### host (7 + tag)
 
 | file | why |
@@ -270,8 +291,9 @@ unreachable functions.
 | `modules/*.dis` | the applet(s) for the selected profile |
 
 The stock original remains in the Online_Resume tree and is not passed to this
-linker.  The only applets embedded here are `modules/domcount_ui.dis` (demo)
-and `testmods/{hello,contain}.dis` (the separate test profile).
+linker.  The only applets embedded here are `modules/domcount_ui.dis` (demo),
+`testmods/{hello,contain}.dis` (the separate test profile) and the
+`conformance/mods/*.dis` corpus (the conformance profile).
 
 ## Verification
 
@@ -286,6 +308,10 @@ contain: traversal refused: file does not exist
 contain: raw bind refused: file does not exist
 contain: bound /ui/count/text ok
 ```
+
+The conformance corpus (`python3 wasm/run_conformance.py`) runs the shared
+C#/Limbo fixtures plus malformed-image seeds; see
+[`conformance/README.md`](conformance/README.md).
 
 Headless Chromium, real CDP mouse events on the drawn button:
 

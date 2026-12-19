@@ -278,60 +278,17 @@ modstatus(REG *r, char *msg, int n)
 
 /* ---- libm ---- */
 
-double	__ieee754_acos(double x) { USED(x); return 0; }
-double	__ieee754_acosh(double x) { USED(x); return 0; }
-double	__ieee754_asin(double x) { USED(x); return 0; }
-double	__ieee754_atanh(double x) { USED(x); return 0; }
-double	__ieee754_atan2(double x, double y) { USED(x); USED(y); return 0; }
-double	__ieee754_cosh(double x) { USED(x); return 0; }
-double	__ieee754_exp(double x) { USED(x); return 0; }
-double	__ieee754_fmod(double x, double y) { USED(x); USED(y); return 0; }
-double	__ieee754_hypot(double x, double y) { USED(x); USED(y); return 0; }
-double	__ieee754_j0(double x) { USED(x); return 0; }
-double	__ieee754_j1(double x) { USED(x); return 0; }
-double	__ieee754_jn(int n, double x) { USED(n); USED(x); return 0; }
-double	__ieee754_lgamma_r(double x, int *s) { USED(x); if(s) *s = 1; return 0; }
-double	__ieee754_log(double x) { USED(x); return 0; }
-double	__ieee754_log10(double x) { USED(x); return 0; }
-double	__ieee754_pow(double x, double y) { USED(x); USED(y); return 0; }
-double	__ieee754_remainder(double x, double y) { USED(x); USED(y); return 0; }
-double	__ieee754_sinh(double x) { USED(x); return 0; }
-double	__ieee754_sqrt(double x) { USED(x); return 0; }
-double	__ieee754_y0(double x) { USED(x); return 0; }
-double	__ieee754_y1(double x) { USED(x); return 0; }
-double	__ieee754_yn(int n, double x) { USED(n); USED(x); return 0; }
-double	asinh(double x) { USED(x); return 0; }
-double	cbrt(double x) { USED(x); return 0; }
-double	copysign(double x, double y) { USED(x); USED(y); return 0; }
-double	erf(double x) { USED(x); return 0; }
-double	erfc(double x) { USED(x); return 0; }
-double	expm1(double x) { USED(x); return 0; }
-double	fdim(double x, double y) { USED(x); USED(y); return 0; }
-double	finite(double x) { USED(x); return 1; }
-double	fmax(double x, double y) { USED(x); USED(y); return 0; }
-double	fmin(double x, double y) { USED(x); USED(y); return 0; }
-int	gfltconv(Fmt *f) { USED(f); return 0; }
-int	ilogb(double x) { USED(x); return 0; }
-double	log1p(double x) { USED(x); return 0; }
-double	nextafter(double x, double y) { USED(x); USED(y); return 0; }
-double	rint(double x) { USED(x); return 0; }
-double	scalbn(double x, int n) { USED(x); USED(n); return 0; }
-double	ipow10(int n) { USED(n); return 1; }
-double	dot(int n, double *x, double *y) { USED(n); USED(x); USED(y); return 0; }
-void	gemm(int a, int b, int c, int d, int e, double f,
-             double *g, int h, double *i, int j, double k, double *l, int m)
-{
-	USED(a); USED(b); USED(c); USED(d); USED(e); USED(f);
-	USED(g); USED(h); USED(i); USED(j); USED(k); USED(l); USED(m);
-}
-double	norm1(int n, double *x) { USED(n); USED(x); return 0; }
-double	norm2(int n, double *x) { USED(n); USED(x); return 0; }
-int	iamax(int n, double *x) { USED(n); USED(x); return 0; }
+/* libinterp/math.c and its %g/%f/%e formatter use purgatorio's fdlibm
+ * and libmath sources for everything except the FPU control shims and sqrt,
+ * which fdlibm only exposes as __ieee754_sqrt. */
+double	__ieee754_sqrt(double x);
+double	__ieee754_pow(double x, double y);
+double	sqrt(double x) { return __ieee754_sqrt(x); }
+double	pow(double x, double y) { return __ieee754_pow(x, y); }
 ulong	FPcontrol(ulong set, ulong mask) { USED(set); USED(mask); return 0; }
 ulong	FPstatus(ulong set, ulong mask) { USED(set); USED(mask); return 0; }
 ulong	getFPstatus(void) { return 0; }
 ulong	getFPcontrol(void) { return 0; }
-char	*g_fmt(char *b, double x, int n) { USED(x); USED(n); if(b) b[0]=0; return b; }
 
 void
 nexterror(void)
