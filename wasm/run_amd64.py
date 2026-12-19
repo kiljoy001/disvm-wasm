@@ -5,13 +5,10 @@
     python3 wasm/run_amd64.py --no-build alt.dis channels.dis
 
 The runner is built by wasm/build_amd64.py from the canonical-refs patched
-purgatorio sources plus the wasm host layer and gen_thunks.py.  The default
-module set is the core conformance group that passes on the canonical amd64
-host (including channels/alts, GC, scheduler, stack, printing/formatting and
-the formatting-overflow regression).  Like the ARM64 canonical runner, it does
-not yet cover the full corpus ($Math and some 64-bit-host loader/varargs
-paths are still outside the canonical patch); these are documented gaps, not
-silent skips: any selected module is checked byte-for-byte and must exit 0.
+purgatorio sources plus the wasm host layer and gen_thunks.py.  By default it
+runs the whole conformance corpus, including the malformed-image loader cases,
+$Math, div/nil traps, instruction-budget limit, formatting and #D I/O; every
+module is checked byte-for-byte and for its exit message.
 """
 from __future__ import annotations
 
@@ -26,17 +23,6 @@ EXPECTED = ROOT / "wasm/conformance/expected"
 OUT = ROOT / "build/wasm-amd64"
 RUNNER = OUT / "disvm-amd64"
 
-DEFAULT_MODULES = [
-    "alt.dis",
-    "bigprint.dis",
-    "channels.dis",
-    "exctest32.dis",
-    "fmtverbs32.dis",
-    "fuzz-fmt-overflow.dis",
-    "gc.dis",
-    "scheduler.dis",
-    "stack.dis",
-]
 
 
 def parse_marker(stderr: str) -> tuple[int, str, int] | None:
@@ -67,7 +53,7 @@ def main(argv: list[str]) -> int:
         else:
             chosen.append(args[i]); i += 1
     if not chosen:
-        chosen = DEFAULT_MODULES
+        chosen = [p.name for p in sorted(MODS.glob("*.dis"))]
     if not no_build:
         r = subprocess.run([sys.executable, str(ROOT / "wasm/build_amd64.py")],
                            cwd=ROOT)
@@ -91,9 +77,11 @@ def main(argv: list[str]) -> int:
         expected_out = out_path.read_bytes() if out_path.exists() else b""
         exit_path = EXPECTED / f"{stem}.exit"
         expected_exit = exit_path.read_text().rstrip("\n") if exit_path.exists() else ""
+        budget_path = EXPECTED / f"{stem}.budget"
+        budget = budget_path.read_text().strip() if budget_path.exists() else "0"
         try:
-            r = subprocess.run([str(RUNNER), str(mod)], cwd=ROOT, env=env,
-                               capture_output=True, timeout=15)
+            r = subprocess.run([str(RUNNER), str(mod), budget], cwd=ROOT,
+                               env=env, capture_output=True, timeout=15)
         except subprocess.TimeoutExpired:
             print(f"FAIL amd64 {mod.name}: timeout")
             failures += 1

@@ -23,9 +23,9 @@ extern int disvm_start_blob(int);
 extern int disvm_fuzz_buffer(void);
 extern int disvm_fuzz_capacity(void);
 extern int disvm_fuzz_parse(int);
+#endif
 extern int disvm_set_instruction_budget(int);
 extern int disvm_limit_hit(void);
-#endif
 #ifdef HAVE_REF32
 extern uchar *refbase;
 extern void *sbrk(ulong);
@@ -102,7 +102,7 @@ main(int argc, char **argv)
 	uchar *fb;
 	int budget, parseonly;
 #else
-	(void)argc;
+	int budget;
 #endif
 	char *base;
 	int i, which, rc;
@@ -173,8 +173,11 @@ main(int argc, char **argv)
 #ifdef HAVE_REF32
 	refbase = (uchar*)sbrk(0);
 #endif
+	budget = argc > 2 ? myatoi(argv[2]) : 0;
+	if(budget > 0)
+		disvm_set_instruction_budget(budget);
 	rc = disvm_start(which, 0);
-	marker(rc, disvm_exitmsg(), 0);
+	marker(rc, disvm_exitmsg(), disvm_limit_hit());
 #endif
 	return 0;
 }

@@ -9,7 +9,7 @@ The suite covers:
   * wasm32 conformance corpus and test-profile smoke
   * loader mutation fuzzing and execution-budget fuzzing
   * native i386 ASan+UBSan corpus and libFuzzer coverage-guided loader fuzz
-  * native amd64 canonical-Ref32 core conformance
+  * native amd64 canonical-Ref32 conformance
   * differential C wasm vs C# disvm-sharp corpus and random Limbo cases
   * 9P server codec tests and net-profile host/client integration
   * 64-bit ARM64 canonical host execution under QEMU (when Harvey/QEMU exist)
@@ -181,7 +181,7 @@ def main(argv: list[str]) -> int:
         if rc:
             return rc
 
-    # 8. Native amd64 canonical 32-bit Dis core conformance.
+    # 8. Native amd64 canonical 32-bit Dis conformance.
     if not skip_amd64:
         rc = step("amd64 canonical host", [
             sys.executable, str(ROOT / "wasm/run_amd64.py"),

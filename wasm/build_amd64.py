@@ -5,12 +5,19 @@ This is the amd64 counterpart of wasm/run_arm64.py: purgatorio's include,
 libinterp and emu/port are copied to the build tree with
 emu/canonical-refs.patch applied, then combined with the freestanding
 wasm/emu host layer (#D/draw/devbridge/wasmhost) and the native Linux host
-calls in wasm/native/.  gen_thunks.py supplies the canonic 32-bit $Sys
-builtin thunks, and the generated runner embeds the conformance modules.
+calls in wasm/native/.  gen_thunks.py supplies the canonic 32-bit $Sys and
+$Math builtin thunks, using the committed 32-bit limbo tables
+(emu/gen/sysmod.h and emu/gen/mathmod.h), and the generated runner embeds
+the conformance modules.
 
-Two 64-bit-host fixes are applied to the staged copies:
-  * load.c canontod() uses 32-bit union words (unsigned long is 64-bit here)
-  * dtoa.c uses 32-bit word types so its Bigint arithmetic works on amd64
+The 64-bit-host fixes applied to the staged/local copies:
+  * load.c: canonic Ref32 conversions + the hardened loader checks
+  * xec.c: instruction budget, divide/nil guards (the canonical source
+    predates the wasm-local guards)
+  * dec.c: nil guard in DIND
+  * dtoa.c/dofmt.c: 32-bit word types and unsigned negation for 64-bit hosts
+  * dis.c: single-thread scheduler handoff and full entry-frame allocation
+  * math.c: registers MathmodtabCanon
 
     python3 wasm/build_amd64.py
 """
@@ -117,6 +124,134 @@ getcallerpc(void *v)
     (OUT / "libc.c").write_text(c.replace(old, new, 1))
 
 
+def patch_xec(stage: Path) -> None:
+    text = (stage / "libinterp/xec.c").read_text()
+    old = "#define Stmp\t*((WORD*)(R.FP+NREG*IBY2WD))\n"
+    new = old + "extern int wasm_instruction_budget;\nextern int wasm_limit_hit;\n"
+    if old not in text:
+        raise SystemExit("canonical xec.c Stmp macro not found")
+    text = text.replace(old, new, 1)
+    old = "\t\toptab[op]();\n\t} while(--R.IC != 0);"
+    new = (
+        "\t\toptab[op]();\n"
+        "\t\tif(wasm_instruction_budget >= 0 && --wasm_instruction_budget < 0) {\n"
+        "\t\t\twasm_limit_hit = 1;\n"
+        "\t\t\texits(\"instruction budget exceeded\");\n"
+        "\t\t}\n\t} while(--R.IC != 0);"
+    )
+    if old not in text:
+        raise SystemExit("canonical xec.c dispatch loop not found")
+    text = text.replace(old, new, 1)
+    replacements = {
+        "OP(divb) { B(d) = B(m) / B(s); }":
+            "OP(divb) { if(B(s) == 0) error(exZdiv); B(d) = B(m) / B(s); }",
+        "OP(divw) { W(d) = W(m) / W(s); }":
+            "OP(divw) { if(W(s) == 0 || (W(m) == (WORD)(-2147483647 - 1) && W(s) == -1)) error(exZdiv); W(d) = W(m) / W(s); }",
+        "OP(divl) { V(d) = V(m) / V(s); }":
+            "OP(divl) { if(V(s) == 0 || (V(m) == (LONG)0x8000000000000000ULL && V(s) == -1)) error(exZdiv); V(d) = V(m) / V(s); }",
+        "OP(modb) { B(d) = B(m) % B(s); }":
+            "OP(modb) { if(B(s) == 0) error(exZdiv); B(d) = B(m) % B(s); }",
+        "OP(modw) { W(d) = W(m) % W(s); }":
+            "OP(modw) { if(W(s) == 0 || (W(m) == (WORD)(-2147483647 - 1) && W(s) == -1)) error(exZdiv); W(d) = W(m) % W(s); }",
+        "OP(modl) { V(d) = V(m) % V(s); }":
+            "OP(modl) { if(V(s) == 0 || (V(m) == (LONG)0x8000000000000000ULL && V(s) == -1)) error(exZdiv); V(d) = V(m) % V(s); }",
+        "\ts /= (LONG)W(s);":
+            "\tif(W(s) == 0) error(exZdiv);\n\ts /= (LONG)W(s);",
+        "\ts /= (LONG)y;":
+            "\tif(y == 0) error(exZdiv);\n\ts /= (LONG)y;",
+        "\tl = L(s);\n\tB(d) = *(BYTE*)l->data;":
+            "\tl = L(s);\n\tif(l == H) error(exNilref);\n\tB(d) = *(BYTE*)l->data;",
+        "\tl = L(s);\n\tW(d) = *(WORD*)l->data;":
+            "\tl = L(s);\n\tif(l == H) error(exNilref);\n\tW(d) = *(WORD*)l->data;",
+        "\tl = L(s);\n\tV(d) = *(LONG*)l->data;":
+            "\tl = L(s);\n\tif(l == H) error(exNilref);\n\tV(d) = *(LONG*)l->data;",
+        "\tl = L(s);\n\tR.s = l->data;\n\tmovp();":
+            "\tl = L(s);\n\tif(l == H) error(exNilref);\n\tR.s = l->data;\n\tmovp();",
+        "\tl = L(s);\n\tF(d) = *(REAL*)l->data;":
+            "\tl = L(s);\n\tif(l == H) error(exNilref);\n\tF(d) = *(REAL*)l->data;",
+        "\tl = L(s);\n\tmemmove(R.d, l->data, W(m));":
+            "\tl = L(s);\n\tif(l == H) error(exNilref);\n\tmemmove(R.d, l->data, W(m));",
+        "\tl = L(s);\n\tR.s = l->data;\n\tmovmp();":
+            "\tl = L(s);\n\tif(l == H) error(exNilref);\n\tR.s = l->data;\n\tmovmp();",
+        "\tl = L(s);\n\tt = P2R(l->tail);":
+            "\tl = L(s);\n\tif(l == H) error(exNilref);\n\tt = P2R(l->tail);",
+    }
+    for old, new in replacements.items():
+        if old not in text:
+            raise SystemExit(f"canonical xec.c patch target missing: {old!r}")
+        text = text.replace(old, new)
+    (OUT / "xec.c").write_text(text)
+
+
+def patch_dec(stage: Path) -> None:
+    text = (stage / "libinterp/dec.c").read_text()
+    old = '#define DIND(reg, xxx) (uchar*)((uchar*)R2P(*(Ref32*)(R.reg+R.PC->xxx.i.f))+R.PC->xxx.i.s)'
+    new = '''#include "raise.h"
+static uchar*
+dind(uchar *base, Ref32 r, WORD off)
+{
+\tuchar *p;
+
+\tUSED(base);
+\tif(r == 0 || r == Refnil)
+\t\terror(exNilref);
+\tp = R2P(r);
+\tif(p == H || p == nil)
+\t\terror(exNilref);
+\treturn p + off;
+}
+#define DIND(reg, xxx) dind(R.reg, *(Ref32*)(R.reg+R.PC->xxx.i.f), R.PC->xxx.i.s)'''
+    if old not in text:
+        raise SystemExit("canonical dec.c DIND macro not found")
+    text = text.replace(old, new, 1)
+    (OUT / "dec.c").write_text(text)
+
+
+def patch_load(stage: Path) -> None:
+    dst = bw.local_source(PURG / "libinterp/load.c")
+    text = dst.read_text()
+    repl = {
+        "ip->d.imm = (WORD)&m->prog[ip->d.imm];":
+            "ip->d.imm = P2R(&m->prog[ip->d.imm]);",
+        "*(String**)si = s;": "*(Ref32*)si = P2R(s);",
+        "A(si) = ary;": "*(Ref32*)si = P2R(ary);",
+        "ary = A(si);": "ary = R2P(*(Ref32*)si);",
+        "sizeof(String*)": "sizeof(Ref32)",
+        "sizeof(Array*)": "sizeof(Ref32)",
+    }
+    for old, new in repl.items():
+        if old not in text:
+            raise SystemExit(f"hardened load.c canonical target missing: {old!r}")
+        text = text.replace(old, new)
+    old = "\tunion { double d; unsigned long ul[2]; } a;"
+    new = "\tunion { double d; unsigned int ul[2]; } a;"
+    if old not in text:
+        raise SystemExit("hardened load.c canontod union not found")
+    text = text.replace(old, new, 1)
+    old = '''\tm->ref = 1;
+\tm->path = s;
+\tm->origmp = H;
+\tm->name = strdup(s);
+\tif(m->name == nil) {
+\t\tfree(m);
+\t\terror(exNomem);
+\t}'''
+    new = '''\tm->ref = 1;
+\tm->path = strdup(s);
+\tm->origmp = H;
+\tm->name = strdup(s);
+\tif(m->path == nil || m->name == nil) {
+\t\tfree(m->path);
+\t\tfree(m->name);
+\t\tfree(m);
+\t\terror(exNomem);
+\t}'''
+    if old not in text:
+        raise SystemExit("hardened load.c newmod block not found")
+    text = text.replace(old, new, 1)
+    (OUT / "load.c").write_text(text)
+
+
 def prepare_runtime(stage: Path) -> None:
     gen = OUT / "gen"
     gen.mkdir(parents=True, exist_ok=True)
@@ -125,8 +260,9 @@ def prepare_runtime(stage: Path) -> None:
     gen_thunks.main([
         str(Path(gen_thunks.__file__)),
         str(stage / "libinterp/runt.h"),
-        str(stage / "libinterp/sysmod.h"),
+        str(ROOT / "emu/gen/sysmod.h"),
         str(gen),
+        str(ROOT / "emu/gen/mathmod.h"),
     ])
 
     # Canonic runt.c: register the generated thunk table and make nil
@@ -144,13 +280,18 @@ def prepare_runtime(stage: Path) -> None:
                           "ptr = (ulong*)REFP(*(Ref32*)va);")
     (gen / "runt.c").write_text(rtext)
 
-    # 32-bit DEFF word order on a 64-bit host.
-    ltext = (stage / "libinterp/load.c").read_text()
-    old = "\tunion { double d; unsigned long ul[2]; } a;"
-    new = "\tunion { double d; unsigned int ul[2]; } a;"
-    if old not in ltext:
-        raise SystemExit("canonical load.c canontod union not found")
-    (OUT / "load.c").write_text(ltext.replace(old, new, 1))
+    # math.c registers the canonic $Math thunk table.
+    mtext = (stage / "libinterp/math.c").read_text()
+    old = 'builtinmod("$Math", Mathmodtab, Mathmodlen);'
+    new = ('{ extern Runtab MathmodtabCanon[];\n'
+           '\t  builtinmod("$Math", MathmodtabCanon, 0); }')
+    if old not in mtext:
+        raise SystemExit("canonical math.c builtinmod not found")
+    (OUT / "math.c").write_text(mtext.replace(old, new, 1))
+
+    patch_xec(stage)
+    patch_dec(stage)
+    patch_load(stage)
 
     # Single cooperative interpreter thread, matching the wasm host, plus
     # the full entry-frame allocation fix found under ASan.
@@ -214,7 +355,7 @@ def cflags() -> list[str]:
         "-fno-builtin", "-fno-stack-protector", "-fno-tree-vectorize",
         "-fno-tree-slp-vectorize", "-fsigned-char", "-fcommon",
         "-U__linux__", "-DEMU", "-DROOT=\"/dis\"", "-DUSE_FPdbleword",
-        "-DHAVE_REF32",
+        "-DHAVE_REF32", "-DWASM_MATH",
         "-I", str(OUT),
         "-I", str(ROOT / "wasm/emu"),
         "-I", str(OUT / "purga/include"),
@@ -235,12 +376,16 @@ def main() -> None:
 
     srcs: list[Path] = []
     for n in bw.LIBINTERP:
-        if n == "math":
-            continue
         if n == "runt":
             srcs.append(OUT / "gen/runt.c")
         elif n == "load":
             srcs.append(OUT / "load.c")
+        elif n == "xec":
+            srcs.append(OUT / "xec.c")
+        elif n == "dec":
+            srcs.append(OUT / "dec.c")
+        elif n == "math":
+            srcs.append(OUT / "math.c")
         else:
             srcs.append(stage / "libinterp" / f"{n}.c")
     for n in bw.EMUPORT:
@@ -252,6 +397,10 @@ def main() -> None:
         srcs.append(bw.local_source(PURG / "lib9" / f"{n}.c"))
     for n in ("g_fmt", "gfltconv"):
         srcs.append(bw.local_source(PURG / "libmath" / f"{n}.c"))
+    for n in ("blas", "fdim", "gemm", "pow10"):
+        srcs.append(PURG / "libmath" / f"{n}.c")
+    for n in bw.FDLIBM:
+        srcs.append(PURG / "libmath/fdlibm" / f"{n}.c")
     srcs.append(OUT / "dtoa64.c")
     for n in ("draw", "devbridge", "devtab", "wasmhost", "stubs"):
         srcs.append(ROOT / "wasm/emu" / f"{n}.c")

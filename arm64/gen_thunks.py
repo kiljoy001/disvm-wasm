@@ -126,6 +126,10 @@ def tuple_name(fname: str, mname: str) -> str:
     return f"C_tup_{fname[2:]}_{mname}"
 
 
+def is_frame_type(name: str) -> bool:
+    return name.startswith("F_Sys_") or name.startswith("F_Math_")
+
+
 HAND = r'''
 /*
  * The module's nil reference is zero or Refnil (initmem); the runtime's
@@ -318,6 +322,7 @@ th_sprint(void *fp)
 
 def main(argv: list[str]) -> None:
     runt_h, sysmod_h, outdir = Path(argv[1]), Path(argv[2]), Path(argv[3])
+    mathmod_h = Path(argv[4]) if len(argv) > 4 else None
     text = runt_h.read_text()
     outdir.mkdir(parents=True, exist_ok=True)
 
@@ -327,7 +332,7 @@ def main(argv: list[str]) -> None:
         # Only the builtin frames and the types they embed by value are
         # needed; the other modules' structs (Draw, Crypt, ...) are not
         # linked and some of them use unions.
-        if name.startswith("F_Sys_") or name in BYVAL:
+        if is_frame_type(name) or name in BYVAL:
             structs[name] = parse_members(m.group(2))
 
     # ---- canonical structs ----
@@ -342,7 +347,7 @@ def main(argv: list[str]) -> None:
         lines.append("};\n")
     tuples = {}
     for name, mems in structs.items():
-        if not name.startswith("F_Sys_"):
+        if not is_frame_type(name):
             continue
         lines.append(f"typedef struct C_{name} C_{name};")
         lines.append(f"struct C_{name}\n{{")
@@ -422,11 +427,14 @@ def main(argv: list[str]) -> None:
           HAND]
 
     for name, mems in structs.items():
-        if not name.startswith("F_Sys_"):
+        if not is_frame_type(name):
             continue
-        base = name[len("F_Sys_"):]
-        if base in ("print", "fprint", "aprint", "sprint", "dirread"):
-            continue
+        if name.startswith("F_Sys_"):
+            base = name[len("F_Sys_"):]
+            if base in ("print", "fprint", "aprint", "sprint", "dirread"):
+                continue
+        else:
+            base = name[len("F_Math_"):]
         th.append(f"static void\nth_{base}(void *fp)\n{{")
         th.append(f"\tC_{name} *c = fp;")
         th.append(f"\t{name} f;")
@@ -479,20 +487,27 @@ def main(argv: list[str]) -> None:
                 th.append("\t}")
         th.append("}\n")
 
-    # ---- table, keeping the canonic sizes and maps ----
-    entries = re.findall(
-        r'^\s*"([^"]+)",(0x[0-9a-fA-F]+|\d+),(\w+),(\d+),(\d+),\{([^}]*)\},',
-        sysmod_h.read_text(), re.M)
-    if not entries:
-        raise SystemExit("no entries in " + str(sysmod_h))
+    # ---- tables, keeping the canonic 32-bit sizes and maps ----
+    def emit_table(path: Path, label: str) -> int:
+        entries = re.findall(
+            r'^\s*"([^"]+)",(0x[0-9a-fA-F]+|\d+),(\w+),(\d+),(\d+),\{([^}]*)\},',
+            path.read_text(), re.M)
+        if not entries:
+            raise SystemExit("no entries in " + str(path))
+        th.append("Runtab %s[] = {" % label)
+        for name, sig, fn, size, np, mp in entries:
+            base = fn.split("_", 1)[1]
+            th.append(f'\t"{name}",{sig},th_{base},{size},{np},{{{mp}}},')
+        th.append("\t0\n};")
+        return len(entries)
+
     th.append("typedef struct{char *name; long sig; void (*fn)(void*); "
               "int size; int np; uchar map[16];} Runtab;")
-    th.append("Runtab SysmodtabCanon[] = {")
-    for name, sig, fn, size, np, mp in entries:
-        th.append(f'\t"{name}",{sig},th_{name},{size},{np},{{{mp}}},')
-    th.append("\t0\n};")
+    nsys = emit_table(sysmod_h, "SysmodtabCanon")
+    nmath = emit_table(mathmod_h, "MathmodtabCanon") if mathmod_h else 0
     (outdir / "thunks.c").write_text("\n".join(th) + "\n")
-    print(f"thunks.c: {len(entries)} builtins, runt_canon.h")
+    extra = f", {nmath} math builtins" if mathmod_h else ""
+    print(f"thunks.c: {nsys} builtins{extra}, runt_canon.h")
 
 
 if __name__ == "__main__":
