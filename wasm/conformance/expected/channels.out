@@ -1,0 +1,8 @@
+t14 start
+t14 buffered 7
+t14 size1 8
+t14 spawn 42
+t14 chanstr hi
+t14 spawnstr hello
+t14 two 84
+t14 done

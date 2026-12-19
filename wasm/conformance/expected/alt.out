@@ -1,0 +1,9 @@
+t16 start
+t16 recv 5
+t16 arm2 6
+t16 wait 42
+t16 none wild
+t16 got 9
+t16 sent 9
+t16 str viaalt
+t16 done

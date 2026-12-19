@@ -41,6 +41,7 @@ Pgrp	*wasm_outerpgrp;
 extern	long	host_millisec(void);
 extern	void	host_sleep(int);
 extern	void	host_yield(void);
+extern	int	gfltconv(Fmt*);
 
 typedef struct Embedded Embedded;
 struct Embedded
@@ -227,6 +228,15 @@ disvm_start(int which, int contained)
 	quotefmtinstall();
 	chandevinit();
 	sysmodinit();
+#ifdef WASM_MATH
+	mathmodinit();
+#else
+	fmtinstall('g', gfltconv);
+	fmtinstall('G', gfltconv);
+	fmtinstall('e', gfltconv);
+	fmtinstall(0x00c9, gfltconv);
+	fmtinstall('f', gfltconv);
+#endif
 
 	app = outer_and_applet(contained);
 	up->env->pgrp = app;
