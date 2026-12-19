@@ -15,15 +15,21 @@
 extern long syscall(long, ...);
 extern void host_marker(char*);
 extern int disvm_start(int, int);
-extern int disvm_start_blob(int);
 extern int disvm_nmodules(void);
 extern char *disvm_modname(int);
 extern char *disvm_exitmsg(void);
+#ifdef WASM_FUZZ
+extern int disvm_start_blob(int);
 extern int disvm_fuzz_buffer(void);
 extern int disvm_fuzz_capacity(void);
 extern int disvm_fuzz_parse(int);
 extern int disvm_set_instruction_budget(int);
 extern int disvm_limit_hit(void);
+#endif
+#ifdef HAVE_REF32
+extern uchar *refbase;
+extern void *sbrk(ulong);
+#endif
 
 static int
 myatoi(char *s)
@@ -90,16 +96,30 @@ marker(int rc, char *msg, int limited)
 int
 main(int argc, char **argv)
 {
+#ifdef WASM_FUZZ
 	long fd, n;
 	uchar buf[64*1024];
 	uchar *fb;
+	int budget, parseonly;
+#else
+	(void)argc;
+#endif
 	char *base;
-	int i, which, budget, parseonly, rc;
+	int i, which, rc;
 
 	if(argc < 2){
 		fprint(2, "usage: disvm-native module.dis [budget]\n");
 		return 2;
 	}
+	base = baseof(argv[1]);
+	which = -1;
+	for(i = 0; i < disvm_nmodules(); i++)
+		if(strcmp(disvm_modname(i), base) == 0){
+			which = i;
+			break;
+		}
+
+#ifdef WASM_FUZZ
 	fd = syscall(5, argv[1], 0, 0);
 	if(fd < 0){
 		fprint(2, "open %s failed\n", argv[1]);
@@ -140,18 +160,21 @@ main(int argc, char **argv)
 
 	if(budget > 0)
 		disvm_set_instruction_budget(budget);
-
-	base = baseof(argv[1]);
-	which = -1;
-	for(i = 0; i < disvm_nmodules(); i++)
-		if(strcmp(disvm_modname(i), base) == 0){
-			which = i;
-			break;
-		}
 	if(which >= 0)
 		rc = disvm_start(which, 0);
 	else
 		rc = disvm_start_blob((int)n);
 	marker(rc, disvm_exitmsg(), disvm_limit_hit());
+#else
+	if(which < 0){
+		fprint(2, "no embedded module %s\n", base);
+		return 2;
+	}
+#ifdef HAVE_REF32
+	refbase = (uchar*)sbrk(0);
+#endif
+	rc = disvm_start(which, 0);
+	marker(rc, disvm_exitmsg(), 0);
+#endif
 	return 0;
 }

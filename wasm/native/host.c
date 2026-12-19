@@ -11,6 +11,11 @@
 #include <libc.h>
 
 extern long syscall(long, ...);
+#if defined(__x86_64__)
+#define NATIVE_WRITE 1
+#else
+#define NATIVE_WRITE 4
+#endif
 
 long
 host_millisec(void)
@@ -50,7 +55,7 @@ host_console(void *p, long n)
 {
 	long r;
 
-	r = syscall(4, 1, p, n);
+	r = syscall(NATIVE_WRITE, 1, p, n);
 	USED(r);
 }
 
@@ -61,6 +66,6 @@ host_marker(char *s)
 	long r;
 
 	n = strlen(s);
-	r = syscall(4, 2, s, n);
+	r = syscall(NATIVE_WRITE, 2, s, n);
 	USED(r);
 }

@@ -64,6 +64,7 @@ node wasm/fuzz_exec.js --iterations 200 --budget 100000  # execution fuzzing
 python3 wasm/run_native.py                     # i386 ASan+UBSan + libFuzzer
 python3 wasm/run_differential.py               # C wasm vs C# disvm-sharp
 python3 wasm/run_network.py                    # 9P codec + net host/client
+python3 wasm/run_amd64.py                      # native amd64 canonical core test
 python3 wasm/run_arm64.py                      # ARM64 canonical QEMU test
 node wasm/demo/test_demo.js                    # real headless Chromium clicks
 ```

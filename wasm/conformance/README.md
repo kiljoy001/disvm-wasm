@@ -98,6 +98,7 @@ repeated-parse reuse as the wasm fuzzer.
 python3 wasm/run_native.py                     # ASan/UBSan corpus + libFuzzer
 python3 wasm/run_differential.py               # C wasm vs C# disvm-sharp
 python3 wasm/run_network.py                    # 9P codec + net host/client
+python3 wasm/run_amd64.py                      # canonical amd64 native core run
 python3 wasm/run_arm64.py                      # canonical ARM64 QEMU execution
 ```
 
@@ -121,6 +122,15 @@ profile (`WASM_PROFILE=net`, `build/wasm-net/disvm.wasm`) behind
 `wasm/net/host.js` on ephemeral HTTP/9P ports and drives it with
 `wasm/net/test_client.js` (version/attach/walk/open/read/write, parked read,
 write-to-click, `/screen` bytes).
+
+`run_amd64.py` builds a native x86-64 runner with the same
+`emu/canonical-refs.patch` source stage plus `wasm/emu` host layer and
+`gen_thunks.py`, fixing 64-bit `canontod`, `dtoa` word types and the
+single-thread scheduler path for the host.  It verifies the core conformance
+group that passes on the canonical amd64 host: `alt`, `bigprint`, `channels`,
+`exctest32`, `fmtverbs32`, `fuzz-fmt-overflow`, `gc`, `scheduler` and `stack`.
+The full corpus is not yet green there ($Math and a few 64-bit-host
+varargs/loader paths remain canonical-runner gaps); see `wasm/run_amd64.py`.
 
 `run_arm64.py` copies purgatorio's include/libinterp/emu/port, applies
 `emu/canonical-refs.patch`, builds with `ARM64_EMU_CANONICAL=1`, embeds the

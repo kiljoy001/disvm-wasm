@@ -9,6 +9,7 @@ The suite covers:
   * wasm32 conformance corpus and test-profile smoke
   * loader mutation fuzzing and execution-budget fuzzing
   * native i386 ASan+UBSan corpus and libFuzzer coverage-guided loader fuzz
+  * native amd64 canonical-Ref32 core conformance
   * differential C wasm vs C# disvm-sharp corpus and random Limbo cases
   * 9P server codec tests and net-profile host/client integration
   * 64-bit ARM64 canonical host execution under QEMU (when Harvey/QEMU exist)
@@ -59,7 +60,7 @@ def main(argv: list[str]) -> int:
     native_fuzz_runs = 1000
     diff_cases = 12
     seed = 0x5eed1234
-    skip_exec = skip_native = skip_diff = skip_net = skip_arm64 = False
+    skip_exec = skip_native = skip_diff = skip_net = skip_arm64 = skip_amd64 = False
     args = list(argv)
     i = 0
     while i < len(args):
@@ -86,6 +87,8 @@ def main(argv: list[str]) -> int:
             skip_net = True; i += 1
         elif a == "--skip-arm64":
             skip_arm64 = True; i += 1
+        elif a == "--skip-amd64":
+            skip_amd64 = True; i += 1
         else:
             print(f"unknown option: {a}", file=sys.stderr)
             return 2
@@ -178,7 +181,15 @@ def main(argv: list[str]) -> int:
         if rc:
             return rc
 
-    # 8. 64-bit ARM64 canonical host under QEMU (optional external deps).
+    # 8. Native amd64 canonical 32-bit Dis core conformance.
+    if not skip_amd64:
+        rc = step("amd64 canonical host", [
+            sys.executable, str(ROOT / "wasm/run_amd64.py"),
+        ], tail=3)
+        if rc:
+            return rc
+
+    # 9. 64-bit ARM64 canonical host under QEMU (optional external deps).
     if not skip_arm64:
         rc = step("ARM64 host (QEMU)", [
             sys.executable, str(ROOT / "wasm/run_arm64.py"),
