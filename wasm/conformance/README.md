@@ -40,6 +40,10 @@ outputs):
 | `systest32` | `sys/systest32.dis` | `sprint`, UTF-8 bytes, tokenize, pctl |
 | `data-count-overflow-2` | `fuzz/` | malformed image fails as a controlled load panic |
 | `deff-count-overflow` | `fuzz/` | malformed image fails as a controlled load panic |
+| `fuzz-data-item` | loader fuzzer regression | bad data offset rejected |
+| `fuzz-type-map` | loader fuzzer regression | malformed pointer map rejected |
+| `fuzz-misaligned-ptr` | loader fuzzer regression | misaligned pointer write rejected |
+| `fuzz-import-count` | loader fuzzer regression | negative import count rejected |
 
 `chartest32` is intentionally not in this corpus: it asserts `fildes(1).fd == 1`,
 while Inferno's `fildes` (and purgatorio's C implementation) duplicates the
@@ -55,9 +59,28 @@ The pure-Limbo tests in `src/` are the shared `emu/hello/test14.b`,
 | `channels.dis` | `src/channels.b` (test14) | buffered/unbuffered channels, spawn, strings |
 | `gc.dis` | `src/gc.b` (test15) | GC under churn with live arrays and lists |
 | `alt.dis` | `src/alt.b` (test16) | ready, blocked and wildcard alt arms |
+| `scheduler.dis` | `src/scheduler.b` | 32 spawned workers, blocked sends, arrays and GC |
+| `bigprint.dis` | `src/bigprint.b` | `print`/`sprint` through the >1KiB `bigxprint` path |
+| `stack.dis` | `src/stack.b` | 2000-deep recursion and stack extension |
+| `mathcheck.dis` | `src/mathcheck.b` | `$Math` trig, exp/log, power, rounding, vectors |
+| `bootio.dis` | `src/bootio.b` | `#D` `/boot` open, `fstat`, `read`, `dirread` |
 
 Recompile the Limbo sources with `python3 wasm/build_conformance.py` (uses
 purgatorio's 386 `limbo`).
+
+## Fuzzing
+
+```sh
+node wasm/fuzz_loader.js --iterations 10000 --seed 12345
+python3 wasm/run_tests.py --fuzz-iterations 5000
+```
+
+`fuzz_loader.js` builds the fuzz profile (`build/wasm-fuzz/disvm.wasm`) and
+calls the exported `disvm_fuzz_parse` on structure-aware mutations of every
+valid conformance seed plus random inputs.  It validates the unmodified seeds
+first, tracks accepted/rejected counts and saves any trapping input as
+`build/wasm-fuzz/crash-<seed>-<iter>.dis`.  `run_tests.py` runs the
+conformance corpus, the test-profile smoke tests and the loader fuzzer.
 
 ## C runner fixes exercised here
 
@@ -76,6 +99,8 @@ Testing the corpus found and fixed several wasm-host bugs:
   traps, nil pointer/list dereferences and raise the same `zero divide` /
   `dereference of nil` exceptions.
 * Malformed Dis images can no longer write or read out of bounds in the
-  loader; the wasm-local `load.c` validates operand/disw bounds, data item
-  offsets, counts and array sizes so the fuzz fixtures become controlled
-  `loading ...` panics.
+  loader; the wasm-local `load.c` validates operand/disw bounds, type-map
+  sizes and trailing bits, heap ids, link/import/handler counts, pointer-write
+  alignment, scalar writes over pointer slots, data item offsets and array
+  sizes so malformed images become controlled `loading ...` panics.
+  `fuzz_loader.js` keeps mutating valid seeds to keep this boundary honest.

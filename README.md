@@ -58,6 +58,8 @@ python3 wasm/build_modules.py                  # 32-bit Limbo -> wasm/modules, w
 python3 wasm/build_wasm.py                     # demo wasm: only domcount_ui.dis
 WASM_PROFILE=test python3 wasm/build_wasm.py   # test wasm: hello + containment
 python3 wasm/run_conformance.py                # C VM conformance corpus on wasm32
+python3 wasm/run_tests.py                      # conformance + smoke + loader fuzzing
+node wasm/fuzz_loader.js --iterations 10000    # loader fuzzing only
 node wasm/demo/test_demo.js                    # real headless Chromium clicks
 ```
 
@@ -113,11 +115,11 @@ Final wasm budgets from the extraction:
 | item | final |
 |---|---|
 | firmware | **112 lines / 3,474 bytes** (budget ~150 lines) |
-| demo wasm | **141,661 bytes** |
-| test wasm | **143,277 bytes** |
+| demo wasm | **142,446 bytes** |
+| test wasm | **144,062 bytes** |
 | #D (`wasm/emu/devbridge.c`) | **563 lines** |
 | drawn UI (`wasm/emu/draw.c` + `.h`) | **193 + 27 lines** |
-| entry/binds (`wasm/emu/wasmhost.c`) | **268 lines** |
+| entry/binds (`wasm/emu/wasmhost.c`) | **358 lines** |
 | freestanding libc | 708 lines |
 | emu host stubs | 354 lines |
 

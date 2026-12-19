@@ -22,7 +22,8 @@ def main() -> int:
     for src in sorted(SRC.glob("*.b")):
         dst = MODS / (src.stem + ".dis")
         r = subprocess.run([LIMBO, "-I", str(PURG / "module"),
-                            "-o", str(dst), str(src)])
+                            "-o", str(dst.relative_to(ROOT)),
+                            str(src.relative_to(ROOT))], cwd=ROOT)
         if r.returncode != 0:
             rc = 1
         else:

@@ -26,12 +26,14 @@ PROFILE = os.environ.get("WASM_PROFILE", "demo")
 MODDIR = Path(os.environ.get(
 	"WASM_MODULES",
 	str(ROOT / {"test": "wasm/testmods", "net": "wasm/modules",
-	    "conformance": "wasm/conformance/mods"}
+	    "conformance": "wasm/conformance/mods",
+	    "fuzz": "wasm/conformance/mods"}
 	    .get(PROFILE, "wasm/modules"))))
 OUT = Path(os.environ.get(
 	"WASM_OUT",
 	str(ROOT / {"test": "build/wasm-test", "net": "build/wasm-net",
-	    "conformance": "build/wasm-conformance"}
+	    "conformance": "build/wasm-conformance",
+	    "fuzz": "build/wasm-fuzz"}
 	    .get(PROFILE, "build/wasm-emu"))))
 CC = os.environ.get("WASM_CC") or shutil.which("clang-23") or "clang"
 LD = os.environ.get("WASM_LD") or shutil.which("wasm-ld") or "wasm-ld"
@@ -79,7 +81,7 @@ if PROFILE == "test":
 elif PROFILE == "conformance":
 	SYSBUILTINS.update({"bind", "sleep", "werrstr", "fprint", "fildes",
 	    "aprint", "tokenize", "utfbytes", "char2byte", "byte2char",
-	    "millisec", "pctl"})
+	    "millisec", "pctl", "fstat", "dirread"})
 IMPORTS = {"host_flush", "host_console", "host_event_read",
 	   "host_millisec", "host_sleep", "host_yield"}
 
@@ -95,6 +97,7 @@ def cflags() -> list[str]:
         *(["-DWASM_NET", "-I", str(ROOT / "wasm/9p")]
           if PROFILE == "net" else []),
         *(["-DWASM_MATH"] if PROFILE == "conformance" else []),
+        *(["-DWASM_FUZZ"] if PROFILE == "fuzz" else []),
         # Real C error jumps: LLVM lowers setjmp/longjmp to the
         # WebAssembly exception-handling instructions and calls the
         # runtime in rt.c (tag.S defines the __c_longjmp tag).
@@ -166,11 +169,31 @@ def local_source(src: Path) -> Path:
         if old not in text:
             raise SystemExit("load.c istream init not found")
         text = text.replace(old, new, 1)
+        old = '\tuchar *mod, sm, *istream, **isp, *si, *addr, *dastack[DADEPTH];'
+        new = old + '\n\tType *curtype, *dtypestack[DADEPTH];\n\tint cursize, dsizestack[DADEPTH];'
+        if old not in text:
+            raise SystemExit("load.c locals not found")
+        text = text.replace(old, new, 1)
         old = '\tif(isize < 0 || dsize < 0 || hsize < 0 || lsize < 0) {'
         new = ('\tif(isize < 0 || isize > 4*1024*1024 || dsize < 0 || dsize > 8*1024*1024 ||\n'
                '\t   hsize < 0 || hsize > 128*1024 || lsize < 0 || lsize > 128*1024) {')
         if old not in text:
             raise SystemExit("load.c size check not found")
+        text = text.replace(old, new, 1)
+        old = '\t\tid = operand(isp);\n\t\tif(id > hsize) {'
+        new = '\t\tid = operand(isp);\n\t\tif(id < 0 || id >= hsize) {'
+        if old not in text:
+            raise SystemExit("load.c heap id check not found")
+        text = text.replace(old, new, 1)
+        old = '\t\tif(tsz < 0 || tnp < 0 || tnp > 128*1024){'
+        new = '\t\tif(tsz < 0 || tnp < 0 || tnp > 128*1024 || tnp > parseend - istream){'
+        if old not in text:
+            raise SystemExit("load.c type map check not found")
+        text = text.replace(old, new, 1)
+        old = '\t\tpt = dtype(freeheap, tsz, istream, tnp);\n'
+        new = '''\t\tif(tnp > ((tsz/(int)sizeof(WORD)) + 7)/8) {\n\t\t\tkwerrstr("bad type map");\n\t\t\tgoto bad;\n\t\t}\n\t\tif(tnp > 0 && tnp == ((tsz/(int)sizeof(WORD)) + 7)/8 && (tsz/(int)sizeof(WORD)) % 8 != 0) {\n\t\t\tint extra = (tsz/(int)sizeof(WORD)) % 8;\n\t\t\tint mask = (0xff << (8-extra)) & 0xff;\n\t\t\tif(istream[tnp-1] & (0xff & ~mask)) {\n\t\t\t\tkwerrstr("bad type map");\n\t\t\t\tgoto bad;\n\t\t\t}\n\t\t}\n\t\tpt = dtype(freeheap, tsz, istream, tnp);\n'''
+        if old not in text:
+            raise SystemExit("load.c dtype call not found")
         text = text.replace(old, new, 1)
         start = text.index("\taddr = m->origmp;\n")
         end = text.index("\tmod = istream;\n", start)
@@ -309,7 +332,239 @@ def local_source(src: Path) -> Path:
 \t\t}
 \t}
 '''
+        new_loop = new_loop.replace("dsize", "cursize")
+        new_loop = new_loop.replace("\taddr = m->origmp;\n\tdasp = 0;\n",
+            "\taddr = m->origmp;\n\tdasp = 0;\n\tcurtype = m->type[0];\n\tcursize = dsize;\n", 1)
+        repl = {
+            "if(v > cursize - (int)sizeof(String*) || n > parseend - istream) {":
+                "if(v % (int)sizeof(WORD) != 0 || !ptrword(curtype, v) || *(WORD*)si != (WORD)-1 || v > cursize - (int)sizeof(String*) || n > parseend - istream) {",
+            "if(n > cursize - v || n > parseend - istream) {":
+                "if(n > cursize - v || n > parseend - istream || touchesptr(curtype, v, n)) {",
+            "if(n > (cursize - v)/(int)sizeof(WORD) || (ulong)n > (ulong)(parseend - istream)/4) {":
+                "if(n > (cursize - v)/(int)sizeof(WORD) || (ulong)n > (ulong)(parseend - istream)/4 || touchesptr(curtype, v, n*(int)sizeof(WORD))) {",
+            "if(n > (cursize - v)/(int)sizeof(LONG) || (ulong)n > (ulong)(parseend - istream)/8) {":
+                "if(n > (cursize - v)/(int)sizeof(LONG) || (ulong)n > (ulong)(parseend - istream)/8 || touchesptr(curtype, v, n*(int)sizeof(LONG))) {",
+            "if(n > (cursize - v)/(int)sizeof(REAL) || (ulong)n > (ulong)(parseend - istream)/8) {":
+                "if(n > (cursize - v)/(int)sizeof(REAL) || (ulong)n > (ulong)(parseend - istream)/8 || touchesptr(curtype, v, n*(int)sizeof(REAL))) {",
+            "\t\tcase DEFA:\t\t\t/* Array */\n\t\t\tif(v > cursize - (int)sizeof(Array*)) {":
+                "\t\tcase DEFA:\t\t\t/* Array */\n\t\t\tif(v % (int)sizeof(WORD) != 0 || !ptrword(curtype, v) || *(WORD*)si != (WORD)-1 || v > cursize - (int)sizeof(Array*)) {",
+            "\t\tcase DIND:\t\t\t/* Set index */\n\t\t\tif(v > cursize - (int)sizeof(Array*)) {":
+                "\t\tcase DIND:\t\t\t/* Set index */\n\t\t\tif(v % (int)sizeof(WORD) != 0 || !ptrword(curtype, v) || v > cursize - (int)sizeof(Array*)) {",
+            "\t\t\tdastack[dasp++] = addr;\n\t\t\taddr = ary->data+v*ary->t->size;\n\t\t\tbreak;":
+                "\t\t\tdastack[dasp] = addr;\n\t\t\tdtypestack[dasp] = curtype;\n\t\t\tdsizestack[dasp] = cursize;\n\t\t\tdasp++;\n\t\t\taddr = ary->data+v*ary->t->size;\n\t\t\tcurtype = ary->t;\n\t\t\tcursize = ary->t->size*ary->len;\n\t\t\tbreak;",
+            "\t\t\taddr = dastack[--dasp];\n\t\t\tbreak;":
+                "\t\t\tdasp--;\n\t\t\taddr = dastack[dasp];\n\t\t\tcurtype = dtypestack[dasp];\n\t\t\tcursize = dsizestack[dasp];\n\t\t\tbreak;",
+        }
+        for old, new in repl.items():
+            if old not in new_loop:
+                raise SystemExit(f"new_loop target missing: {old!r}")
+            new_loop = new_loop.replace(old, new, 1)
         text = text[:start] + new_loop + text[end:]
+        old = 'static void\nneedbytes(uchar *p, int n)\n{\n\tif(p < parsestart || n < 0 || (ulong)(parseend - p) < (ulong)n)\n\t\terror("bad Dis module");\n}\n'
+        new = old + '''\nstatic void\nskipstr(uchar **isp)\n{\n\twhile(*isp < parseend && **isp != 0)\n\t\t(*isp)++;\n\tif(*isp >= parseend)\n\t\terror("bad Dis module");\n\t(*isp)++;\n}\n\nstatic int\nptrword(Type *t, int off)\n{\n\tint w;\n\n\tif(t == nil || t->np == 0 || off < 0)\n\t\treturn 0;\n\tw = off/(int)sizeof(WORD);\n\tif(w/8 >= t->np)\n\t\treturn 0;\n\treturn (t->map[w/8] & (0x80 >> (w&7))) != 0;\n}\n\nstatic int\ntouchesptr(Type *t, int off, int len)\n{\n\tint i;\n\n\tif(len <= 0 || off < 0)\n\t\treturn 0;\n\tfor(i = off; i < off+len; i++)\n\t\tif(ptrword(t, i))\n\t\t\treturn 1;\n\treturn 0;\n}\n'''
+        if old not in text:
+            raise SystemExit("load.c needbytes block not found")
+        text = text.replace(old, new, 1)
+        old = '''\tmod = istream;
+\tif(memchr(mod, 0, 128) == 0) {
+\t\tkwerrstr("bad module name");
+\t\tgoto bad;
+\t}
+\tm->name = strdup((char*)mod);
+\tif(m->name == nil) {
+\t\tkwerrstr(exNomem);
+\t\tgoto bad;
+\t}
+\twhile(*istream++)
+\t\t;
+'''
+        new = '''\tmod = istream;
+\t{
+\t\tuchar *q = mod;
+\t\twhile(q < parseend && q < mod+128 && *q != 0)
+\t\t\tq++;
+\t\tif(q >= parseend || q == mod+128 || *q != 0) {
+\t\t\tkwerrstr("bad module name");
+\t\t\tgoto bad;
+\t\t}
+\t\tistream = q+1;
+\t}
+\tm->name = strdup((char*)mod);
+\tif(m->name == nil) {
+\t\tkwerrstr(exNomem);
+\t\tgoto bad;
+\t}
+'''
+        if old not in text:
+            raise SystemExit("load.c module-name block not found")
+        text = text.replace(old, new, 1)
+        old = '''\t\tpt = nil;
+\t\tif(de != -1)
+\t\t\tpt = m->type[de];
+\t\tmlink(m, l, istream, v, pc, pt);
+\t\twhile(*istream++)
+\t\t\t;
+'''
+        new = '''\t\tpt = nil;
+\t\tif(pc < 0 || de < -1 || de >= hsize) {
+\t\t\tkwerrstr("bad link");
+\t\t\tgoto bad;
+\t\t}
+\t\tif(de != -1) {
+\t\t\tif(m->type[de] == nil) {
+\t\t\t\tkwerrstr("bad link type");
+\t\t\t\tgoto bad;
+\t\t\t}
+\t\t\tpt = m->type[de];
+\t\t}
+\t\tmod = istream;
+\t\tskipstr(isp);
+\t\tmlink(m, l, mod, v, pc, pt);
+'''
+        if old not in text:
+            raise SystemExit("load.c link block not found")
+        text = text.replace(old, new, 1)
+        old = '''\t\tnl = operand(isp);
+\t\ti2 = m->ldt = (Import**)malloc((nl+1)*sizeof(Import*));
+'''
+        new = '''\t\tnl = operand(isp);
+\t\tif(nl < 0 || nl > 1024*1024) {
+\t\t\tkwerrstr("bad import count");
+\t\t\tgoto bad;
+\t\t}
+\t\ti2 = m->ldt = (Import**)malloc((nl+1)*sizeof(Import*));
+'''
+        if old not in text:
+            raise SystemExit("load.c ldt head not found")
+        text = text.replace(old, new, 1)
+        old = '''\t\t\tn = operand(isp);
+\t\t\ti1 = *i2 = (Import*)malloc((n+1)*sizeof(Import));
+\t\t\tif(i1 == nil){
+\t\t\t\tkwerrstr(exNomem);
+\t\t\t\tgoto bad;
+\t\t\t}
+'''
+        new = '''\t\t\tn = operand(isp);
+\t\t\tif(n < 0 || n > 1024*1024) {
+\t\t\t\tkwerrstr("bad import sig count");
+\t\t\t\tgoto bad;
+\t\t\t}
+\t\t\ti1 = *i2 = (Import*)malloc((n+1)*sizeof(Import));
+\t\t\tif(i1 == nil){
+\t\t\t\tkwerrstr(exNomem);
+\t\t\t\tgoto bad;
+\t\t\t}
+'''
+        if old not in text:
+            raise SystemExit("load.c import alloc block not found")
+        text = text.replace(old, new, 1)
+        old = '''\t\t\tfor(j = 0; j < n; j++, i1++){
+\t\t\t\ti1->sig = disw(isp);
+\t\t\t\ti1->name = strdup((char*)istream);
+\t\t\t\tif(i1->name == nil){
+\t\t\t\t\tkwerrstr(exNomem);
+\t\t\t\t\tgoto bad;
+\t\t\t\t}
+\t\t\t\twhile(*istream++)
+\t\t\t\t\t;
+\t\t\t}
+'''
+        new = '''\t\t\tfor(j = 0; j < n; j++, i1++){
+\t\t\t\ti1->sig = disw(isp);
+\t\t\t\tmod = istream;
+\t\t\t\tskipstr(isp);
+\t\t\t\ti1->name = strdup((char*)mod);
+\t\t\t\tif(i1->name == nil){
+\t\t\t\t\tkwerrstr(exNomem);
+\t\t\t\t\tgoto bad;
+\t\t\t\t}
+\t\t\t}
+'''
+        if old not in text:
+            raise SystemExit("load.c import sig block not found")
+        text = text.replace(old, new, 1)
+        old = '''\t\t}
+\t\tistream++;
+\t}
+
+\tif(m->rt & HASEXCEPT){'''
+        new = '''\t\t}
+\t\tneedbytes(istream, 1);
+\t\tistream++;
+\t}
+
+\tif(m->rt & HASEXCEPT){'''
+        if old not in text:
+            raise SystemExit("load.c ldt tail not found")
+        text = text.replace(old, new, 1)
+        old = '''\t\tnh = operand(isp);
+\t\tm->htab = malloc((nh+1)*sizeof(Handler));
+'''
+        new = '''\t\tnh = operand(isp);
+\t\tif(nh < 0 || nh > 1024*1024) {
+\t\t\tkwerrstr("bad handler count");
+\t\t\tgoto bad;
+\t\t}
+\t\tm->htab = malloc((nh+1)*sizeof(Handler));
+'''
+        if old not in text:
+            raise SystemExit("load.c handler head not found")
+        text = text.replace(old, new, 1)
+        old = '''\t\t\tn = operand(isp);
+\t\t\tif(n != -1)
+\t\t\t\th->t = m->type[n];
+'''
+        new = '''\t\t\tn = operand(isp);
+\t\t\tif(n != -1) {
+\t\t\t\tif(n < 0 || n >= hsize || m->type[n] == nil) {
+\t\t\t\t\tkwerrstr("bad handler type");
+\t\t\t\t\tgoto bad;
+\t\t\t\t}
+\t\t\t\th->t = m->type[n];
+\t\t\t}
+'''
+        if old not in text:
+            raise SystemExit("load.c handler type not found")
+        text = text.replace(old, new, 1)
+        old = '''\t\t\tfor(j = 0; j < n; j++, e++){
+\t\t\t\te->s = strdup((char*)istream);
+\t\t\t\tif(e->s == nil){
+\t\t\t\t\tkwerrstr(exNomem);
+\t\t\t\t\tgoto bad;
+\t\t\t\t}
+\t\t\t\twhile(*istream++)
+\t\t\t\t\t;
+\t\t\t\te->pc = operand(isp);
+\t\t\t}
+'''
+        new = '''\t\t\tfor(j = 0; j < n; j++, e++){
+\t\t\t\tmod = istream;
+\t\t\t\tskipstr(isp);
+\t\t\t\te->s = strdup((char*)mod);
+\t\t\t\tif(e->s == nil){
+\t\t\t\t\tkwerrstr(exNomem);
+\t\t\t\t\tgoto bad;
+\t\t\t\t}
+\t\t\t\te->pc = operand(isp);
+\t\t\t}
+'''
+        if old not in text:
+            raise SystemExit("load.c exception block not found")
+        text = text.replace(old, new, 1)
+        old = '''\t\t}
+\t\tistream++;
+\t}
+
+\tm->entryt = nil;'''
+        new = '''\t\t}
+\t\tneedbytes(istream, 1);
+\t\tistream++;
+\t}
+
+\tm->entryt = nil;'''
+        if old not in text:
+            raise SystemExit("load.c handler tail not found")
+        text = text.replace(old, new, 1)
         dst.write_text(text)
         return dst
     if src == PURG / "libinterp/dec.c":
@@ -491,6 +746,9 @@ def main() -> None:
            "--export=p9_net_step", "--export=p9_net_out",
            "--export=p9_net_close", "--export=p9_net_clickpending"]
           if PROFILE == "net" else []),
+        *(["--export=disvm_fuzz_buffer", "--export=disvm_fuzz_capacity",
+           "--export=disvm_fuzz_parse", "--export=disvm_fuzz_error"]
+          if PROFILE == "fuzz" else []),
         "--initial-memory=33554432", "--max-memory=268435456",
         *map(str, objs), "-o", str(wasm),
     ], capture_output=True, text=True)

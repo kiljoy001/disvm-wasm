@@ -266,3 +266,93 @@ disvm_exitmsg(void)
 {
 	return exitmsg;
 }
+
+#ifdef WASM_FUZZ
+/*
+ * Loader-only fuzzing surface.  JS writes bytes into fuzzbuf and calls
+ * disvm_fuzz_parse; parsemod runs the same parser as the runner, wrapped
+ * in waserror so a malformed image returns an error instead of trapping.
+ */
+extern Module*	parsemod(char*, uchar*, ulong, Dir*);
+extern void	unload(Module*);
+
+static Proc	*fuzzupstore;
+static uchar	fuzzbuf[64 * 1024];
+static char	fuzzerr[128];
+static int	fuzzready;
+
+static int
+fuzzinit(void)
+{
+	Proc *p;
+	Osenv *e;
+
+	if(fuzzready)
+		return 0;
+	Xup = &fuzzupstore;
+	emu_coherence = nofence;
+	p = newproc();
+	if(p == nil)
+		return -1;
+	e = p->env;
+	e->fgrp = newfgrp(nil);
+	e->pgrp = newpgrp();
+	e->egrp = newegrp();
+	if(e->fgrp == nil || e->pgrp == nil || e->egrp == nil)
+		return -1;
+	up = p;
+	up->pid = up->sigid = 1;
+	strncpy(up->text, "disvm-fuzz", sizeof up->text - 1);
+	quotefmtinstall();
+	sysmodinit();
+	fuzzready = 1;
+	return 0;
+}
+
+int
+disvm_fuzz_buffer(void)
+{
+	return (int)(ulong)fuzzbuf;
+}
+
+int
+disvm_fuzz_capacity(void)
+{
+	return (int)sizeof fuzzbuf;
+}
+
+char*
+disvm_fuzz_error(void)
+{
+	return fuzzerr;
+}
+
+int
+disvm_fuzz_parse(int len)
+{
+	Module *m;
+	Dir d;
+
+	if(len < 0 || len > (int)sizeof fuzzbuf)
+		return -2;
+	if(fuzzinit() < 0)
+		return -2;
+	memset(&d, 0, sizeof d);
+	fuzzerr[0] = 0;
+	if(waserror()){
+		if(up != nil && up->env != nil && up->env->errstr != nil)
+			snprint(fuzzerr, sizeof fuzzerr, "%s", up->env->errstr);
+		return -1;
+	}
+	m = parsemod("/fuzz.dis", fuzzbuf, len, &d);
+	poperror();
+	if(m == nil){
+		if(up != nil && up->env != nil && up->env->errstr != nil)
+			snprint(fuzzerr, sizeof fuzzerr, "%s", up->env->errstr);
+		return 1;
+	}
+	unload(m);
+	fuzzerr[0] = 0;
+	return 0;
+}
+#endif

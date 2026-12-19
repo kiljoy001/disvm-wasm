@@ -54,7 +54,7 @@ committed canonic 32-bit builtin table `emu/gen/sysmod.h`.  The
 `CANONICAL`/`Ref32` conversion from the ARM64 tree is not used: there is no
 thunk table and no generated `runt.h`.
 
-The build also does not link the whole VM.  `build_wasm.py` has three profiles:
+The build also does not link the whole VM.  `build_wasm.py` has four profiles:
 
 * `demo` (default): only `wasm/modules/domcount_ui.dis` is embedded.
   `$Sys` contains only `open`, `read`, `write`, `sprint` and `print`.
@@ -64,6 +64,8 @@ The build also does not link the whole VM.  `build_wasm.py` has three profiles:
 * `conformance`: embeds `wasm/conformance/mods/*.dis`, a wider `$Sys` table
   and the full `$Math`/fdlibm implementation for the cross-VM conformance
   corpus in [`conformance/README.md`](conformance/README.md).
+* `fuzz`: exports the loader-only `disvm_fuzz_*` API for the mutation fuzzer
+  in `wasm/fuzz_loader.js`.
 
 `--gc-sections` drops everything the selected modules cannot reach.  The
 import audit is the guard against silently linking a missing C function: if a
@@ -131,6 +133,8 @@ WASM_PROFILE=test python3 wasm/build_wasm.py  # hello + containment wasm
 WASM=build/wasm-test/disvm.wasm node wasm/run_node.js hello.dis 0
 WASM=build/wasm-test/disvm.wasm node wasm/run_node.js contain.dis 1
 python3 wasm/run_conformance.py               # C VM conformance corpus
+python3 wasm/run_tests.py                     # conformance + smoke + loader fuzzing
+node wasm/fuzz_loader.js --iterations 10000   # loader fuzzing only
 node wasm/demo/test_demo.js                   # real headless Chromium clicks
 ```
 
@@ -179,12 +183,13 @@ section and fails if the set is not the six functions above.
 | item | final |
 |---|---|
 | firmware.js | 112 lines / 3,474 bytes |
-| demo wasm | 141,661 bytes |
-| test wasm | 143,277 bytes |
-| conformance wasm | 200,885 bytes |
+| demo wasm | 142,446 bytes |
+| test wasm | 144,062 bytes |
+| conformance wasm | 213,738 bytes |
+| fuzz wasm | 163,902 bytes |
 | #D (`devbridge.c`) | 563 lines |
 | draw (`draw.c` + `draw.h`) | 193 + 27 lines |
-| entry/binds (`wasmhost.c`) | 268 lines |
+| entry/binds (`wasmhost.c`) | 358 lines |
 | device table (`devtab.c`) | 24 lines |
 | freestanding libc (`libc.c`) | 708 lines |
 | emu host stubs (`stubs.c`) | 354 lines |
@@ -319,7 +324,8 @@ contain: bound /ui/count/text ok
 ```
 
 The conformance corpus (`python3 wasm/run_conformance.py`) runs the shared
-C#/Limbo fixtures plus malformed-image seeds; see
+C#/Limbo fixtures plus malformed-image seeds; `python3 wasm/run_tests.py`
+also runs the test-profile smoke and loader mutation fuzzer; see
 [`conformance/README.md`](conformance/README.md).
 
 Headless Chromium, real CDP mouse events on the drawn button:
