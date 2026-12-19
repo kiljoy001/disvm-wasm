@@ -31,7 +31,7 @@ skip(IxpMsg *msg, uint size) {
 static void
 ixp_puint(IxpMsg *msg, uint size, uint32_t *val) {
 	uint8_t *pos;
-	int v;
+	uint32_t v;
 
 	if(available(msg, size)) {
 		pos = (uint8_t*)msg->pos;
@@ -53,10 +53,10 @@ ixp_puint(IxpMsg *msg, uint size, uint32_t *val) {
 			v = 0;
 			switch(size) {
 			case SDWord:
-				v |= pos[3]<<24;
-				v |= pos[2]<<16;
+				v |= (uint32_t)pos[3]<<24;
+				v |= (uint32_t)pos[2]<<16;
 			case SWord:
-				v |= pos[1]<<8;
+				v |= (uint32_t)pos[1]<<8;
 			case SByte:
 				v |= pos[0];
 				break;

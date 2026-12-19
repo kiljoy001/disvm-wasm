@@ -14,6 +14,12 @@ typedef usize size_t;
 
 #define	setbinmode()
 
+/* purgatorio's mount flag (include/kern.h); Harvey's libc.h does not
+ * define it, and chan.c/sysfile.c enforce it. */
+#ifndef	MREADONLY
+#define	MREADONLY 0x0008
+#endif
+
 /* interp.h declares int segflush(void*, ulong); Harvey's libc has
  * void segflush(void*, usize). */
 #define	segflush	emu_segflush

@@ -55,6 +55,8 @@ extern int	nembedded;
 
 static jmp_buf	exitjmp;
 static char	exitmsg[64];
+int		wasm_instruction_budget = -1;
+int		wasm_limit_hit;
 
 char*
 emu_strdup(const char *s)
@@ -206,6 +208,7 @@ disvm_start(int which, int contained)
 	Xup = &upstore;
 	emu_coherence = nofence;
 	exitmsg[0] = 0;
+	wasm_limit_hit = 0;
 	if(which < 0 || which >= nembedded)
 		return -1;
 
@@ -244,6 +247,20 @@ disvm_start(int which, int contained)
 	snprint(path, sizeof path, "/boot/%s", embedded[which].name);
 	disinit(path);
 	return 0;
+}
+
+int
+disvm_set_instruction_budget(int n)
+{
+	wasm_instruction_budget = n;
+	wasm_limit_hit = 0;
+	return 0;
+}
+
+int
+disvm_limit_hit(void)
+{
+	return wasm_limit_hit;
 }
 
 /* exported so the firmware and tests can name the modules */
@@ -306,6 +323,54 @@ fuzzinit(void)
 	quotefmtinstall();
 	sysmodinit();
 	fuzzready = 1;
+	return 0;
+}
+
+extern void	wasm_run_blob(uchar*, int);
+
+int
+disvm_start_blob(int len)
+{
+	Proc *p;
+	Proc *upstore;
+	Osenv *e;
+	Pgrp *app;
+
+	if(len < 0 || len > (int)sizeof fuzzbuf)
+		return -2;
+	Xup = &upstore;
+	emu_coherence = nofence;
+	exitmsg[0] = 0;
+	wasm_limit_hit = 0;
+	if(setjmp(exitjmp))
+		return 0;
+	p = newproc();
+	if(p == nil)
+		return -1;
+	e = p->env;
+	e->fgrp = newfgrp(nil);
+	e->pgrp = newpgrp();
+	e->egrp = newegrp();
+	if(e->fgrp == nil || e->pgrp == nil || e->egrp == nil)
+		return -1;
+	up = p;
+	up->pid = up->sigid = 1;
+	strncpy(up->text, "disvm-blob", sizeof up->text - 1);
+	quotefmtinstall();
+	chandevinit();
+	sysmodinit();
+#ifdef WASM_MATH
+	mathmodinit();
+#else
+	fmtinstall('g', gfltconv);
+	fmtinstall('G', gfltconv);
+	fmtinstall('e', gfltconv);
+	fmtinstall(0x00c9, gfltconv);
+	fmtinstall('f', gfltconv);
+#endif
+	app = outer_and_applet(0);
+	up->env->pgrp = app;
+	wasm_run_blob(fuzzbuf, len);
 	return 0;
 }
 

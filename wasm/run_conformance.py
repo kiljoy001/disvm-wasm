@@ -56,6 +56,8 @@ def main(argv: list[str]) -> int:
             continue
         exit_path = EXPECTED / f"{mod.stem}.exit"
         expected_exit = exit_path.read_text().rstrip("\n") if exit_path.exists() else ""
+        budget_path = EXPECTED / f"{mod.stem}.budget"
+        budget = budget_path.read_text().strip() if budget_path.exists() else "0"
 
         with tempfile.TemporaryDirectory() as td:
             exit_json = Path(td) / "exit.json"
@@ -65,7 +67,7 @@ def main(argv: list[str]) -> int:
                 "EXIT_OUT": str(exit_json),
             })
             proc = subprocess.run(
-                ["node", str(RUNNER), mod.name, "0"],
+                ["node", str(RUNNER), mod.name, "0", budget],
                 cwd=ROOT, env=env, capture_output=True)
             meta = json.loads(exit_json.read_text()) if exit_json.exists() else None
 

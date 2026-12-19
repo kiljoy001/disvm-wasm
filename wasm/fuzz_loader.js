@@ -173,8 +173,10 @@ async function main() {
 			saveCrash(s.data, 'seed trap: ' + (e.message || e), -1);
 			process.exit(1);
 		}
-		const isMalformed = fs.existsSync(path.join(ROOT,
-			'wasm/conformance/expected', s.name.replace(/\.dis$/, '.exit')));
+		const outPath = path.join(ROOT, 'wasm/conformance/expected',
+			s.name.replace(/\.dis$/, '.out'));
+		const isMalformed = fs.existsSync(outPath) &&
+			fs.readFileSync(outPath, 'utf8').startsWith('disvm: panic: loading');
 		if (isMalformed && rc === 0) {
 			console.error(`seed ${s.name} unexpectedly accepted`);
 			process.exit(1);

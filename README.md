@@ -58,8 +58,13 @@ python3 wasm/build_modules.py                  # 32-bit Limbo -> wasm/modules, w
 python3 wasm/build_wasm.py                     # demo wasm: only domcount_ui.dis
 WASM_PROFILE=test python3 wasm/build_wasm.py   # test wasm: hello + containment
 python3 wasm/run_conformance.py                # C VM conformance corpus on wasm32
-python3 wasm/run_tests.py                      # conformance + smoke + loader fuzzing
+python3 wasm/run_tests.py                      # all layers below
 node wasm/fuzz_loader.js --iterations 10000    # loader fuzzing only
+node wasm/fuzz_exec.js --iterations 200 --budget 100000  # execution fuzzing
+python3 wasm/run_native.py                     # i386 ASan+UBSan + libFuzzer
+python3 wasm/run_differential.py               # C wasm vs C# disvm-sharp
+python3 wasm/run_network.py                    # 9P codec + net host/client
+python3 wasm/run_arm64.py                      # ARM64 canonical QEMU test
 node wasm/demo/test_demo.js                    # real headless Chromium clicks
 ```
 
@@ -90,8 +95,12 @@ The optional ARM64 build:
 HARVEY=/path/to/harvey PURGATORIO=/path/to/purgatorio python3 arm64/build_emu.py
 ```
 
-It links but is not executed by this repository's verification; the wasm target
-is the deliverable.
+`wasm/run_arm64.py` stages a copy of purgatorio with
+`emu/canonical-refs.patch`, builds the canonic 32-bit Dis runner for ARM64,
+boots a Harvey ARM64 init embedding the runner and a conformance module under
+QEMU, and checks the serial output.  `wasm/run_tests.py`
+runs it when the Harvey tree, ARM64 libc and `qemu-system-aarch64` are present
+and reports `SKIP` otherwise.
 
 ## Firmware doctrine and budgets
 

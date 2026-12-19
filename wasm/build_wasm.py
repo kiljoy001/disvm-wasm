@@ -97,7 +97,7 @@ def cflags() -> list[str]:
         *(["-DWASM_NET", "-I", str(ROOT / "wasm/9p")]
           if PROFILE == "net" else []),
         *(["-DWASM_MATH"] if PROFILE == "conformance" else []),
-        *(["-DWASM_FUZZ"] if PROFILE == "fuzz" else []),
+        *(["-DWASM_FUZZ"] if PROFILE in ("fuzz", "conformance") else []),
         # Real C error jumps: LLVM lowers setjmp/longjmp to the
         # WebAssembly exception-handling instructions and calls the
         # runtime in rt.c (tag.S defines the __c_longjmp tag).
@@ -142,6 +142,26 @@ def local_source(src: Path) -> Path:
     """A local copy of host-specific runtime files patched for wasm."""
     if src == PURG / "libinterp/runt.c":
         return OUT / "runt.c"
+    if src == PURG / "lib9/dofmt.c":
+        dst = OUT / "dofmt.c"
+        text = src.read_text()
+        old = "\t\tif(isv && (vlong)vu < 0){\n\t\t\tvu = -(vlong)vu;\n\t\t\tneg = 1;\n\t\t}else if(!isv && (long)u < 0){\n\t\t\tu = -(long)u;\n\t\t\tneg = 1;\n\t\t}"
+        new = "\t\tif(isv && (vlong)vu < 0){\n\t\t\tvu = (uvlong)0 - vu;\n\t\t\tneg = 1;\n\t\t}else if(!isv && (long)u < 0){\n\t\t\tu = (ulong)0 - u;\n\t\t\tneg = 1;\n\t\t}"
+        if old not in text:
+            raise SystemExit("dofmt.c negation block not found")
+        text = text.replace(old, new, 1)
+        dst.write_text(text)
+        return dst
+    if src == PURG / "libmath/gfltconv.c":
+        dst = OUT / "gfltconv.c"
+        text = src.read_text()
+        old = "\tchar out[64], *pout;"
+        new = "\tchar out[512], *pout;"
+        if old not in text:
+            raise SystemExit("gfltconv.c buffer declaration not found")
+        text = text.replace(old, new, 1)
+        dst.write_text(text)
+        return dst
     if src == PURG / "libmath/dtoa.c":
         dst = OUT / "dtoa.c"
         text = src.read_text()
@@ -151,6 +171,11 @@ def local_source(src: Path) -> Path:
         if old not in text:
             raise SystemExit("dtoa.c strtod definition not found")
         text = text.replace(old, "dtoa_strtod(const char *s00, char **se)", 1)
+        old = "#define Storeinc(a,b,c) (*a++ = b << 16 | c & 0xffff)"
+        new = "#define Storeinc(a,b,c) (*a++ = (ulong)(b) << 16 | (ulong)(c) & 0xffff)"
+        if old not in text:
+            raise SystemExit("dtoa.c Storeinc macro not found")
+        text = text.replace(old, new, 1)
         dst.write_text(text)
         return dst
     if src == PURG / "libinterp/load.c":
@@ -160,7 +185,7 @@ def local_source(src: Path) -> Path:
         # malformed image becomes a load error instead of an out-of-bounds
         # memory access (the native host turns those into a panic/signal).
         old = 'static int\noperand(uchar **p)\n{\n\tint c;\n\tuchar *cp;\n\n\tcp = *p;\n\tc = cp[0];\n\tswitch(c & 0xC0) {\n\tcase 0x00:\n\t\t*p = cp+1;\n\t\treturn c;\n\tcase 0x40:\n\t\t*p = cp+1;\n\t\treturn c|~0x7F;\n\tcase 0x80:\n\t\t*p = cp+2;\n\t\tif(c & 0x20)\n\t\t\tc |= ~0x3F;\n\t\telse\n\t\t\tc &= 0x3F;\n\t\treturn (c<<8)|cp[1];\t\t\n\tcase 0xC0:\n\t\t*p = cp+4;\n\t\tif(c & 0x20)\n\t\t\tc |= ~0x3F;\n\t\telse\n\t\t\tc &= 0x3F;\n\t\treturn (c<<24)|(cp[1]<<16)|(cp[2]<<8)|cp[3];\t\t\n\t}\n\treturn 0;\t\n}\n\nstatic ulong\ndisw(uchar **p)\n{\n\tulong v;\n\tuchar *c;\n\n\tc = *p;\n\tv  = c[0] << 24;\n\tv |= c[1] << 16;\n\tv |= c[2] << 8;\n\tv |= c[3];\n\t*p = c + 4;\n\treturn v;\n}'
-        new = '''static uchar *parsestart, *parseend;\n\nstatic void\nneedbytes(uchar *p, int n)\n{\n\tif(p < parsestart || n < 0 || (ulong)(parseend - p) < (ulong)n)\n\t\terror("bad Dis module");\n}\n\nstatic int\noperand(uchar **p)\n{\n\tint c;\n\tuchar *cp;\n\n\tcp = *p;\n\tneedbytes(cp, 1);\n\tc = cp[0];\n\tswitch(c & 0xC0) {\n\tcase 0x00:\n\t\t*p = cp+1;\n\t\treturn c;\n\tcase 0x40:\n\t\t*p = cp+1;\n\t\treturn c|~0x7F;\n\tcase 0x80:\n\t\tneedbytes(cp, 2);\n\t\t*p = cp+2;\n\t\tif(c & 0x20)\n\t\t\tc |= ~0x3F;\n\t\telse\n\t\t\tc &= 0x3F;\n\t\treturn (c<<8)|cp[1];\n\tcase 0xC0:\n\t\tneedbytes(cp, 4);\n\t\t*p = cp+4;\n\t\tif(c & 0x20)\n\t\t\tc |= ~0x3F;\n\t\telse\n\t\t\tc &= 0x3F;\n\t\treturn (c<<24)|(cp[1]<<16)|(cp[2]<<8)|cp[3];\n\t}\n\treturn 0;\n}\n\nstatic ulong\ndisw(uchar **p)\n{\n\tulong v;\n\tuchar *c;\n\n\tc = *p;\n\tneedbytes(c, 4);\n\tv  = c[0] << 24;\n\tv |= c[1] << 16;\n\tv |= c[2] << 8;\n\tv |= c[3];\n\t*p = c + 4;\n\treturn v;\n}'''
+        new = '''static uchar *parsestart, *parseend;\n\nstatic void\nneedbytes(uchar *p, int n)\n{\n\tif(p < parsestart || n < 0 || (ulong)(parseend - p) < (ulong)n)\n\t\terror("bad Dis module");\n}\n\nstatic int\noperand(uchar **p)\n{\n\tint c;\n\tuchar *cp;\n\n\tcp = *p;\n\tneedbytes(cp, 1);\n\tc = cp[0];\n\tswitch(c & 0xC0) {\n\tcase 0x00:\n\t\t*p = cp+1;\n\t\treturn c;\n\tcase 0x40:\n\t\t*p = cp+1;\n\t\treturn c|~0x7F;\n\tcase 0x80:\n\t\tneedbytes(cp, 2);\n\t\t*p = cp+2;\n\t\tif(c & 0x20)\n\t\t\tc |= ~0x3F;\n\t\telse\n\t\t\tc &= 0x3F;\n\t\treturn (int)(((uint)c<<8)|(uint)cp[1]);\n\tcase 0xC0:\n\t\tneedbytes(cp, 4);\n\t\t*p = cp+4;\n\t\tif(c & 0x20)\n\t\t\tc |= ~0x3F;\n\t\telse\n\t\t\tc &= 0x3F;\n\t\treturn (int)(((uint)c<<24)|((uint)cp[1]<<16)|((uint)cp[2]<<8)|(uint)cp[3]);\n\t}\n\treturn 0;\n}\n\nstatic ulong\ndisw(uchar **p)\n{\n\tulong v;\n\tuchar *c;\n\n\tc = *p;\n\tneedbytes(c, 4);\n\tv  = (ulong)c[0] << 24;\n\tv |= (ulong)c[1] << 16;\n\tv |= (ulong)c[2] << 8;\n\tv |= (ulong)c[3];\n\t*p = c + 4;\n\treturn v;\n}'''
         if old not in text:
             raise SystemExit("load.c operand block not found")
         text = text.replace(old, new, 1)
@@ -259,7 +284,7 @@ def local_source(src: Path) -> Path:
 \t\t\tfor(i = 0; i < n; i++) {
 \t\t\t\thi = disw(isp);
 \t\t\t\tlo = disw(isp);
-\t\t\t\t*(LONG*)si = (LONG)hi << 32 | (LONG)(ulong)lo;
+\t\t\t\t*(LONG*)si = (LONG)(((uvlong)(ulong)(uint)hi << 32) | (uvlong)(ulong)lo);
 \t\t\t\tsi += sizeof(LONG);
 \t\t\t}
 \t\t\tbreak;
@@ -588,6 +613,19 @@ def local_source(src: Path) -> Path:
     if src == PURG / "libinterp/xec.c":
         dst = OUT / "xec.c"
         text = src.read_text()
+        old = '#define Stmp\t*((WORD*)(R.FP+NREG*IBY2WD))\n'
+        new = old + 'extern int wasm_instruction_budget;\nextern int wasm_limit_hit;\n'
+        if old not in text:
+            raise SystemExit("xec.c Stmp macro not found")
+        text = text.replace(old, new, 1)
+        old = '\t\toptab[op]();\n\t} while(--R.IC != 0);'
+        new = ('\t\toptab[op]();\n\t\tif(wasm_instruction_budget >= 0 && --wasm_instruction_budget < 0) {\n'
+               '\t\t\twasm_limit_hit = 1;\n'
+               '\t\t\texits("instruction budget exceeded");\n'
+               '\t\t}\n\t} while(--R.IC != 0);')
+        if old not in text:
+            raise SystemExit("xec.c dispatch loop not found")
+        text = text.replace(old, new, 1)
         # wasm has no SIGFPE handler: guard the integer divide traps and
         # raise the same exception the native emu host raises.
         replacements = {
@@ -633,6 +671,35 @@ def local_source(src: Path) -> Path:
     if src == PURG / "emu/port/dis.c":
         dst = OUT / "dis.c"
         text = src.read_text()
+        # schedmod passes a bare Frame on the C stack to newstack, which
+        # copies entryt->size bytes; allocate and zero a full entry frame.
+        old = '''	Frame f, *fp;
+
+	ml = mklinkmod(m, 0);'''
+        new = '''	Frame *fp;
+	uchar *fbuf;
+
+	ml = mklinkmod(m, 0);'''
+        if old not in text:
+            raise SystemExit("dis.c schedmod declaration not found")
+        text = text.replace(old, new, 1)
+        old = '''	fp = &f;
+	R.s = &fp;
+	f.t = m->entryt;
+	newstack(p);
+	initmem(m->entryt, p->R.FP);'''
+        new = '''	fbuf = mallocz(m->entryt->size, 0);
+	if(fbuf == nil)
+		error(exNomem);
+	fp = (Frame*)fbuf;
+	fp->t = m->entryt;
+	R.s = &fp;
+	newstack(p);
+	free(fbuf);
+	initmem(m->entryt, p->R.FP);'''
+        if old not in text:
+            raise SystemExit("dis.c schedmod frame init not found")
+        text = text.replace(old, new, 1)
         text = setfunc(text, "acquire",
                        "\n\t/* wasm host: one interpreter thread, so there is\n"
                        "\t * nobody to wait for and nobody to hand the VM to. */\n")
@@ -640,6 +707,61 @@ def local_source(src: Path) -> Path:
                        "\n\t/* see acquire: the VM stays on this thread. */\n")
         text = setfunc(text, "iyield",
                        "\n\t/* no other VM thread to yield to. */\n")
+        old_idle = '''\t\tif(tready(nil) == 0) {
+\t\t\texecatidle();
+\t\t\tstrcpy(up->text, "idle");
+\t\t\tSleep(&isched.irend, tready, 0);
+\t\t\tstrcpy(up->text, "dis");
+\t\t}'''
+        new_idle = '''\t\tif(tready(nil) == 0) {
+\t\t\t/* one cooperative thread: no runnable prog is the deadlock */
+\t\t\texits("all processes are blocked (deadlock)");
+\t\t}'''
+        if old_idle not in text:
+            raise SystemExit("dis.c idle block not found")
+        text = text.replace(old_idle, new_idle, 1)
+        text += """
+/* wasm fuzz profile: run a module image supplied in memory. */
+extern Module* parsemod(char*, uchar*, ulong, Dir*);
+void
+wasm_run_blob(uchar *code, int length)
+{
+	Dir d;
+	Module *root;
+	Prog *p;
+	Osenv *o;
+
+	memset(&d, 0, sizeof d);
+	opinit();
+	modinit();
+	excinit();
+	fmtinstall('D', Dconv);
+	FPinit();
+	FPsave(&up->env->fpu);
+	if(waserror())
+		panic("blob init error: %r");
+	root = parsemod("/blob.dis", code, length, &d);
+	if(root == nil) {
+		kgerrstr(up->genbuf, sizeof up->genbuf);
+		panic("loading blob: %s", up->genbuf);
+	}
+	p = schedmod(root);
+	memmove(p->osenv, up->env, sizeof(Osenv));
+	o = p->osenv;
+	incref(&o->pgrp->r);
+	incref(&o->fgrp->r);
+	incref(&o->egrp->r);
+	if(o->sigs != nil)
+		incref(&o->sigs->r);
+	o->user = nil;
+	kstrdup(&o->user, up->env->user);
+	o->errstr = o->errbuf0;
+	o->syserrstr = o->errbuf1;
+	isched.idle = 1;
+	poperror();
+	vmachine(nil);
+}
+"""
         dst.write_text(text)
         return dst
     return src
@@ -741,14 +863,16 @@ def main() -> None:
         "--export-memory",
         "--export=disvm_start", "--export=disvm_nmodules",
         "--export=disvm_modname", "--export=disvm_exitmsg",
+        "--export=disvm_set_instruction_budget", "--export=disvm_limit_hit",
         *(["--export=p9_net_init", "--export=p9_net_conn",
            "--export=p9_net_scratch", "--export=p9_net_feed",
            "--export=p9_net_step", "--export=p9_net_out",
            "--export=p9_net_close", "--export=p9_net_clickpending"]
           if PROFILE == "net" else []),
         *(["--export=disvm_fuzz_buffer", "--export=disvm_fuzz_capacity",
-           "--export=disvm_fuzz_parse", "--export=disvm_fuzz_error"]
-          if PROFILE == "fuzz" else []),
+           "--export=disvm_fuzz_parse", "--export=disvm_fuzz_error",
+           "--export=disvm_start_blob"]
+          if PROFILE in ("fuzz", "conformance") else []),
         "--initial-memory=33554432", "--max-memory=268435456",
         *map(str, objs), "-o", str(wasm),
     ], capture_output=True, text=True)

@@ -33,7 +33,10 @@ function cstr(ptr) {
 const imports = {
 	env: {
 		host_flush: () => {},
-		host_console: (p, n) => process.stdout.write(Buffer.from(u8(p, n))),
+		host_console: (p, n) => {
+			if (!process.env.FUZZ_QUIET)
+				process.stdout.write(Buffer.from(u8(p, n)));
+		},
 		host_event_read: () => { throw new Error('module reads input; not supported here'); },
 		host_millisec: () => 0,
 		host_sleep: () => {},
@@ -60,6 +63,9 @@ WebAssembly.instantiate(bytes, imports).then(({ instance }) => {
 		}
 	}
 	const contained = process.argv[3] !== undefined ? Number(process.argv[3]) : 0;
+	const budget = Number(process.argv[4] || process.env.BUDGET || 0);
+	if (budget > 0 && ex.disvm_set_instruction_budget)
+		ex.disvm_set_instruction_budget(budget);
 	const rc = ex.disvm_start(which, contained);
 	const msg = cstr(ex.disvm_exitmsg());
 	if (process.env.EXIT_OUT)

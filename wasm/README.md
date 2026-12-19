@@ -133,8 +133,13 @@ WASM_PROFILE=test python3 wasm/build_wasm.py  # hello + containment wasm
 WASM=build/wasm-test/disvm.wasm node wasm/run_node.js hello.dis 0
 WASM=build/wasm-test/disvm.wasm node wasm/run_node.js contain.dis 1
 python3 wasm/run_conformance.py               # C VM conformance corpus
-python3 wasm/run_tests.py                     # conformance + smoke + loader fuzzing
+python3 wasm/run_tests.py                     # all test layers below
 node wasm/fuzz_loader.js --iterations 10000   # loader fuzzing only
+node wasm/fuzz_exec.js --iterations 200 --budget 100000  # execution fuzzing
+python3 wasm/run_native.py                    # native ASan/UBSan + libFuzzer
+python3 wasm/run_differential.py              # C wasm vs C# disvm-sharp
+python3 wasm/run_network.py                   # 9P codec + net host/client
+python3 wasm/run_arm64.py                     # ARM64 canonical QEMU test
 node wasm/demo/test_demo.js                   # real headless Chromium clicks
 ```
 
@@ -324,9 +329,21 @@ contain: bound /ui/count/text ok
 ```
 
 The conformance corpus (`python3 wasm/run_conformance.py`) runs the shared
-C#/Limbo fixtures plus malformed-image seeds; `python3 wasm/run_tests.py`
-also runs the test-profile smoke and loader mutation fuzzer; see
-[`conformance/README.md`](conformance/README.md).
+C#/Limbo fixtures plus malformed-image seeds.  `python3 wasm/run_tests.py`
+runs that corpus, the test-profile smoke tests, loader and execution fuzzing,
+the native i386 ASan+UBSan corpus and libFuzzer coverage-guided loader fuzzer,
+differential C-wasm-vs-C# tests (including generated Limbo arithmetic cases),
+the 9P codec and net-profile host/client integration, and the 64-bit ARM64
+canonical host under QEMU when the optional Harvey/QEMU tools exist.  See
+[`conformance/README.md`](conformance/README.md) and the scripts under
+`wasm/native/` and `wasm/differential/`.
+
+The native sanitizer build reuses the same freestanding wasm host sources and
+local purgatorio hardening patches via `wasm/build_native.py`:
+`wasm/emu/libc.c` gets a lazy `mmap` arena for its pool `sbrk()` and a larger
+glibc-compatible `jmp_buf`, and `wasm/native/host.c` implements the six host
+imports.  `wasm/native/main.c` runs conformance modules; `wasm/native/fuzz_loader.c`
+is the libFuzzer entry point for the same `disvm_fuzz_parse` surface.
 
 Headless Chromium, real CDP mouse events on the drawn button:
 
