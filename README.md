@@ -1,4 +1,4 @@
-# harvey-wasm
+# disvm-wasm
 
 Plan 9 hosting Inferno: a Harvey-shaped C DisVM runner with a wasm32 browser
 host, Limbo applets instead of JavaScript, and JavaScript reduced to fixed boot
