@@ -182,3 +182,14 @@ The stock original `domcount32.dis`/`domcount.b` remain in the Online_Resume
 tree and are not copied or linked here.  The demo applet and the firmware
 contain no XPath; the containment test deliberately names one old path to
 prove it is refused.
+
+## Credit and licence
+
+The Dis virtual machine, Limbo and the emu kernel this runs on are
+[Inferno](https://github.com/inferno-os/inferno-os)'s, first written at Bell
+Labs and carried on by Vita Nuova.  This project ports them to WebAssembly and
+bare ARM64.
+
+MIT; see [`LICENSE`](LICENSE).  [`NOTICE`](NOTICE) holds Inferno's own
+copyright and licence, which goes with copies of this source and of the
+`disvm.wasm` it builds.
