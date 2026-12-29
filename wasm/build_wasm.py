@@ -33,7 +33,7 @@ OUT = Path(os.environ.get(
 	"WASM_OUT",
 	str(ROOT / {"test": "build/wasm-test", "net": "build/wasm-net",
 	    "conformance": "build/wasm-conformance",
-	    "fuzz": "build/wasm-fuzz"}
+	    "fuzz": "build/wasm-fuzz", "app": "build/wasm-app"}
 	    .get(PROFILE, "build/wasm-emu"))))
 CC = os.environ.get("WASM_CC") or shutil.which("clang-23") or "clang"
 LD = os.environ.get("WASM_LD") or shutil.which("wasm-ld") or "wasm-ld"
@@ -52,6 +52,8 @@ proc pgrp qio sysfile
 
 # The browser host (#D), the machine glue and the freestanding C library.
 HOST = ["draw", "devbridge", "devtab", "wasmhost", "stubs", "libc", "rt"]
+if PROFILE == "app":
+	HOST = ["draw9", "devapp", "wasmhost", "stubs", "libc", "rt"]
 
 # The 9P server: libixp's wire codec plus the export tree and transport.
 P9 = ["p9", "net", "export"]
@@ -82,8 +84,16 @@ elif PROFILE == "conformance":
 	SYSBUILTINS.update({"bind", "sleep", "werrstr", "fprint", "fildes",
 	    "aprint", "tokenize", "utfbytes", "char2byte", "byte2char",
 	    "millisec", "pctl", "fstat", "dirread"})
+elif PROFILE == "app":
+	SYSBUILTINS.update({"create", "seek", "pread", "pwrite", "readn", "fprint",
+	    "aprint", "tokenize", "utfbytes", "char2byte", "byte2char", "fildes",
+	    "dup", "stat", "fstat", "dirread", "chdir", "bind", "werrstr",
+	    "millisec", "sleep", "pctl"})
 IMPORTS = {"host_flush", "host_console", "host_event_read",
 	   "host_millisec", "host_sleep", "host_yield"}
+if PROFILE == "app":
+	IMPORTS = {"host_console", "host_millisec", "host_random", "host_kept",
+	    "host_draw", "host_scene", "host_sleep", "host_yield"}
 
 
 def cflags() -> list[str]:
@@ -92,10 +102,12 @@ def cflags() -> list[str]:
         "-ffreestanding", "-fno-builtin", "-fno-stack-protector",
         "-fno-vectorize", "-fno-slp-vectorize", "-fsigned-char",
         "-ffunction-sections", "-fdata-sections",
-        "-Oz",
+        # A whole program is worth the bytes; the demo is about being small.
+        "-O2" if PROFILE == "app" else "-Oz",
         "-DEMU", "-DROOT=\"/dis\"", "-DUSE_FPdbleword",
         *(["-DWASM_NET", "-I", str(ROOT / "wasm/9p")]
           if PROFILE == "net" else []),
+        *(["-DWASM_APP"] if PROFILE == "app" else []),
         *(["-DWASM_MATH"] if PROFILE == "conformance" else []),
         *(["-DWASM_FUZZ"] if PROFILE in ("fuzz", "conformance") else []),
         # Real C error jumps: LLVM lowers setjmp/longjmp to the
@@ -376,7 +388,7 @@ def local_source(src: Path) -> Path:
             "\t\tcase DIND:\t\t\t/* Set index */\n\t\t\tif(v > cursize - (int)sizeof(Array*)) {":
                 "\t\tcase DIND:\t\t\t/* Set index */\n\t\t\tif(v % (int)sizeof(WORD) != 0 || !ptrword(curtype, v) || v > cursize - (int)sizeof(Array*)) {",
             "\t\t\tdastack[dasp++] = addr;\n\t\t\taddr = ary->data+v*ary->t->size;\n\t\t\tbreak;":
-                "\t\t\tdastack[dasp] = addr;\n\t\t\tdtypestack[dasp] = curtype;\n\t\t\tdsizestack[dasp] = cursize;\n\t\t\tdasp++;\n\t\t\taddr = ary->data+v*ary->t->size;\n\t\t\tcurtype = ary->t;\n\t\t\tcursize = ary->t->size*ary->len;\n\t\t\tbreak;",
+                "\t\t\tdastack[dasp] = addr;\n\t\t\tdtypestack[dasp] = curtype;\n\t\t\tdsizestack[dasp] = cursize;\n\t\t\tdasp++;\n\t\t\taddr = ary->data+v*ary->t->size;\n\t\t\tcurtype = ary->t;\n\t\t\tcursize = ary->t->size*(ary->len-v);\n\t\t\tbreak;",
             "\t\t\taddr = dastack[--dasp];\n\t\t\tbreak;":
                 "\t\t\tdasp--;\n\t\t\taddr = dastack[dasp];\n\t\t\tcurtype = dtypestack[dasp];\n\t\t\tcursize = dsizestack[dasp];\n\t\t\tbreak;",
         }
@@ -386,7 +398,7 @@ def local_source(src: Path) -> Path:
             new_loop = new_loop.replace(old, new, 1)
         text = text[:start] + new_loop + text[end:]
         old = 'static void\nneedbytes(uchar *p, int n)\n{\n\tif(p < parsestart || n < 0 || (ulong)(parseend - p) < (ulong)n)\n\t\terror("bad Dis module");\n}\n'
-        new = old + '''\nstatic void\nskipstr(uchar **isp)\n{\n\twhile(*isp < parseend && **isp != 0)\n\t\t(*isp)++;\n\tif(*isp >= parseend)\n\t\terror("bad Dis module");\n\t(*isp)++;\n}\n\nstatic int\nptrword(Type *t, int off)\n{\n\tint w;\n\n\tif(t == nil || t->np == 0 || off < 0)\n\t\treturn 0;\n\tw = off/(int)sizeof(WORD);\n\tif(w/8 >= t->np)\n\t\treturn 0;\n\treturn (t->map[w/8] & (0x80 >> (w&7))) != 0;\n}\n\nstatic int\ntouchesptr(Type *t, int off, int len)\n{\n\tint i;\n\n\tif(len <= 0 || off < 0)\n\t\treturn 0;\n\tfor(i = off; i < off+len; i++)\n\t\tif(ptrword(t, i))\n\t\t\treturn 1;\n\treturn 0;\n}\n'''
+        new = old + '''\nstatic void\nskipstr(uchar **isp)\n{\n\twhile(*isp < parseend && **isp != 0)\n\t\t(*isp)++;\n\tif(*isp >= parseend)\n\t\terror("bad Dis module");\n\t(*isp)++;\n}\n\nstatic int\nptrword(Type *t, int off)\n{\n\tint w;\n\n\tif(t == nil || t->np == 0 || off < 0)\n\t\treturn 0;\n\t/* t is one element of an array, and off may be in a later one */\n\tif(t->size > 0)\n\t\toff %= t->size;\n\tw = off/(int)sizeof(WORD);\n\tif(w/8 >= t->np)\n\t\treturn 0;\n\treturn (t->map[w/8] & (0x80 >> (w&7))) != 0;\n}\n\nstatic int\ntouchesptr(Type *t, int off, int len)\n{\n\tint i;\n\n\tif(len <= 0 || off < 0)\n\t\treturn 0;\n\tfor(i = off; i < off+len; i++)\n\t\tif(ptrword(t, i))\n\t\t\treturn 1;\n\treturn 0;\n}\n'''
         if old not in text:
             raise SystemExit("load.c needbytes block not found")
         text = text.replace(old, new, 1)
@@ -666,6 +678,34 @@ def local_source(src: Path) -> Path:
             if old not in text:
                 raise SystemExit(f"xec.c patch target not found: {old!r}")
             text = text.replace(old, new)
+        if PROFILE == "app":
+            # array[n] of int is not promised to be clear, but DisVM and
+            # infernode clear it and programs have come to count on that.
+            old = "\ta->data = (uchar*)a + sizeof(Array);\n\tinitarray(t, a);"
+            if text.count(old) != 1:
+                raise SystemExit("xec.c newa not found")
+            text = text.replace(old, "\ta->data = (uchar*)a + sizeof(Array);\n"
+                                "\tmemset(a->data, 0, t->size*sz);\n\tinitarray(t, a);")
+        dst.write_text(text)
+        return dst
+    if src == PURG / "emu/port/inferno.c" and PROFILE == "app":
+        dst = OUT / "inferno.c"
+        text = src.read_text()
+        # A read that would wait, and every sleep, parks the Prog instead of
+        # the thread; the reply is written when it is woken (app_sched.c).
+        old = "\trelease();\n\t*f->ret = kread(fdchk(f->fd), f->buf->data, n);"
+        if text.count(old) != 1:
+            raise SystemExit("inferno.c Sys_read not found")
+        text = text.replace(old, "\tif(dis_parkread(fdchk(f->fd), f->buf, n, f->ret))\n\t\treturn;\n" + old)
+        old = "\tf = fp;\n\trelease();\n\tif(f->period > 0){"
+        if text.count(old) != 1:
+            raise SystemExit("inferno.c Sys_sleep not found")
+        text = text.replace(old, "\tf = fp;\n\t*f->ret = 0;\n\tdis_parksleep(f->period);\n\treturn;\n\trelease();\n\tif(f->period > 0){")
+        old = '#include "interp.h"\n'
+        if old not in text:
+            raise SystemExit("inferno.c include not found")
+        text = text.replace(old, old + "extern int dis_parkread(int, Array*, int, WORD*);\n"
+                            "extern void dis_parksleep(int);\n", 1)
         dst.write_text(text)
         return dst
     if src == PURG / "emu/port/dis.c":
@@ -762,6 +802,14 @@ wasm_run_blob(uchar *code, int length)
 	vmachine(nil);
 }
 """
+        if PROFILE == "app":
+            # disinit only loads the program; the page then runs it in slices.
+            old = "\tisched.idle = 1;\n\tpoperror();\n\tvmachine(nil);"
+            if text.count(old) != 2:
+                raise SystemExit("dis.c disinit tail not found")
+            text = text.replace(old, "\tisched.idle = 1;\n\tpoperror();\n\tdis_ready(p);", 1)
+            text = text.replace("void\nvmachine(void *a)", "static void dis_ready(Prog*);\n\nvoid\nvmachine(void *a)", 1)
+            text += (ROOT / "wasm/emu/app_sched.c").read_text()
         dst.write_text(text)
         return dst
     return src
@@ -811,7 +859,8 @@ def sources() -> list[Path]:
         for name in P9LIB:
             files.append(ROOT / "wasm/9p/libixp" / f"{name}.c")
     files.append(ROOT / "wasm/emu/tag.S")
-    files.append(gen_modules())
+    if PROFILE != "app":
+        files.append(gen_modules())
     missing = [f for f in files if not f.exists()]
     if missing:
         raise SystemExit("missing sources: " + ", ".join(map(str, missing)))
@@ -861,8 +910,13 @@ def main() -> None:
         LD, "--no-entry", "--allow-undefined",
         "--allow-multiple-definition", "--gc-sections", "--strip-all",
         "--export-memory",
-        "--export=disvm_start", "--export=disvm_nmodules",
-        "--export=disvm_modname", "--export=disvm_exitmsg",
+        *(["--export=disvm_alloc", "--export=disvm_free",
+           "--export=disvm_file", "--export=disvm_input",
+           "--export=disvm_begin", "--export=disvm_step"]
+          if PROFILE == "app" else
+          ["--export=disvm_start", "--export=disvm_nmodules",
+           "--export=disvm_modname"]),
+        "--export=disvm_exitmsg",
         "--export=disvm_set_instruction_budget", "--export=disvm_limit_hit",
         *(["--export=p9_net_init", "--export=p9_net_conn",
            "--export=p9_net_scratch", "--export=p9_net_feed",

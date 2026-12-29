@@ -131,6 +131,7 @@ setroot(Pgrp *pg)
 	return 0;
 }
 
+#ifndef WASM_APP
 typedef struct Bind Bind;
 struct Bind
 {
@@ -249,6 +250,8 @@ disvm_start(int which, int contained)
 	return 0;
 }
 
+#endif
+
 int
 disvm_set_instruction_budget(int n)
 {
@@ -263,6 +266,7 @@ disvm_limit_hit(void)
 	return wasm_limit_hit;
 }
 
+#ifndef WASM_APP
 /* exported so the firmware and tests can name the modules */
 int
 disvm_nmodules(void)
@@ -277,6 +281,8 @@ disvm_modname(int i)
 		return "";
 	return embedded[i].name;
 }
+
+#endif
 
 char*
 disvm_exitmsg(void)
@@ -419,5 +425,121 @@ disvm_fuzz_parse(int len)
 	unload(m);
 	fuzzerr[0] = 0;
 	return 0;
+}
+#endif
+
+#ifdef WASM_APP
+/*
+ * A whole program, run a slice at a time.
+ *
+ * The page fills the file tree with disvm_file, names the screen's size
+ * and the arguments in disvm_begin, then calls disvm_step whenever the
+ * last answer said to.  Nothing here ever waits: a program that sleeps
+ * or reads input is parked (see the scheduler in build_wasm.py), so the
+ * page needs no worker, no shared memory and no special headers.
+ */
+#include "draw9.h"
+
+extern int	app_tree(void);
+extern int	app_file(char*, uchar*, int, int);
+extern int	app_input(char*, int);
+extern int	app_width, app_height;
+extern int	dis_step(int);
+extern void	dis_args(char*, int);
+
+static Proc	*appup;
+static int	appstate;	/* 0 not begun, 1 running, 2 over */
+
+void*
+disvm_alloc(int n)
+{
+	/* the page's first call: the allocator needs these */
+	Xup = &appup;
+	emu_coherence = nofence;
+	return malloc(n);
+}
+
+void
+disvm_free(void *v)
+{
+	free(v);
+}
+
+int
+disvm_file(char *path, uchar *data, int len, int writable)
+{
+	if(app_tree() < 0)
+		return -1;
+	return app_file(path, data, len, writable);
+}
+
+int
+disvm_input(char *s, int n)
+{
+	return app_input(s, n);
+}
+
+/* args: nul-terminated strings one after another, the module's path first */
+int
+disvm_begin(char *args, int nargs, int width, int height)
+{
+	Proc *p;
+	Osenv *e;
+
+	if(appstate != 0)
+		return -1;
+	exitmsg[0] = 0;
+	if(setjmp(exitjmp)){
+		appstate = 2;
+		return -1;
+	}
+	if(app_tree() < 0 || draw9_init(width, height) < 0)
+		return -1;
+	app_width = width;
+	app_height = height;
+	p = newproc();
+	if(p == nil)
+		return -1;
+	e = p->env;
+	e->fgrp = newfgrp(nil);
+	e->pgrp = newpgrp();
+	e->egrp = newegrp();
+	if(e->fgrp == nil || e->pgrp == nil || e->egrp == nil)
+		return -1;
+	up = p;
+	up->pid = up->sigid = 1;
+	strncpy(up->text, "disvm", sizeof up->text - 1);
+	quotefmtinstall();
+	chandevinit();
+	sysmodinit();
+	fmtinstall('g', gfltconv);
+	fmtinstall('G', gfltconv);
+	fmtinstall('e', gfltconv);
+	fmtinstall(0x00c9, gfltconv);
+	fmtinstall('f', gfltconv);
+	if(setroot(up->env->pgrp) < 0)
+		panic("setting root");
+	opencons();
+	disinit(args);
+	dis_args(args, nargs);
+	appstate = 1;
+	return 0;
+}
+
+/*
+ * Run for about ms milliseconds.  Returns 0 to be called again at once,
+ * a positive number of milliseconds to wait, -1 to wait for input alone,
+ * and -2 when the program is over (disvm_exitmsg says how).
+ */
+int
+disvm_step(int ms)
+{
+	if(appstate != 1)
+		return -2;
+	if(setjmp(exitjmp)){
+		appstate = 2;
+		return -2;
+	}
+	return dis_step(ms);
 }
 #endif

@@ -383,3 +383,26 @@ imports: host_console, host_event_read, host_flush, host_millisec, host_sleep, h
 * Keyboard events are forwarded and queued on `/draw/kbd`, but the counter
   applet does not consume them.  The file exists to keep the device model
   honest, not to add an unused feature to the applet.
+
+## A whole application: `WASM_PROFILE=app`
+
+`app` runs a full program, such as Vaultfall, on the page's own thread. No
+worker, shared memory or COOP/COEP headers are needed.
+
+* `apphost.js` is the page's side. The page puts files in with `file()`, names
+  the module, arguments and screen with `begin()`, then `run()`s it.
+* `emu/app_sched.c` parks a Prog that sleeps or reads input that has not come,
+  and `disvm_step` returns to the page with how long to wait. Only
+  `/dev/mouse` and `Sys->sleep` wait; there are still no pipes or network.
+* `emu/devapp.c` is the file tree: `/dev/draw`, `/dev/mouse`, `/dev/cons`,
+  `/dev/null`, `/dev/random`, and files that may be created and written.
+* `emu/draw9.c` draws. It takes every draw9 message but polygons (`p`, `P`),
+  compressed writes (`Y`) and reads (`r`).
+* Modules must be compiled by the 32-bit limbo.
+* `array[n] of int` is cleared, as in DisVM and infernode.
+
+```sh
+WASM_PROFILE=app python3 wasm/build_wasm.py
+node wasm/run_app.mjs root /dis/prog.dis args   # root: the files it sees
+python3 wasm/run_draw9.py 200                   # pixels against draw9-sharp
+```
