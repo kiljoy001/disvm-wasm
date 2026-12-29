@@ -25,13 +25,24 @@ its source history is part of the project.
 
 ## Dependencies
 
-The wasm build needs only a sibling purgatorio checkout:
+The wasm build needs a built copy of
+[purgatorio](https://github.com/kiljoy001/purgatorio), an Inferno tree, beside
+this one.  The Dis interpreter is compiled from its source, and its own build
+makes the headers and the 32-bit Limbo compiler used here.  On Linux, with a C
+compiler that can build 32-bit programs (`gcc-multilib` on Debian and Ubuntu):
 
-```
-../purgatorio
+```sh
+git clone https://github.com/kiljoy001/purgatorio ../purgatorio
+cd ../purgatorio
+sed -i "s#^ROOT=.*#ROOT=$PWD#; s#^CONF=emu\$#CONF=emu-g#" mkconfig makemk.sh
+sh makemk.sh
+export PATH=$PWD/Linux/386/bin:$PATH
+mk mkdirs
+mk install
 ```
 
-as resolved by `wasm/build_wasm.py` and `wasm/build_modules.py`; override with
+`CONF=emu-g` leaves out the X11 display, which is not needed here.  The tree is
+`../purgatorio`, as resolved by `wasm/build_wasm.py` and `wasm/build_modules.py`; override with
 `PURGATORIO=/path/to/purgatorio`.  There is no submodule and no vendored copy.
 The 32-bit Limbo used for applets is `$PURGATORIO/Linux/386/bin/limbo`.
 
